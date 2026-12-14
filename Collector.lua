@@ -344,6 +344,8 @@ SlashCmdList.COLLECTOR = function(msg)
 		Print("uncollected mounts, pets and toys " .. (CollectorDB.uncollectedJournals and "shown" or "hidden") .. " after a /reload.")
 	elseif msg == "alert" then
 		ns.TestAlert()
+	elseif msg == "probe" or msg:match("^probe ") then
+		ns.Probe(msg:match("^probe (%a+)"))
 	elseif msg == "slots" or msg:match("^slots ") then
 		if WardrobeCollectionFrame then ns.SlotDiagnostic(msg:match("^slots%s+(.*)$") or "") else print("Collector: open the Appearances tab once first.") end
 	elseif msg == "pets" then

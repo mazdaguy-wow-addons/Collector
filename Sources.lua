@@ -91,6 +91,24 @@ function ns.InstanceDropsOf(itemID)
 	return bossDrops[itemID]
 end
 
+local function TrashText(instance)
+	return format("Trash mobs (%s)", ns.instances[instance][1])
+end
+
+-- [npcID] = true for every boss AtlasLoot names
+local bossNpcs
+local function BossNpcs()
+	if not bossNpcs then
+		bossNpcs = {}
+		for _, bosses in pairs(ns.instanceLoot or {}) do
+			for _, b in ipairs(bosses) do
+				if b[2] > 0 then bossNpcs[b[2]] = true end
+			end
+		end
+	end
+	return bossNpcs
+end
+
 -- Lines saying where the items come from, merged over all the given items, or nil if unknown.
 -- notes: extra hand-written lines (Data.lua's mountNotes), shown first.
 function ns.SourceLines(itemIDs, notes)
@@ -109,10 +127,17 @@ function ns.SourceLines(itemIDs, notes)
 		end
 	end
 	-- dungeon and raid bosses: "Boss (Instance)"; the NPCs they name aren't listed again
+	local trashIn = {}
 	for _, itemID in ipairs(itemIDs) do
 		for _, drop in ipairs(ns.InstanceDropsOf(itemID) or {}) do
 			merged.b = merged.b or {}
-			local text = format("%s (%s)", drop.boss, ns.instances[drop.instance][1])
+			local text
+			if drop.npc == 0 and drop.boss:lower():find("^trash") then
+				text = TrashText(drop.instance)
+				trashIn[drop.instance] = true
+			else
+				text = format("%s (%s)", drop.boss, ns.instances[drop.instance][1])
+			end
 			if not tContains(merged.b, text) then merged.b[#merged.b + 1] = text end
 			if merged.d and drop.npc > 0 then
 				for i = #merged.d, 1, -1 do
@@ -121,6 +146,27 @@ function ns.SourceLines(itemIDs, notes)
 				if #merged.d == 0 then merged.d = nil end
 			end
 		end
+	end
+	-- dungeon trash: most of it drops from any trash mob there, whichever few Questie saw drop it.
+	-- Collapsed when AtlasLoot calls it trash, or 2+ non-boss mobs in one instance drop it.
+	if merged.d then
+		local inside = {}
+		for _, id in ipairs(merged.d) do
+			local instance = ns.npcInstance[id]
+			if instance and ns.instances[instance] and not BossNpcs()[id] then
+				inside[instance] = (inside[instance] or 0) + 1
+			end
+		end
+		for i = #merged.d, 1, -1 do
+			local instance = ns.npcInstance[merged.d[i]]
+			if instance and inside[instance] and (trashIn[instance] or inside[instance] >= 2) then
+				merged.b = merged.b or {}
+				local text = TrashText(instance)
+				if not tContains(merged.b, text) then merged.b[#merged.b + 1] = text end
+				table.remove(merged.d, i)
+			end
+		end
+		if #merged.d == 0 then merged.d = nil end
 	end
 	for _, itemID in ipairs(itemIDs) do
 		local rep = ns.repItems[itemID]

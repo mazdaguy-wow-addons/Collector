@@ -131,10 +131,14 @@ def main():
     for (category, visual), v in sorted(armor_visuals.items()):
         armor[category].append([visual, v['sub'], sorted(v['sources'])])
     unreleased = sorted(i for i in wanted if i not in released)
+    # Bind-on-equip, uncommon or better appearance items: the candidates for world drops
+    sparse_by_id = {int(r['ID']): r for r in sparse}
+    boe = sorted(i for i in set(appearances) if i in sparse_by_id and sparse_by_id[i]['Bonding'] == '2'
+                 and int(sparse_by_id[i]['OverallQualityID']) >= 2)
     professions = {int(r['ID']): r['DisplayName_lang'] for r in table('SkillLine') if int(r['ID']) in PROFESSIONS}
 
     wanted_rep = {i: v for i, v in reputation.items() if i in wanted}
-    data = {'reputation': wanted_rep, 'factions': factions, 'item_sets': item_sets,
+    data = {'boe': boe, 'reputation': wanted_rep, 'factions': factions, 'item_sets': item_sets,
             'instances': instances, 'instance_areas': instance_areas,
             'build': build, 'mounts': mounts, 'pets': pets, 'toys': toys, 'appearances': appearances,
             'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor}

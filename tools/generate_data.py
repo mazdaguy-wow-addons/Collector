@@ -142,6 +142,21 @@ CLOSED_FACTIONS = {'ZandalarTribe', 'BroodOfNozdormu'}
 SETS = ['ForeverTier1Sets', 'DungeonSets', 'MiscSets']
 
 
+def load_probe(addons):
+    """The in-game probe's answers ({itemID: False or quality + 10 * bind type}) from every account's
+    SavedVariables, or {} if it hasn't run."""
+    import glob
+    probe = {}
+    wtf = os.path.join(addons, '..', '..', 'WTF', 'Account', '*', 'SavedVariables', 'Collector.lua')
+    for path in glob.glob(wtf):
+        text = open(path, encoding='utf-8', errors='replace').read()
+        m = re.search(r'\["probe"\] = \{(.*?)\n\s*\}', text, re.S)
+        if m:
+            for item, value in re.findall(r'\[(\d+)\] = (\w+)', m.group(1)):
+                probe[int(item)] = False if value == 'false' else int(value)
+    return probe
+
+
 def build_checklists(addons, game, wanted):
     """{mode: [{'name', 'group', 'faction', 'sections': [(title, side, [itemIDs])]}]} from AtlasLoot."""
     item_sets = {int(k): v for k, v in game.get('item_sets', {}).items()}
@@ -264,9 +279,16 @@ def main(addons, out):
         loot_items = {i for bosses in loot.values() for _, _, drops in bosses for i in drops}
         checklists = build_checklists(addons, game, wanted)
         loot_items |= {i for entries in checklists.values() for e in entries for sec in e['sections'] for i in sec[2]}
-        # The client's item table lacks many items Forever has (its new dungeon and raid loot, and
-        # classic loot still dropping): what AtlasLoot lists in an open instance is in the game.
-        unreleased = [i for i in game.get('unreleased', []) if i not in loot_items]
+        # The client's item table lacks many items Forever has: the server sends them when needed.
+        # The in-game probe (/collector probe) asks the server about each; its answers win. Without
+        # them, what AtlasLoot lists is taken to be in the game. The probe only asks about items that
+        # were unreleased when it ran, so AtlasLoot's items it never asked about still count as in.
+        probe = load_probe(addons)
+        unreleased = [i for i in game.get('unreleased', [])
+                      if probe.get(i) is False or (not probe.get(i) and i not in loot_items)]
+        unreleased_set = set(unreleased)
+        boe_items = set(game.get('boe', [])) | {i for i, v in probe.items() if v and v // 10 == 2 and v % 10 >= 2}
+
         f.write('-- items Forever hasn\'t released: the client has no data for them\nns.unreleased = { %s }\n\n'
                 % ', '.join('[%d] = true' % i for i in unreleased))
         f.write('-- every pet species in the game\nns.petSpecies = %s\n\n' % lua_list(sorted(int(k) for k in game['pets'])))
@@ -322,7 +344,24 @@ def main(addons, out):
                     fields.append('{ %s, %d, %s }' % (lua_str(title) if title else 'false', side, ', '.join(str(i) for i in its)))
                 f.write('    { %s },\n' % ', '.join(fields))
             f.write('  },\n')
-        f.write('}\n\n-- [instance mapID] = { { boss name, npcID or 0, itemIDs... }, ... }: AtlasLoot Forever\'s loot tables\nns.instanceLoot = {\n')
+        # World drops: bind-on-equip items with no specific source (no vendor, quest, recipe, boss,
+        # reputation, event or PvP list) whose known droppers aren't mostly in one place, plus
+        # mounts / pets / toys dropped all over. AtlasLoot's world epics come on top.
+        def npc_place(n):
+            return ('i', npc_instance[n]) if n in npc_instance else ('z', zone_of(npcs[n], NPC_ZONE, NPC_SPAWNS) if n in npcs else 0)
+        specific = set(loot_items) | {int(k) for k in game.get('reputation', {})}
+        def spread_out(item):
+            d = sources.get(item, {}).get('d', [])
+            if not d: return True
+            places = defaultdict(int)
+            for n in d: places[npc_place(n)] += 1
+            return len(d) > 3 and max(places.values()) / len(d) < 0.8
+        world_drops = sorted(i for i in boe_items if i not in unreleased_set and i not in specific
+                             and not any(k in sources.get(i, {}) for k in ('v', 'q', 'p')) and spread_out(i))
+        world_drops += sorted(i for i in (set(game['toys']) | {i for v in mounts.values() for i in v} | {i for v in pets.values() for i in v})
+                              if len(sources.get(i, {}).get('d', [])) > 25 and spread_out(i))
+        f.write('}\n\n-- world drops: bind-on-equip items with no specific source, dropped all over\nns.worldDrops = %s\n\n' % lua_list(world_drops))
+        f.write('-- [instance mapID] = { { boss name, npcID or 0, itemIDs... }, ... }: AtlasLoot Forever\'s loot tables\nns.instanceLoot = {\n')
         for m in sorted(loot):
             f.write('  [%d] = {\n' % m)
             for boss, npc, drops in loot[m]:

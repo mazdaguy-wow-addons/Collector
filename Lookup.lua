@@ -127,6 +127,29 @@ end
 -- More droppers than this is a world drop: no waypoint, and not counted as coming from each zone.
 ns.WORLD_DROP = 25
 
+-- Found in more containers than this: the random treasure chests, placed only where most of them are.
+ns.RANDOM_CHEST = 3
+-- A container holding more items than this is a random treasure chest (Solid Chest, Armor Crate...):
+-- what's in it is world loot, not that spot's.
+ns.RANDOM_CHEST_ITEMS = 15
+
+local containerItems  -- [objectID] = how many items are found in it (and in at most 2 others)
+local function FixedContainers(objects)
+	if not containerItems then
+		containerItems = {}
+		for _, src in pairs(ns.sources) do
+			if src.o and #src.o <= ns.RANDOM_CHEST then
+				for _, id in ipairs(src.o) do containerItems[id] = (containerItems[id] or 0) + 1 end
+			end
+		end
+	end
+	local fixed = {}
+	for _, id in ipairs(objects) do
+		if (containerItems[id] or 0) <= ns.RANDOM_CHEST_ITEMS then fixed[#fixed + 1] = id end
+	end
+	return fixed
+end
+
 function ns.ItemsOf(kind, id)
 	if kind == "mounts" then return ns.mountItems[id] or {} end
 	if kind == "pets" then return ns.petItems[id] or {} end
@@ -220,8 +243,26 @@ function ns.PlacesOf(itemIDs)
 			for _, id in ipairs(src.v or {}) do
 				if once("n" .. id) then AddPlace(places, ns.npcs[id], "Vendor", nil, ns.npcInstance[id]) end
 			end
-			for _, id in ipairs(src.o or {}) do
-				if once("o" .. id) then AddPlace(places, ns.objects[id], "Found in", nil, ns.objectInstance[id]) end
+			local objects = src.o and FixedContainers(src.o)
+			if objects and #src.o <= ns.RANDOM_CHEST then
+				for _, id in ipairs(objects) do
+					if once("o" .. id) then AddPlace(places, ns.objects[id], "Found in", nil, ns.objectInstance[id]) end
+				end
+			elseif objects and #objects > 0 then
+				-- the random treasure chests found all over (Large Iron Bound Chest...): a place only
+				-- when most of them are in one dungeon or zone
+				local count, best, bestCount = {}, nil, 0
+				for _, id in ipairs(objects) do
+					local object = ns.objects[id]
+					local where = ns.objectInstance[id] and ("i" .. ns.objectInstance[id]) or (object and object[2] and object[2] > 0 and ("z" .. object[2]))
+					if where then
+						count[where] = (count[where] or 0) + 1
+						if count[where] > bestCount then best, bestCount = id, count[where] end
+					end
+				end
+				if best and bestCount >= #objects * 0.8 and once("chests" .. itemID) then
+					AddPlace(places, ns.objects[best], "Found in", nil, ns.objectInstance[best])
+				end
 			end
 			for _, q in ipairs(src.q or {}) do
 				local start = ns.questStarts[q]
@@ -234,6 +275,21 @@ function ns.PlacesOf(itemIDs)
 			if src.d and #src.d <= ns.WORLD_DROP then
 				for _, id in ipairs(src.d) do
 					if once("n" .. id) then AddPlace(places, ns.npcs[id], "Drop", nil, ns.npcInstance[id]) end
+				end
+			elseif src.d then
+				-- many droppers: when most are in one dungeon or zone (Blackrock Depths' trash), it's from there
+				local count, best, bestCount = {}, nil, 0
+				for _, id in ipairs(src.d) do
+					local npc = ns.npcs[id]
+					local where = ns.npcInstance[id] and ("i" .. ns.npcInstance[id]) or (npc and npc[2] and npc[2] > 0 and ("z" .. npc[2]))
+					if where then
+						count[where] = (count[where] or 0) + 1
+						if count[where] > bestCount then best, bestCount = id, count[where] end
+					end
+				end
+				if best and bestCount >= #src.d * 0.8 and once("many" .. itemID) then
+					local npc = ns.npcs[best]
+					AddPlace(places, { npc[1], npc[2] }, "Drop", format("%d creatures", #src.d), ns.npcInstance[best])
 				end
 			end
 		end

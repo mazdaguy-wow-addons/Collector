@@ -165,6 +165,7 @@ released_uncollected = [t for t in ns.toys.values() if not ns.unreleased[t] and 
 shown = [b.itemID for b in lua.globals().created.values() if b.shown]
 expected = sorted(released_uncollected)  # stand-in names are "Toy <id>", so name order is id order as text
 expected.sort(key=lambda i: 'Toy %d' % i)
+expected = expected[:16]  # page 1: slots 3-18
 ok = shown == expected
 failures += not ok
 print('ok  ' if ok else 'FAIL', f'Toys: slots 3-{2 + len(shown)} show the uncollected toys in name order, no unreleased ones', shown if not ok else '')
@@ -234,7 +235,11 @@ expect('Checklists: all open instances listed', not missing, missing)
 dm = index[key['Deadmines']] if 'Deadmines' in key else None
 expect('Deadmines lists its appearances, Forever\'s new ones included', dm and len(list(dm['appearances'].values())) >= 20 and 273289 in list(dm['appearances'].values()))
 expect('Forever\'s new Deadmines item is not unreleased', not ns.unreleased[273289])
+sm = index[key['Scarlet Monastery']] if 'Scarlet Monastery' in key else None
+sm_items = list(sm['appearances'].values()) if sm else []
+expect('Random treasure chest loot is not listed in Scarlet Monastery', sm and 2783 not in sm_items and 14205 not in sm_items and len(sm_items) < 150, len(sm_items))
 check('Boss drop names the boss and the dungeon', [273289], ["Drop: Rhahk'Zor (Deadmines)"])
+check('Dungeon trash drops say trash mobs, not the few mobs seen dropping them', [8492], ["Drop: Trash mobs (Deadmines)"])
 # the AtlasLoot views: events, PvP, sets, world drops, and reputation from AtlasLoot's factions
 for m, must in (('events', ['Feast of Winter Veil', 'Darkmoon Faire']), ('pvp', ['Warsong Gulch', 'Forever Mounts']),
                 ('sets', ['Grovekeeper Eclipse']), ('worldDrops', ['World Epics', 'Cloth']), ('reputation', ['Timbermaw Hold', 'Kirin Tor'])):

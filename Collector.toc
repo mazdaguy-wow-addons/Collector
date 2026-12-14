@@ -16,6 +16,7 @@ List.lua
 Toys.lua
 Counts.lua
 SlotCounts.lua
+Probe.lua
 ArmorType.lua
 Toggle.lua
 FilterButton.lua

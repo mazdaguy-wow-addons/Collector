@@ -114,7 +114,7 @@ local function AddLists()
 	end
 end
 
--- World drops (more droppers than Zones lists), grouped by what they are.
+-- World drops, grouped by what they are.
 local DROP_GROUPS = {
 	{ "epics", "World Epics" }, { "collect", "Mounts, pets & toys" }, { "cloth", "Cloth" }, { "leather", "Leather" },
 	{ "mail", "Mail" }, { "plate", "Plate" }, { "cloak", "Cloaks" }, { "shield", "Shields & off-hands" },
@@ -128,13 +128,11 @@ local function DropGroup(itemID)
 	if classID == 4 then return ({ "cloth", "leather", "mail", "plate" })[subclassID] or "other" end
 	return "other"
 end
-local function AddWorldDrop(kind, id, itemIDs)
-	for _, itemID in ipairs(itemIDs) do
-		local src = ns.sources[itemID]
-		if src and src.d and #src.d > ns.WORLD_DROP then
-			Add("worldDrops", kind == "appearances" and DropGroup(itemID) or "collect", kind, id)
-			return
-		end
+-- Data.lua's worldDrops: bind-on-equip items with no specific source, dropped all over
+local function AddWorldDrops()
+	for _, itemID in ipairs(ns.worldDrops or {}) do
+		local kind, id = KindOf(itemID)
+		Add("worldDrops", kind == "appearances" and DropGroup(itemID) or "collect", kind, id)
 	end
 end
 
@@ -144,7 +142,6 @@ local function AddEntry(kind, id, itemIDs)
 	for m, set in pairs(keys) do
 		for key in pairs(set) do Add(m, key, kind, id) end
 	end
-	AddWorldDrop(kind, id, itemIDs)
 end
 
 local function KeyName(m, key)
@@ -167,6 +164,7 @@ local function BuildIndexes()
 	indexes = {}
 	for _, m in ipairs(MODES) do indexes[m.key] = {} end
 	AddLists()
+	AddWorldDrops()
 	local claimed = {}  -- items that give a mount, pet or toy: not appearances
 	for _, mountID in ipairs(ns.mounts) do
 		AddEntry("mounts", mountID, ns.ItemsOf("mounts", mountID))

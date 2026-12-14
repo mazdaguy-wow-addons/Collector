@@ -25,7 +25,9 @@
     - **Crafted:** what each profession makes.
     - **World Events:** holiday and event rewards, from the Darkmoon Faire to the Feast of Winter Veil.
     - **PvP:** honor and battleground rewards, and Forever's PvP armor, weapons and mounts (your faction's only).
-    - **World Drops:** world epics, and items dropped by many creatures across the world, by armor type.
+    - **World Drops:** world epics and about 2,500 bind-on-equip items that no boss, vendor, quest, recipe, reputation, event or PvP list accounts for, by armor type. Items dropped mostly in one dungeon or zone are listed there instead.
+- Tooltips list dungeon trash drops as "Trash mobs (Dungeon)" rather than the few mobs seen dropping them; loot from random treasure chests no longer counts toward the dungeon or zone the chest is in.
+- `/collector probe` asks the server which items Forever really has; the addon's data is built from its answers.
     - **Sets:** armor sets (Forever's Tier 1, dungeon sets, others), each with its pieces.
   - **Source lines** name the dungeon or raid a drop comes from, and the reputation an item needs ("Requires: Honored with The Defilers").
   - **Statistics tab:** your collection by where things come from, overall totals, the zones with the most left to collect, and what you collected most recently.
