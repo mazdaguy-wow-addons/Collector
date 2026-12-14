@@ -4,7 +4,7 @@
 
 - New addon. Adds to Forever's Account Collections window:
   - **Everything listed:** uncollected mounts, pets, toys and appearances are listed again, greyed out (Forever hides them), and the Filter menus keep only the filters that work in Forever. Toys you don't have are added after yours, with search and paging.
-  - **Where to get it:** the source of each mount (on its page), pet (pet card), toy and appearance (tooltips): the vendor, quest, creature, object, dungeon boss or profession, with its zone, and the reputation it needs. Dungeon trash drops say "Trash mobs (Dungeon)"; random treasure chest loot doesn't count toward the place the chest is in. Researched sources cover what the game data doesn't (class mounts, Forever's racial mounts, shop and Legacy rewards, holiday pets).
+  - **Where to get it:** the source of each mount (on its page), pet (pet card), toy and appearance (tooltips): the vendor, quest, creature, object, dungeon boss or profession, with its zone, the reputation it needs, and the PvP or world event list it's on. Dungeon trash drops say "Trash mobs (Dungeon)"; random treasure chest loot doesn't count toward the place the chest is in. Researched sources cover what the game data doesn't (class mounts, Forever's racial mounts, shop and Legacy rewards, holiday pets).
   - **Hide unobtainable:** mounts, pets and toys Forever hasn't made obtainable yet are left out of the lists and counts (a setting shows them).
   - **Appearances:**
     - Every item sharing a look is listed in its tooltip, collected looks included (the game lists them only for missing ones, and skips some).

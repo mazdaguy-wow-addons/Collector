@@ -338,6 +338,16 @@ end)()''')
 expect('Version notice: answers older, tells newer once, remembers the newest',
        'sent V:1.2.0 GUILD' in ver and ver.count('is out') == 1 and ver.endswith('|| v1.10.0'), ver)
 
+# PvP rewards and world event items name their list ("Source unknown" before).
+pvp_lines = lua.eval('''(function()
+  local out = {}
+  local list = ns.checklists.pvp[3]  -- Forever Weapons
+  for _, l in ipairs(ns.SourceLines({ list[2][3] }) or {}) do out[#out + 1] = l end
+  for _, l in ipairs(ns.SourceLines({ 20561 }) or {}) do out[#out + 1] = l end  -- a Hallow's End mask
+  return table.concat(out, " | ")
+end)()''')
+expect('Source lines: PvP and World Event lists', 'PvP:|r Forever Weapons' in pvp_lines and "World Event:|r Hallow's End" in pvp_lines, pvp_lines)
+
 # Sorting (Sort.lua): four mounts, two collected (one a favorite), one collected recently.
 load('Sort.lua')('Collector', ns)
 lua.execute('''

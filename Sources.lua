@@ -141,6 +141,27 @@ end
 
 -- Lines saying where the items come from, merged over all the given items, or nil if unknown.
 -- notes: extra hand-written lines (Data.lua's mountNotes), shown first.
+-- [itemID] = { "PvP: Warsong Gulch", "World Event: Hallow's End" }, from the Checklists' lists
+local listedIn
+local function ListedIn(itemID)
+	if not listedIn then
+		listedIn = {}
+		for key, label in pairs({ pvp = "PvP", events = "World Event" }) do
+			for _, list in ipairs(ns.checklists and ns.checklists[key] or {}) do
+				local text = format("%s: %s", label, list[1])
+				for g = 2, #list do
+					for i = 3, #list[g] do
+						local id = list[g][i]
+						listedIn[id] = listedIn[id] or {}
+						if not tContains(listedIn[id], text) then table.insert(listedIn[id], text) end
+					end
+				end
+			end
+		end
+	end
+	return listedIn[itemID]
+end
+
 function ns.SourceLines(itemIDs, notes)
 	local merged = {}
 	if notes then merged.n = { unpack(notes) } end
@@ -199,6 +220,13 @@ function ns.SourceLines(itemIDs, notes)
 			if not tContains(merged.r, text) then merged.r[#merged.r + 1] = text end
 		end
 	end
+	-- PvP rewards and world event items (no vendor or drop of their own, often)
+	for _, itemID in ipairs(itemIDs) do
+		for _, text in ipairs(ListedIn(itemID) or {}) do
+			merged.l = merged.l or {}
+			if not tContains(merged.l, text) then merged.l[#merged.l + 1] = text end
+		end
+	end
 	if not next(merged) then return nil end
 
 	local lines = {}
@@ -213,6 +241,10 @@ function ns.SourceLines(itemIDs, notes)
 	if merged.o then AddList(lines, "Found in", merged.o, PlacedObject) end
 	if merged.c then AddList(lines, "Contained in", merged.c, ItemName) end
 	if merged.p then AddList(lines, "Crafted", merged.p, function(id) return ns.professions[id] or ("skill " .. id) end) end
+	for _, text in ipairs(merged.l or {}) do
+		local label, name = text:match("^(.-): (.*)$")
+		lines[#lines + 1] = format(LABEL, label, name)
+	end
 	return lines
 end
 
