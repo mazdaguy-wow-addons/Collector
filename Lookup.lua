@@ -173,6 +173,31 @@ function ns.OwnedSpeciesNow()
 end
 
 -- name, icon, collected (names can be nil until the client has the item cached)
+-- Whether you have an item's look, as the Appearances tab counts it: from this item or from any
+-- other with the same look. Returns lookCollected, thisItemCollected.
+function ns.HasAppearance(itemID)
+	local T = C_TransmogCollection
+	local ok, _, sourceID = pcall(T.GetItemInfo, itemID)
+	if ok and sourceID and T.GetAppearanceInfoBySource then
+		local ok2, info = pcall(T.GetAppearanceInfoBySource, sourceID)
+		if ok2 and info then
+			return info.appearanceIsCollected and true or false, info.sourceIsCollected and true or false
+		end
+	end
+	local ok3, has = pcall(T.PlayerHasTransmog, itemID)
+	has = ok3 and has and true or false
+	return has, has
+end
+
+-- An item's name: the game's, or for items its client has no row for, Collector's own (Data.lua
+-- itemNames, from Classic Era). nil when neither has it (or the game is still loading it).
+function ns.ItemName(itemID)
+	local name = C_Item.GetItemNameByID(itemID)
+	if name and name ~= "" and name ~= RETRIEVING_ITEM_INFO then return name end
+	local own = ns.itemNames and ns.itemNames[itemID]
+	return own and own[1]
+end
+
 function ns.EntryInfo(kind, id)
 	if kind == "mounts" then
 		local name, _, icon, _, _, _, _, _, _, _, isCollected = C_MountJournal.GetMountInfoByID(id)
@@ -235,10 +260,11 @@ function ns.PlacesOf(itemIDs)
 	for _, itemID in ipairs(itemIDs) do
 		-- dungeon and raid bosses (AtlasLoot's tables): the boss's own spot when known
 		for _, drop in ipairs(ns.InstanceDropsOf(itemID) or {}) do
-			local key = drop.npc > 0 and ("n" .. drop.npc) or ("b" .. drop.instance .. drop.boss)
+			local trash = drop.npc == 0 and drop.boss:lower():find("^trash")
+			local key = drop.npc > 0 and ("n" .. drop.npc) or trash and ("trash" .. drop.instance) or ("b" .. drop.instance .. drop.boss)
 			if once(key) then
 				local entry = drop.npc > 0 and ns.npcs[drop.npc]
-				AddPlace(places, entry or { drop.boss, 0 }, "Drop", drop.boss, drop.instance)
+				AddPlace(places, entry or { drop.boss, 0 }, "Drop", trash and ns.TrashText(drop.instance) or drop.boss, drop.instance)
 			end
 		end
 		local src = ns.sources[itemID]
@@ -275,14 +301,28 @@ function ns.PlacesOf(itemIDs)
 					if entry then AddPlace(places, entry, "Quest", format("%s (%s)", ns.quests[q] or "quest", entry[1]), instance) end
 				end
 			end
-			if src.d and #src.d <= ns.WORLD_DROP then
+			-- dungeon trash is one place, the dungeon: not the spot of whichever trash mob also
+			-- roams outside (Son of Arugal in Silverpine, for Shadowfang Keep's trash drops)
+			local droppers = {}
+			if src.d then
+				local trash = ns.TrashDroppers(src.d, ns.AtlasTrashIn({ itemID }))
 				for _, id in ipairs(src.d) do
+					local instance = trash[id]
+					if not instance then
+						droppers[#droppers + 1] = id
+					elseif once("trash" .. instance) then
+						AddPlace(places, { ns.TrashText(instance), 0 }, "Drop", nil, instance)
+					end
+				end
+			end
+			if #droppers > 0 and #src.d <= ns.WORLD_DROP then
+				for _, id in ipairs(droppers) do
 					if once("n" .. id) then AddPlace(places, ns.npcs[id], "Drop", nil, ns.npcInstance[id]) end
 				end
-			elseif src.d then
-				-- many droppers: when most are in one dungeon or zone (Blackrock Depths' trash), it's from there
+			elseif #droppers > 0 then
+				-- many droppers: when most are in one dungeon or zone, it's from there
 				local count, best, bestCount = {}, nil, 0
-				for _, id in ipairs(src.d) do
+				for _, id in ipairs(droppers) do
 					local npc = ns.npcs[id]
 					local where = ns.npcInstance[id] and ("i" .. ns.npcInstance[id]) or (npc and npc[2] and npc[2] > 0 and ("z" .. npc[2]))
 					if where then
@@ -290,7 +330,7 @@ function ns.PlacesOf(itemIDs)
 						if count[where] > bestCount then best, bestCount = id, count[where] end
 					end
 				end
-				if best and bestCount >= #src.d * 0.8 and once("many" .. itemID) then
+				if best and bestCount >= #droppers * 0.8 and once("many" .. itemID) then
 					local npc = ns.npcs[best]
 					AddPlace(places, { npc[1], npc[2] }, "Drop", format("%d creatures", #src.d), ns.npcInstance[best])
 				end

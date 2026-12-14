@@ -173,6 +173,81 @@ def load_probe(addons):
     return probe
 
 
+def load_wardrobe_check(addons, tools):
+    """The in-game wardrobe check's answers ({itemID: 'shown' / 'other' / 'hidden' / 'none'}, from
+    /collector wardrobe in a dev build). Read from SavedVariables and kept in tools/wardrobe_check.json,
+    which is used when SavedVariables doesn't have them."""
+    import glob
+    saved = os.path.join(tools, 'wardrobe_check.json')
+    check = {}
+    wtf = os.path.join(addons, '..', '..', 'WTF', 'Account', '*', 'SavedVariables', 'Collector.lua')
+    for path in glob.glob(wtf):
+        text = open(path, encoding='utf-8', errors='replace').read()
+        m = re.search(r'\["wardrobe"\] = \{(.*?)\n\s*\}', text, re.S)
+        if m:
+            for item, value in re.findall(r'\[(\d+)\] = "(\w+)"', m.group(1)):
+                check[int(item)] = value
+    if check:
+        with open(saved, 'w', encoding='utf-8', newline='\n') as out:
+            json.dump({str(k): v for k, v in sorted(check.items())}, out, indent=0)
+    elif os.path.exists(saved):
+        check = {int(k): v for k, v in json.load(open(saved, encoding='utf-8')).items()}
+    return check
+
+
+def saved_table(text, key):
+    """The inside of CollectorDB's table `key` in a SavedVariables file, found by matching braces
+    (strings skipped), or None. Indentation varies, so it isn't relied on."""
+    start = text.find('["%s"] = {' % key)
+    if start < 0:
+        return None
+    i = text.index('{', start) + 1
+    depth, in_string = 1, False
+    j = i
+    while j < len(text):
+        c = text[j]
+        if in_string:
+            if c == '\\':
+                j += 1
+            elif c == '"':
+                in_string = False
+        elif c == '"':
+            in_string = True
+        elif c == '{':
+            depth += 1
+        elif c == '}':
+            depth -= 1
+            if depth == 0:
+                return text[i:j]
+        j += 1
+    return None
+
+
+def load_names_seen(addons, tools):
+    """Names the server gave for items the client has no row for (/collector names in a dev build):
+    {itemID: [name, quality] or None (the server doesn't know it)}. From SavedVariables, kept in
+    tools/item_names_seen.json for when SavedVariables doesn't have them."""
+    import glob
+    saved = os.path.join(tools, 'item_names_seen.json')
+    seen = {}
+    wtf = os.path.join(addons, '..', '..', 'WTF', 'Account', '*', 'SavedVariables', 'Collector.lua')
+    for path in glob.glob(wtf):
+        text = open(path, encoding='utf-8', errors='replace').read()
+        block = saved_table(text, 'namesSeen')
+        if block:
+            block = re.sub(r'\s*-- \[\d+\]', '', block)  # WoW may note each array entry's index
+            for item, name, quality in re.findall(r'\[(\d+)\] = \{\s*"((?:[^"\\]|\\.)*)",\s*(\d+),?\s*\}', block):
+                seen[int(item)] = [name.replace('\\"', '"').replace('\\\\', '\\'), int(quality)]
+            for item in re.findall(r'\[(\d+)\] = false', block):
+                seen[int(item)] = None
+    if seen:
+        with open(saved, 'w', encoding='utf-8', newline='\n') as out:
+            json.dump({str(k): v for k, v in sorted(seen.items())}, out, indent=0)
+    elif os.path.exists(saved):
+        seen = {int(k): v for k, v in json.load(open(saved, encoding='utf-8')).items()}
+    return seen
+
+
 def build_checklists(addons, game, wanted):
     """{mode: [{'name', 'group', 'faction', 'sections': [(title, side, [itemIDs])]}]} from AtlasLoot."""
     item_sets = {int(k): v for k, v in game.get('item_sets', {}).items()}
@@ -310,6 +385,36 @@ def main(addons, out):
 
         f.write('-- items Forever hasn\'t released: the client has no data for them\nns.unreleased = { %s }\n\n'
                 % ', '.join('[%d] = true' % i for i in unreleased))
+        # Appearance items whose look Forever's Appearances tab doesn't list (the in-game wardrobe
+        # check): the Checklists leave them out, to match the tab. Raids not yet open, mostly.
+        wardrobe = load_wardrobe_check(addons, tools)
+        not_listed = sorted(i for i, v in wardrobe.items() if v in ('hidden', 'none'))
+        f.write('-- appearance items the Appearances tab doesn\'t list (in-game check): left out of the Checklists\n'
+                'ns.notInWardrobe = { %s }\n\n' % ', '.join('[%d] = true' % i for i in not_listed))
+        # Names of the items the Appearances tab shows but can't name (no row in the client's item
+        # table): { [itemID] = { name, quality } }.
+        # Every item sharing a look the tab shows (its tooltip lists them), not just the listed ones;
+        # names from Classic Era, then from the in-game harvest (/collector names: Forever's own items).
+        look = {int(k): v for k, v in game.get('item_look', {}).items()}
+        shown_looks = {look[i] for i, v in wardrobe.items() if v in ('shown', 'other') and i in look}
+        harvested = load_names_seen(addons, tools)
+        game_unreleased = set(game.get('unreleased', []))
+        names = {}
+        for k, v in game.get('item_names', {}).items():
+            if look.get(int(k)) in shown_looks:
+                names[int(k)] = v
+        for k, v in harvested.items():
+            if v and k not in names and look.get(k) in shown_looks and k in game_unreleased:
+                names[k] = v
+        f.write('-- names of items the Appearances tab shows nameless (Classic Era, then the server)\nns.itemNames = {\n%s}\n\n'
+                % ''.join('  [%d] = { %s, %d },\n' % (k, lua_str(v[0]), v[1]) for k, v in sorted(names.items())))
+        # Items sharing such a look that the server doesn't know (probe or harvest): not in the game,
+        # so the tooltip's list of items with the look leaves them out.
+        not_on_server = sorted({i for i in game_unreleased if look.get(i) in shown_looks and i not in names
+                                and probe.get(i) is False}
+                               | {i for i, v in harvested.items() if v is None and i not in names})
+        f.write('-- items sharing a shown look that the server doesn\'t know: left out of the tooltip\n'
+                'ns.notOnServer = { %s }\n\n' % ', '.join('[%d] = true' % i for i in not_on_server))
         f.write('-- every pet species in the game\nns.petSpecies = %s\n\n' % lua_list(sorted(int(k) for k in game['pets'])))
         # Each mount's family for "sort by family" (Sort.lua), from its English name: the first rule that
         # matches. Order matters: "Skeletal Warhorse" is an undead horse, not a horse.

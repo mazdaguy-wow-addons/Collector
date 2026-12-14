@@ -8,6 +8,8 @@ What it records, by the IDs the Collections window uses:
   crafted     itemID -> profession skill lines whose recipes create it
   professions skill line -> name
   unreleased  items above that Forever hasn't released (no ItemSparse row: the client knows nothing of them)
+  item_names  appearance items among those: [name, quality] from Classic Era's ItemSparse, where it has
+              them (the Appearances tab can't name such items; Collector does, for the ones it shows)
 
 Run after a Forever patch: python -I update_game_data.py
 """
@@ -79,6 +81,11 @@ def main():
     toys = sorted(int(r['ItemID']) for r in table('Toy'))
     ima = table('ItemModifiedAppearance')
     appearances = sorted({int(r['ItemID']) for r in ima if r['TransmogSourceTypeEnum'] not in NOT_COLLECTABLE})
+    # each appearance item's look (ItemAppearanceID, the first one), to find the items that share one
+    item_look = {}
+    for r in ima:
+        if r['TransmogSourceTypeEnum'] not in NOT_COLLECTABLE:
+            item_look.setdefault(int(r['ItemID']), int(r['ItemAppearanceID']))
     items = {int(r['ID']): r for r in table('Item')}
 
     spell_skill = defaultdict(set)
@@ -146,16 +153,23 @@ def main():
     boe = sorted(i for i in set(appearances) if i in sparse_by_id and sparse_by_id[i]['Bonding'] == '2'
                  and int(sparse_by_id[i]['OverallQualityID']) >= 2)
     professions = {int(r['ID']): r['DisplayName_lang'] for r in table('SkillLine') if int(r['ID']) in PROFESSIONS}
+    era_build = json.loads(get('https://wago.tools/api/builds'))['wow_classic_era'][0]['version']
+    nameless = set(unreleased) & set(appearances)
+    item_names = {int(r['ID']): [r['Display_lang'], int(r['OverallQualityID'])]
+                  for r in csv.DictReader(io.StringIO(get(f'https://wago.tools/db2/ItemSparse/csv?build={era_build}')))
+                  if int(r['ID']) in nameless and r['Display_lang']}
 
     wanted_rep = {i: v for i, v in reputation.items() if i in wanted}
     data = {'boe': boe, 'reputation': wanted_rep, 'factions': factions, 'item_sets': item_sets,
             'instances': instances, 'instance_areas': instance_areas,
             'build': build, 'mounts': mounts, 'mount_names': mount_names, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
-            'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor}
+            'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor,
+            'item_names': item_names, 'item_look': item_look}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, indent=0, sort_keys=True)
     print(f'Forever build {build}: {len(mounts)} mounts, {len(pets)} pets, {len(toys)} toys, '
-          f'{len(appearances)} appearance items, {len(crafted)} crafted')
+          f'{len(appearances)} appearance items, {len(crafted)} crafted, '
+          f'{len(item_names)} of {len(nameless)} nameless appearance items named from Classic Era')
 
 
 if __name__ == '__main__':

@@ -46,12 +46,19 @@ end
 local KIND_LABEL = { mounts = "Mount", pets = "Pet", toys = "Toy", appearances = "Appearance" }
 
 local function AppearanceInfo(itemID)
-	local name = C_Item.GetItemNameByID(itemID)
+	local name = ns.ItemName(itemID)
 	local icon = C_Item.GetItemIconByID(itemID)
-	local ok, has = pcall(C_TransmogCollection.PlayerHasTransmog, itemID)
-	return name or ("item " .. itemID), icon, ok and has and true or false
+	local look, item = ns.HasAppearance(itemID)
+	-- 4th: the look is collected, but from another item
+	return name or ("item " .. itemID), icon, look, look and not item
 end
 ns.AppearanceInfo = AppearanceInfo
+
+-- "Collected", and for a look collected from another item, says so.
+function ns.CollectedText(data)
+	if data.fromOther then return "|cff20ff20Collected|r |cffaaaaaa(the look, from another item)|r" end
+	return "|cff20ff20Collected|r"
+end
 
 local function Row_OnEnter(row)
 	local data = row.data
@@ -152,7 +159,7 @@ function ns.InitEntryRow(row, data, detail)
 
 	local name, icon, collected
 	if data.kind == "appearances" then
-		name, icon, collected = AppearanceInfo(data.id)
+		name, icon, collected, data.fromOther = AppearanceInfo(data.id)
 		-- not cached yet: draw "item 1234" now, and this row again once the game has the item
 		-- (if the row still shows it by then)
 		if not C_Item.GetItemNameByID(data.id) and not data.requested then
@@ -175,7 +182,7 @@ function ns.InitEntryRow(row, data, detail)
 	local text = detail and detail(data, collected)
 	if not text then
 		if collected then
-			text = "|cff20ff20Collected|r"
+			text = ns.CollectedText(data)
 		else
 			local lines = data.kind == "appearances" and ns.SourceLines({ data.id }) or ns.SourceLines(ns.ItemsOf(data.kind, data.id), ns.NotesOf(data.kind, data.id))
 			text = lines and lines[1] or "Source unknown"

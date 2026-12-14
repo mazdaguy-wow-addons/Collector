@@ -94,6 +94,7 @@ end
 local function TrashText(instance)
 	return format("Trash mobs (%s)", ns.instances[instance][1])
 end
+ns.TrashText = TrashText
 
 -- [npcID] = true for every boss AtlasLoot names
 local bossNpcs
@@ -107,6 +108,35 @@ local function BossNpcs()
 		end
 	end
 	return bossNpcs
+end
+
+-- AtlasLoot's "Trash" tables: { [instance] = true } for the instances whose trash drops one of itemIDs.
+function ns.AtlasTrashIn(itemIDs)
+	local trashIn = {}
+	for _, itemID in ipairs(itemIDs) do
+		for _, drop in ipairs(ns.InstanceDropsOf(itemID) or {}) do
+			if drop.npc == 0 and drop.boss:lower():find("^trash") then trashIn[drop.instance] = true end
+		end
+	end
+	return trashIn
+end
+
+-- Dungeon trash: most of it drops from any trash mob there, whichever few Questie saw drop it.
+-- Returns { [npcID] = instance } for the droppers to show as "Trash mobs (Instance)": non-boss
+-- creatures in an instance where AtlasLoot lists the item as trash, or where 2+ of them drop it.
+function ns.TrashDroppers(npcIDs, trashIn)
+	local inside, out = {}, {}
+	for _, id in ipairs(npcIDs) do
+		local instance = ns.npcInstance[id]
+		if instance and ns.instances[instance] and not BossNpcs()[id] then
+			inside[instance] = (inside[instance] or 0) + 1
+		end
+	end
+	for _, id in ipairs(npcIDs) do
+		local instance = ns.npcInstance[id]
+		if instance and inside[instance] and (trashIn[instance] or inside[instance] >= 2) then out[id] = instance end
+	end
+	return out
 end
 
 -- Lines saying where the items come from, merged over all the given items, or nil if unknown.
@@ -147,19 +177,12 @@ function ns.SourceLines(itemIDs, notes)
 			end
 		end
 	end
-	-- dungeon trash: most of it drops from any trash mob there, whichever few Questie saw drop it.
-	-- Collapsed when AtlasLoot calls it trash, or 2+ non-boss mobs in one instance drop it.
+	-- dungeon trash (ns.TrashDroppers)
 	if merged.d then
-		local inside = {}
-		for _, id in ipairs(merged.d) do
-			local instance = ns.npcInstance[id]
-			if instance and ns.instances[instance] and not BossNpcs()[id] then
-				inside[instance] = (inside[instance] or 0) + 1
-			end
-		end
+		local trash = ns.TrashDroppers(merged.d, trashIn)
 		for i = #merged.d, 1, -1 do
-			local instance = ns.npcInstance[merged.d[i]]
-			if instance and inside[instance] and (trashIn[instance] or inside[instance] >= 2) then
+			local instance = trash[merged.d[i]]
+			if instance then
 				merged.b = merged.b or {}
 				local text = TrashText(instance)
 				if not tContains(merged.b, text) then merged.b[#merged.b + 1] = text end

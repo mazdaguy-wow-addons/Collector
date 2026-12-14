@@ -56,6 +56,8 @@ local function KeysOf(itemIDs, into)
 end
 
 local function Add(m, key, kind, id)
+	-- looks the Appearances tab doesn't list: left out, so the two match (Data.lua notInWardrobe)
+	if kind == "appearances" and ns.notInWardrobe and ns.notInWardrobe[id] then return end
 	local index = indexes[m]
 	local entry = index[key]
 	if not entry then
@@ -297,8 +299,7 @@ local function Counts(m, key, withAppearances)
 	if withAppearances then
 		for _, itemID in ipairs(entry.appearances) do
 			total = total + 1
-			local ok, has = pcall(C_TransmogCollection.PlayerHasTransmog, itemID)
-			if not (ok and has) then missing = missing + 1 end
+			if not ns.HasAppearance(itemID) then missing = missing + 1 end
 		end
 	end
 	return missing, total
@@ -355,7 +356,7 @@ end
 
 -- The second line of an entry: what ties it to the selected zone / instance / faction / profession.
 local function EntryDetail(data, collected)
-	if collected then return "|cff20ff20Collected|r" end
+	if collected then return ns.CollectedText(data) end
 	local items = data.kind == "appearances" and { data.id } or ns.ItemsOf(data.kind, data.id)
 	local key, parts = selected[mode], {}
 	data.places = {}
@@ -409,6 +410,7 @@ local function UpdateEntries()
 					end
 				end
 				if #kept > 0 then
+					if ns.SortChecklist then ns.SortChecklist(kind, kept) end
 					rows[#rows + 1] = { header = format("%s  |cffffffff%d / %d|r", HEADERS[kind], have, total) }
 					for _, id in ipairs(kept) do rows[#rows + 1] = { kind = kind, id = id } end
 				end
@@ -538,6 +540,12 @@ local function BuildChecklists(panel)
 end
 
 ns.RegisterPanel("zones", "Interface/Icons/INV_Misc_Map02", "Checklists", "Collector Checklists", BuildChecklists)
+
+if ns.SetChecklistRefresh then
+	ns.SetChecklistRefresh(function()
+		if entryList and entryList:IsVisible() then UpdateEntries() end
+	end)
+end
 
 ns.OnWishlistChanged(function()
 	if entryList and entryList:IsVisible() then UpdateEntries() end

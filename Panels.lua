@@ -371,7 +371,7 @@ local PAGES = {
 			end)
 	end },
 
-	{ key = "sorting", name = "Sorting", about = "The order of the Mounts and Pets lists (and the grid). Favorites stay at the top, as the game keeps them.", build = function(page, anchor)
+	{ key = "sorting", name = "Sorting", about = "The order of the Mounts, Pets and Appearances lists (and the grid), and of the Checklists. Favorites stay at the top, as the game keeps them. Appearances and toys have no families: \"By family\" sorts them by name.", build = function(page, anchor)
 		local last = Radios(page, anchor, "Sort by:", ns.SORT_ORDERS, "sortOrder", ns.ApplySort)
 		last = Radios(page, last, "Collected and missing:", ns.SORT_GROUPS, "sortGroup", ns.ApplySort)
 		Note(page, last, "\"Most recently collected\" uses Collector's own record, which starts when you install it: the game keeps no dates, so what you collected before that sorts as the oldest.", -14)

@@ -241,8 +241,9 @@ expect('Random treasure chest loot is not listed in Scarlet Monastery', sm and 2
 check('Boss drop names the boss and the dungeon', [273289], ["Drop: Rhahk'Zor (Deadmines)"])
 check('Dungeon trash drops say trash mobs, not the few mobs seen dropping them', [8492], ["Drop: Trash mobs (Deadmines)"])
 # the AtlasLoot views: events, PvP, sets, world drops, and reputation from AtlasLoot's factions
-for m, must in (('events', ['Feast of Winter Veil', 'Darkmoon Faire']), ('pvp', ['Warsong Gulch', 'Forever Mounts']),
-                ('sets', ['Grovekeeper Eclipse']), ('worldDrops', ['World Epics', 'Cloth']), ('reputation', ['Timbermaw Hold', 'Kirin Tor'])):
+# (Darkmoon Faire's rewards and Grovekeeper Eclipse aren't in Forever's Appearances tab: wardrobe check)
+for m, must in (('events', ['Feast of Winter Veil', 'Lunar Festival']), ('pvp', ['Warsong Gulch', 'Forever Mounts']),
+                ('sets', ["Magister's Regalia", 'Beaststalker Armor']), ('worldDrops', ['World Epics', 'Cloth']), ('reputation', ['Timbermaw Hold', 'Kirin Tor'])):
     names, index = mode_names(m)
     missing = [n for n in must if n not in names]
     expect('Checklists: %s lists %s' % (m, ', '.join(must)), not missing, (len(names), names[:8], missing))
@@ -252,6 +253,23 @@ species = list(lua.eval('ns.petSpecies').values())
 expect('Every pet species has a family', all(s in fam for s in species), [s for s in species if s not in fam])
 expect('Pet families: Panda Cub is a Beast, Mini Diablo Magic, Ent pets Elemental', (fam.get(5159), fam.get(5161), fam.get(5145)) == (8, 6, 7), (fam.get(5159), fam.get(5161), fam.get(5145)))
 expect('Pet families: Critter is no longer nearly everything', sum(1 for v in fam.values() if v == 5) < 30, sum(1 for v in fam.values() if v == 5))
+
+# Trash drops point at the dungeon, not at a trash mob's outdoor spot (Son of Arugal in Silverpine).
+sfk = lua.eval('''(function() local o = {} for _, p in ipairs(ns.PlacesOf({1489})) do o[#o+1] = p.label .. "@" .. p.map end return table.concat(o, ", ") end)()''')
+nm = lua.eval('(function() local f = C_Item.GetItemNameByID; C_Item.GetItemNameByID = function() end; local n = ns.ItemName(1935); C_Item.GetItemNameByID = f; return n end)()')
+expect("Item names: Collector names items the client can't (Assassin's Blade)", nm == "Assassin's Blade", nm)
+look = lua.eval('''(function()
+  local T = C_TransmogCollection
+  local saved = { T.GetItemInfo, T.GetAppearanceInfoBySource }
+  T.GetItemInfo = function(id) return 63661, 156526 end
+  T.GetAppearanceInfoBySource = function() return { appearanceIsCollected = true, sourceIsCollected = false } end
+  local a, b = ns.HasAppearance(1935)
+  T.GetItemInfo, T.GetAppearanceInfoBySource = saved[1], saved[2]
+  return tostring(a) .. "," .. tostring(b)
+end)()''')
+expect('Appearances: a look collected from another item counts (Assassin\'s Blade via Skilled Fighting Blade)', look == 'true,false', look)
+expect('Checklists leave out looks the Appearances tab lacks', lua.eval('ns.notInWardrobe[19293] == true and not ns.notInWardrobe[1935]'), '')
+expect('Places: SFK trash item is "Trash mobs (Shadowfang Keep)", not Silverpine', sfk == 'Trash mobs (Shadowfang Keep)@0', sfk)
 
 # Sorting (Sort.lua): four mounts, two collected (one a favorite), one collected recently.
 load('Sort.lua')('Collector', ns)
@@ -283,6 +301,55 @@ for (order, group), want in {
     got = lua.eval('sortNames')(order, group)
     expect('Sort %s / %s' % (order, group), got == want, got)
 lua.execute('CollectorDB.sortOrder, CollectorDB.sortGroup = "az", "collected"')
+# Appearances: names come from the item sources; favorites and the hidden appearance stay first.
+appsort = lua.eval('''function(order, group)
+  CollectorDB.sortOrder, CollectorDB.sortGroup = order, group
+  CollectorDB.collectedAt = { appearances = { [2] = 50 } }
+  local names = { [1] = "Zealot's Robe", [2] = "Apprentice's Boots", [3] = "Moss Cinch", [4] = "Bulky Gloves" }
+  C_TransmogCollection = C_TransmogCollection or {}
+  C_TransmogCollection.GetAppearanceSources = function(v) return { { name = names[v], itemID = v } } end
+  local list = { { visualID = 1, isCollected = true }, { visualID = 2, isCollected = true },
+    { visualID = 3, isCollected = false }, { visualID = 4, isCollected = false, isFavorite = true } }
+  local changed = ns.SortAppearances(list, 1)
+  local out = {}
+  for i, v in ipairs(list) do out[i] = v.visualID end
+  return (changed and "" or "unchanged:") .. table.concat(out, ",")
+end''')
+for (order, group), want in {('az', 'collected'): '2,1,4,3', ('za', 'mixed'): '4,1,3,2',
+                              ('az', 'missing'): '4,3,2,1', ('recent', 'collected'): '2,1,4,3'}.items():
+    got = appsort(order, group)
+    expect('Appearance sort %s / %s' % (order, group), got == want, got)
+# A shared look sorts under the name the tab shows (Blizzard's pick), not its first name A to Z.
+shared = lua.eval('''(function()
+  CollectorDB.sortOrder, CollectorDB.sortGroup = "az", "collected"
+  Constants = { Transmog = { NoTransmogID = 0 } }
+  C_TransmogCollection.GetClassFilter = function() return 3 end
+  CollectionWardrobeUtil = {
+    GetSortedAppearanceSourcesForClass = function(v)
+      if v == 10 then return { { name = "Thistlewood Dagger" }, { name = "Anvilmar Knife" } } end
+      return { { name = "Assassin's Dagger" } }
+    end,
+    GetDefaultSourceIndex = function() return 1 end,
+  }
+  local list = { { visualID = 10, isCollected = false }, { visualID = 11, isCollected = false } }
+  ns.SortAppearances(list, 1, { GetData = function() end })
+  CollectionWardrobeUtil = nil
+  return list[1].visualID .. "," .. list[2].visualID
+end)()''')
+expect('Appearance sort: a shared look uses the name the tab shows', shared == '11,10', shared)
+# Checklists: sorted by the same settings, A to Z included.
+chk = lua.eval('''(function()
+  CollectorDB.sortOrder, CollectorDB.sortGroup = "az", "collected"
+  local names = { [1] = { "Zeta", false }, [2] = { "Alpha", false }, [3] = { "Mid", true } }
+  local saved = ns.EntryInfo
+  ns.EntryInfo = function(kind, id) return names[id][1], nil, names[id][2] end
+  local ids = { 1, 2, 3 }
+  ns.SortChecklist("toys", ids)
+  ns.EntryInfo = saved
+  return table.concat(ids, ",")
+end)()''')
+expect('Checklists sort: collected first, then A to Z', chk == '3,2,1', chk)
+lua.execute('CollectorDB.sortOrder, CollectorDB.sortGroup = "az", "collected"')
 # Catch-up: the first look only notes what's owned; later, anything new gets the current time.
 catch = lua.eval('''function()
   CollectorDB.collectedAt, CollectorDB.collectedSeen = nil, nil
@@ -301,6 +368,66 @@ catch = lua.eval('''function()
   return first, CollectorDB.collectedAt.mounts[21], CollectorDB.collectedAt.mounts[12]
 end''')()
 expect('Collection dates: first look notes what you own without dates; a later new one gets a date', catch == (True, 2000, None), catch)
+
+# Appearance tooltip (Collector.lua): names the nameless; lists the other items of a collected look.
+lua.execute('''
+SlashCmdList = {}
+RETRIEVING_ITEM_INFO, COLLECTED, WARDROBE_OTHER_ITEMS = "Retrieving item information", "Collected", "Other items using this appearance:"
+local function color() return { GetRGB = function() return 1, 1, 1 end } end
+WHITE_FONT_COLOR, NORMAL_FONT_COLOR, GRAY_FONT_COLOR = color(), color(), color()
+local function fs(text) return { text = text, GetText = function(self) return self.text end, SetText = function(self, t) self.text = t end, SetTextColor = function() end } end
+tipLines = {}
+GameTooltip = { GetOwner = function() return true end, Show = function() end,
+  NumLines = function() return #tipLines end,
+  AddLine = function(_, t) tipLines[#tipLines + 1] = fs(t); _G["GameTooltipTextLeft" .. #tipLines] = tipLines[#tipLines] end,
+  AddDoubleLine = function(_, t) tipLines[#tipLines + 1] = fs(t); _G["GameTooltipTextLeft" .. #tipLines] = tipLines[#tipLines] end }
+''')
+try:
+    load('AppearanceSearch.lua')('Collector', ns)
+    load('Collector.lua')('Collector', ns)
+    lua.execute('''
+      C_TransmogCollection.GetAllAppearanceSources = function() return { 160429, 156526 } end
+      C_TransmogCollection.GetSourceInfo = function(id)
+        if id == 160429 then return { itemID = 12062, name = "Skilled Fighting Blade", quality = 2, isCollected = true } end
+        return { itemID = 1935, isCollected = false }
+      end''')
+    tip = lua.eval('''function(collected)
+      tipLines = {}
+      GameTooltip:AddLine(collected and "Skilled Fighting Blade" or "Retrieving item information")
+      if not collected then GameTooltip:AddLine("  Retrieving item information") end
+      ns.FinishAppearanceTooltip({
+        { name = collected and "Skilled Fighting Blade" or nil, itemID = 12062, sourceID = 160429, visualID = 63661, isCollected = collected, quality = 2 },
+        collected and nil or { itemID = 1935, sourceID = 156526, visualID = 63661, isCollected = false },
+      }, 1)
+      local out = {}
+      for i, l in ipairs(tipLines) do out[i] = l.text end
+      return table.concat(out, " | ")
+    end''')
+    got = tip(True)
+    expect('Appearance tooltip: a collected look lists the other items (Assassin\'s Blade)', "Assassin's Blade" in got, got[:200])
+    got = tip(False)
+    expect('Appearance tooltip: nameless items get their names', 'Retrieving' not in got.split(' | Drop')[0] and "Skilled Fighting Blade" in got, got[:200])
+    # search: a nameless item's look is added from the slot's unsearched list
+    srch = lua.eval('''(function()
+      local box = { text = "" , GetText = function(self) return self.text end }
+      WardrobeCollectionFrame = { SearchBox = box }
+      C_TransmogCollection.GetItemInfo = function(id) if id == 1935 then return 63661, 156526 end end
+      C_TransmogCollection.GetCollectedShown = function() return true end
+      C_TransmogCollection.GetUncollectedShown = function() return true end
+      local look = { visualID = 63661, isCollected = true }
+      local items = { activeCategory = 16, transmogLocation = { slotID = 16 }, visualsList = { look, { visualID = 5 } } }
+      items.filteredVisualsList = { look, { visualID = 5 } }
+      ns.ExtendAppearanceSearch(items)           -- unsearched: remembered
+      box.text = "assassin's bl"
+      items.visualsList, items.filteredVisualsList = {}, {}
+      ns.ExtendAppearanceSearch(items)
+      WardrobeCollectionFrame = nil
+      return #items.filteredVisualsList == 1 and items.filteredVisualsList[1].visualID or -1
+    end)()''')
+    expect("Appearance search: \"assassin's bl\" finds the look of Assassin's Blade", srch == 63661, srch)
+except Exception as e:
+    failures += 1
+    print('FAIL Appearance tooltip test could not run:', str(e)[:300])
 
 # Grid view (Grid.lua): a stand-in Mounts list with an owned mount (10, selected) and a missing,
 # wishlisted one (11). The grid copies the list, swaps places with it, and draws each icon.

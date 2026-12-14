@@ -62,18 +62,93 @@ local function HookAppearances()
 	if items and items.SortVisuals then
 		hooksecurefunc(items, "SortVisuals", function(self)
 			if self.filteredVisualsList then
+				if ns.ExtendAppearanceSearch then ns.Try(ns.ExtendAppearanceSearch, self) end
 				if ns.FilterArmorType then ns.FilterArmorType(self.filteredVisualsList, self:GetActiveCategory()) end
-				table.sort(self.filteredVisualsList, ns.CompareAppearance)
+				if not (ns.SortAppearances and ns.SortAppearances(self.filteredVisualsList, self.activeCategory, self.transmogLocation)) then
+					table.sort(self.filteredVisualsList, ns.CompareAppearance)
+				end
 			end
 		end)
 	end
 
+	if ns.HookAppearanceSort then ns.HookAppearanceSort() end
+
 	hooksecurefunc(frame, "SetAppearanceTooltip", function(self, _, sources)
-		local source = sources and sources[self.tooltipSourceIndex or 1]
-		if source and source.itemID and GameTooltip:GetOwner() and ns.AddSourceLinesToTooltip(GameTooltip, { source.itemID }) then
-			GameTooltip:Show()
-		end
+		if sources and GameTooltip:GetOwner() then ns.Try(ns.FinishAppearanceTooltip, sources, self.tooltipSourceIndex) end
 	end)
+end
+
+local function QualityColor(quality)
+	local data = ColorManager and ColorManager.GetColorDataForItemQuality and ColorManager.GetColorDataForItemQuality(quality)
+	return data and data.color or WHITE_FONT_COLOR
+end
+
+-- A source the game has no name for: Collector's own (Data.lua itemNames), and its quality color.
+local function OwnName(source)
+	local own = source.itemID and ns.itemNames and ns.itemNames[source.itemID]
+	if own then return own[1], QualityColor(own[2]) end
+end
+
+-- After Blizzard's appearance tooltip (sources: the look's items, as it sorted them):
+--   names the items the game can't (the title and its "Retrieving item information" lines),
+--   lists the other items with the same look when it's collected (Blizzard lists them only while
+--   it isn't), and adds where the item comes from.
+function ns.FinishAppearanceTooltip(sources, headerIndex)
+	local header = sources[headerIndex or 1]
+	if not header then return end
+	local nameless = {}
+	for _, source in ipairs(sources) do
+		if not source.name or source.name == "" then nameless[#nameless + 1] = source end
+	end
+	if #nameless > 0 then
+		local title = GameTooltipTextLeft1
+		if title and title:GetText() == RETRIEVING_ITEM_INFO and (not header.name or header.name == "") then
+			local name, color = OwnName(header)
+			if name then
+				title:SetText(name)
+				title:SetTextColor(color:GetRGB())
+			end
+		end
+		-- Blizzard's list of the other items (uncollected looks): its nameless lines, in order
+		local n = 1
+		local pattern = RETRIEVING_ITEM_INFO:gsub("%p", "%%%0")
+		for i = 2, GameTooltip:NumLines() do
+			local line = _G["GameTooltipTextLeft" .. i]
+			local text = line and line:GetText()
+			if text and text:find(RETRIEVING_ITEM_INFO, 1, true) then
+				local source = nameless[n]
+				n = n + 1
+				local name, color
+				if source then name, color = OwnName(source) end
+				if name then
+					line:SetText((text:gsub(pattern, (name:gsub("%%", "%%%%")))))
+					line:SetTextColor(color:GetRGB())
+				end
+			end
+		end
+	end
+	-- the other items with this look: all of them for a collected look (the game lists none); for
+	-- a missing one, those the game's own list leaves out
+	local shown = {}
+	if not header.isCollected then
+		for _, source in ipairs(sources) do shown[source.itemID or 0] = true end
+	end
+	local others = {}
+	for _, other in ipairs(ns.OtherSources and header.visualID and ns.OtherSources(header) or {}) do
+		if not shown[other.itemID] then others[#others + 1] = other end
+	end
+	if #others > 0 then
+		if header.isCollected or #sources < 2 then
+			GameTooltip:AddLine(" ")
+			GameTooltip:AddLine(WARDROBE_OTHER_ITEMS or "Other items using this appearance:", NORMAL_FONT_COLOR:GetRGB())
+		end
+		for _, other in ipairs(others) do
+			local r, g, b = QualityColor(other.quality):GetRGB()
+			GameTooltip:AddLine("   " .. other.name .. (other.collected and " |cff20ff20(" .. COLLECTED .. ")|r" or ""), r, g, b)
+		end
+	end
+	if header.itemID then ns.AddSourceLinesToTooltip(GameTooltip, { header.itemID }) end
+	GameTooltip:Show()
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -349,6 +424,8 @@ local devCommands = {}
 --@debug@
 devCommands.alert = function() ns.TestAlert() end
 devCommands.probe = function(rest) ns.Probe(rest:match("^(%a+)")) end
+devCommands.wardrobe = function(rest) ns.WardrobeCheck(rest:match("^(%d+)")) end
+devCommands.names = function() ns.HarvestNames() end
 devCommands.slots = function(rest)
 	if WardrobeCollectionFrame then ns.SlotDiagnostic(rest) else Print("open the Appearances tab once first.") end
 end

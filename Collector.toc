@@ -24,6 +24,7 @@ Toggle.lua
 FilterButton.lua
 Chips.lua
 Sort.lua
+AppearanceSearch.lua
 Search.lua
 Panels.lua
 Zones.lua
