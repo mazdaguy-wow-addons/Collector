@@ -1,6 +1,6 @@
 # Collector
 
-## Unreleased
+## 1.0.0
 
 - New addon. Adds to Forever's Account Collections window:
   - **Everything listed:** uncollected mounts, pets, toys and appearances are listed again, greyed out (Forever hides them), and the Filter menus keep only the filters that work in Forever. Toys you don't have are added after yours, with search and paging.
