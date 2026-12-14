@@ -54,7 +54,7 @@ end
 local function UpdateBars()
 	for button, bar in pairs(bars) do
 		local have, total = SlotTotals(button)
-		bar:SetShown(total > 0)
+		bar:SetShown(CollectorDB.slotBars ~= false and total > 0)
 		bar:SetMinMaxValues(0, math.max(total, 1))
 		bar:SetValue(have)
 		if total > 0 and have == total then
@@ -64,6 +64,8 @@ local function UpdateBars()
 		end
 	end
 end
+
+ns.UpdateSlotBars = UpdateBars
 
 local function AddBar(button)
 	local bar = CreateFrame("StatusBar", nil, button:GetParent())

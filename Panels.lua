@@ -263,121 +263,205 @@ local VIEW_CHOICES = {
 	{ "missing", "Missing" },
 }
 
+-- A short grey explanation under a page's title.
+local function Note(parent, anchor, text, offsetY)
+	local note = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+	note:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, offsetY or -6)
+	note:SetPoint("RIGHT", parent, "RIGHT", -24, 0)
+	note:SetJustifyH("LEFT")
+	note:SetTextColor(0.7, 0.7, 0.7)
+	note:SetText(text)
+	return note
+end
+
+-- The pages, in the order of the category list. build(page, anchor) adds the settings under anchor.
+local PAGES = {
+	{ key = "general", name = "General", about = "What the Collections window shows when it opens.", build = function(page, anchor)
+		local last = Checkbox(page, anchor, "Return to what I was last viewing",
+			"On: reopen the last tab (Overview and Settings included), and the last mount, pet and toy page you were on.\nOff: open on the Overview tab, with each tab starting at its first mount, pet or toy page.",
+			function() return CollectorDB.rememberLast end,
+			function(v) CollectorDB.rememberLast = v end)
+		local viewLabel = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		viewLabel:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 4, -14)
+		viewLabel:SetText("Start each tab showing:")
+		local radios = {}
+		for i, choice in ipairs(VIEW_CHOICES) do
+			local r = CreateFrame("CheckButton", nil, page, "UIRadioButtonTemplate")
+			r:SetPoint("TOPLEFT", i == 1 and viewLabel or radios[i - 1], "BOTTOMLEFT", i == 1 and 4 or 0, i == 1 and -8 or -6)
+			r.text:SetText(choice[2])
+			r.text:SetFontObject("GameFontHighlight")
+			r:SetScript("OnShow", function(self) self:SetChecked(CollectorDB.defaultView == choice[1]) end)
+			r:SetScript("OnClick", function()
+				CollectorDB.defaultView = choice[1]
+				for _, other in ipairs(radios) do other:SetChecked(other == r) end
+			end)
+			radios[i] = r
+		end
+	end },
+
+	{ key = "lists", name = "Lists", about = "What the Mounts, Pets and Toys lists include, and what their search finds.", build = function(page, anchor)
+		local journals = Checkbox(page, anchor, "List uncollected mounts, pets and toys",
+			"Forever lists only what you own on these tabs. Takes effect after a /reload.",
+			function() return CollectorDB.uncollectedJournals end,
+			function(v)
+				CollectorDB.uncollectedJournals = v
+				ns.ApplyJournalSetting()
+				print("|cff33ff99Collector|r: /reload to apply.")
+			end)
+		local unobtainable = Checkbox(page, journals, "Hide unobtainable",
+			"Leave out mounts, pets and toys that can't be obtained in Forever yet (in the game files but not sold or dropped anywhere), in the lists and the counts. Ones you've collected stay.",
+			function() return CollectorDB.hideUnobtainable end,
+			function(v)
+				CollectorDB.hideUnobtainable = v
+				ns.RefreshLists()
+			end)
+		local faction = Checkbox(page, unobtainable, "Hide the other faction's mounts",
+			"Mounts only the other faction can get are left out of the list and the count (ones you've collected stay). Also the \"My faction\" chip on the Mounts tab.",
+			function() return CollectorDB.hideOtherFaction end,
+			function(v)
+				CollectorDB.hideOtherFaction = v
+				ns.RefreshMountList()
+				ns.UpdateCounts()
+			end)
+		Checkbox(page, faction, "Search sources too",
+			"The Mounts, Pets and Toys search boxes also find things by where they come from: a vendor, creature, zone or quest name, a profession, or Vendor, Drop, Quest, Crafted.",
+			function() return CollectorDB.searchSources end,
+			function(v)
+				CollectorDB.searchSources = v
+				ns.ReapplySearch()
+			end)
+	end },
+
+	{ key = "display", name = "Display", about = "How the tabs look.", build = function(page, anchor)
+		local grid = Checkbox(page, anchor, "Show Mounts and Pets as a grid",
+			"Icons instead of the list, with the same filters and search. Also the List / Grid buttons beside the count on those tabs. Click to select, right-click for the menu (or the wishlist for ones you haven't collected), drag to your action bars, Shift-click to link.",
+			function() return CollectorDB.gridView end,
+			function(v)
+				CollectorDB.gridView = v
+				ns.ApplyGrid()
+			end)
+		Checkbox(page, grid, "Hide the Filter buttons",
+			"The All / Collected / Missing buttons in the title bar replace them; the search box gets their space. The filters only they had (Unusable mounts, Usable Only toys, appearance sources) are set to show everything.",
+			function() return CollectorDB.hideFilterButtons end,
+			function(v)
+				CollectorDB.hideFilterButtons = v
+				ns.ApplyFilterButtons()
+			end)
+	end },
+
+	{ key = "appearances", name = "Appearances", about = "The Appearances tab.", build = function(page, anchor)
+		local uncollected = Checkbox(page, anchor, "List uncollected appearances",
+			"Forever hides appearances you haven't collected.",
+			function() return CollectorDB.uncollectedAppearances end,
+			function(v)
+				CollectorDB.uncollectedAppearances = v
+				C_TransmogCollection.SetUncollectedShown(v)
+			end)
+		Checkbox(page, uncollected, "Show slot progress bars",
+			"The thin bar under each slot button showing how much of that slot you have. Its tooltip has the numbers either way.",
+			function() return CollectorDB.slotBars end,
+			function(v)
+				CollectorDB.slotBars = v
+				if ns.UpdateSlotBars then ns.UpdateSlotBars() end
+			end)
+	end },
+
+	{ key = "checklists", name = "Checklists", about = "The Checklists tab. The same two choices are at its top right.", build = function(page, anchor)
+		local appearances = Checkbox(page, anchor, "Include appearances",
+			"List the gear whose look you can collect there, not just mounts, pets and toys; the counts include it too.",
+			function() return CollectorDB.zoneAppearances end,
+			function(v) CollectorDB.zoneAppearances = v end)
+		Checkbox(page, appearances, "Only list what's missing",
+			"Leave out what you've already collected.",
+			function() return CollectorDB.zoneMissingOnly end,
+			function(v) CollectorDB.zoneMissingOnly = v end)
+	end },
+
+	{ key = "alerts", name = "Tooltips & Alerts", about = "Collector's lines in item tooltips, and the popup when you collect something.", build = function(page, anchor)
+		local tooltips = Checkbox(page, anchor, "Show collection status in item tooltips",
+			"Bags, loot, vendors, the auction house and chat links: says whether a mount, pet, toy or appearance is collected.",
+			function() return CollectorDB.tooltipLine end,
+			function(v) CollectorDB.tooltipLine = v end)
+		local alerts = Checkbox(page, tooltips, "Alert me when I collect a mount, pet or toy",
+			nil,
+			function() return CollectorDB.alerts end,
+			function(v) CollectorDB.alerts = v end)
+		Checkbox(page, alerts, "Alert me for new appearances too",
+			"Can be frequent while levelling: every new piece of gear's look counts.",
+			function() return CollectorDB.appearanceAlerts end,
+			function(v) CollectorDB.appearanceAlerts = v end)
+	end },
+}
+
+local LIST_WIDTH = 170
+
 local function BuildSettings()
 	local panel = CreatePanel("settings")
 	local inset = panel.inset
 
-	local title = inset:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
-	title:SetPoint("TOPLEFT", 24, -20)
-	title:SetText("Collector Settings")
+	-- the category list on the left
+	local list = CreateFrame("Frame", nil, inset, "BackdropTemplate")
+	list:SetPoint("TOPLEFT", 6, -6)
+	list:SetPoint("BOTTOMLEFT", 6, 6)
+	list:SetWidth(LIST_WIDTH)
+	list:SetBackdrop({ bgFile = "Interface/Buttons/WHITE8x8", edgeFile = "Interface/Buttons/WHITE8x8", edgeSize = 1 })
+	list:SetBackdropColor(0, 0, 0, 0.35)
+	list:SetBackdropBorderColor(0.3, 0.3, 0.3, 0.8)
 
-	local h = Heading(inset, title, "When the Collections window opens")
-	local last = Checkbox(inset, h, "Return to what I was last viewing",
-		"On: reopen the last tab (Overview and Settings included), and the last mount, pet and toy page you were on.\nOff: open on the Overview tab, with each tab starting at its first mount, pet or toy page.",
-		function() return CollectorDB.rememberLast end,
-		function(v) CollectorDB.rememberLast = v end)
+	local heading = list:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+	heading:SetPoint("TOPLEFT", 12, -14)
+	heading:SetText("Settings")
 
-	local viewLabel = inset:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	viewLabel:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 4, -10)
-	viewLabel:SetText("Start each tab showing:")
-	local radios, anchor = {}, viewLabel
-	for i, choice in ipairs(VIEW_CHOICES) do
-		local r = CreateFrame("CheckButton", nil, inset, "UIRadioButtonTemplate")
-		-- two rows of two, so the row stays clear of the right-hand column
-		if i == 1 then
-			r:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 4, -8)
-		elseif i == 2 or i == 4 then
-			r:SetPoint("TOPLEFT", radios[i - 1], "TOPLEFT", 170, 0)
-		else
-			r:SetPoint("TOPLEFT", radios[1], "BOTTOMLEFT", 0, -4)
+	local pages, buttons = {}, {}
+	local function Select(key)
+		CollectorDB.settingsPage = key
+		for k, page in pairs(pages) do page:SetShown(k == key) end
+		for k, button in pairs(buttons) do
+			button.selected:SetShown(k == key)
+			if k == key then button.label:SetTextColor(1, 1, 1) else button.label:SetTextColor(1, 0.82, 0) end
 		end
-		r.text:SetText(choice[2])
-		r.text:SetFontObject("GameFontHighlight")
-		r:SetScript("OnShow", function(self) self:SetChecked(CollectorDB.defaultView == choice[1]) end)
-		r:SetScript("OnClick", function()
-			CollectorDB.defaultView = choice[1]
-			for _, other in ipairs(radios) do other:SetChecked(other == r) end
-		end)
-		radios[i] = r
 	end
 
-	h = Heading(inset, radios[3], "Uncollected items", -22)
-	h:SetPoint("TOPLEFT", radios[3], "BOTTOMLEFT", -8, -22)
-	local journals = Checkbox(inset, h, "List uncollected mounts, pets and toys",
-		"Forever lists only what you own on these tabs. Takes effect after a /reload.",
-		function() return CollectorDB.uncollectedJournals end,
-		function(v)
-			CollectorDB.uncollectedJournals = v
-			ns.ApplyJournalSetting()
-			print("|cff33ff99Collector|r: /reload to apply.")
+	local previous = heading
+	for _, info in ipairs(PAGES) do
+		local button = CreateFrame("Button", nil, list)
+		button:SetHeight(26)
+		button:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", previous == heading and -8 or 0, previous == heading and -10 or -2)
+		button:SetPoint("RIGHT", list, "RIGHT", -4, 0)
+		button.selected = button:CreateTexture(nil, "BACKGROUND")
+		button.selected:SetAllPoints()
+		button.selected:SetColorTexture(1, 0.82, 0, 0.18)
+		button:SetHighlightTexture("Interface/QuestFrame/UI-QuestTitleHighlight", "ADD")
+		button.label = button:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+		button.label:SetPoint("LEFT", 12, 0)
+		button.label:SetText(info.name)
+		button:SetScript("OnClick", function()
+			PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+			Select(info.key)
 		end)
-	local appearances = Checkbox(inset, journals, "List uncollected appearances",
-		"Forever hides appearances you haven't collected.",
-		function() return CollectorDB.uncollectedAppearances end,
-		function(v)
-			CollectorDB.uncollectedAppearances = v
-			C_TransmogCollection.SetUncollectedShown(v)
-		end)
+		buttons[info.key] = button
+		previous = button
 
-	local filters = Checkbox(inset, appearances, "Hide the Filter buttons",
-		"The All / Collected / Missing buttons in the title bar replace them; the search box gets their space. The filters only they had (Unusable mounts, Usable Only toys, appearance sources) are set to show everything.",
-		function() return CollectorDB.hideFilterButtons end,
-		function(v)
-			CollectorDB.hideFilterButtons = v
-			ns.ApplyFilterButtons()
-		end)
+		-- its page, to the right of the list
+		local page = CreateFrame("Frame", nil, inset)
+		page:SetPoint("TOPLEFT", list, "TOPRIGHT", 16, 0)
+		page:SetPoint("BOTTOMRIGHT", -6, 6)
+		page:Hide()
+		local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+		title:SetPoint("TOPLEFT", 8, -14)
+		title:SetText(info.name)
+		local about = Note(page, title, info.about)
+		local spacer = CreateFrame("Frame", nil, page)
+		spacer:SetSize(1, 1)
+		spacer:SetPoint("TOPLEFT", about, "BOTTOMLEFT", 0, -6)
+		info.build(page, spacer)
+		pages[info.key] = page
+	end
 
-	local faction = Checkbox(inset, filters, "Hide the other faction's mounts",
-		"Mounts only the other faction can get are left out of the list and the count (ones you've collected stay). Also the \"My faction\" chip on the Mounts tab.",
-		function() return CollectorDB.hideOtherFaction end,
-		function(v)
-			CollectorDB.hideOtherFaction = v
-			ns.RefreshMountList()
-			ns.UpdateCounts()
-		end)
-
-	-- second column
-	local column = CreateFrame("Frame", nil, inset)
-	column:SetSize(1, 1)
-	column:SetPoint("TOPLEFT", inset, "TOPLEFT", 360, -20 - 26)
-
-	h = Heading(inset, column, "Search and lists", 0)
-	local sources = Checkbox(inset, h, "Search sources too",
-		"The Mounts, Pets and Toys search boxes also find things by where they come from: a vendor, creature, zone or quest name, a profession, or Vendor, Drop, Quest, Crafted.",
-		function() return CollectorDB.searchSources end,
-		function(v)
-			CollectorDB.searchSources = v
-			ns.ReapplySearch()
-		end)
-	local unobtainable = Checkbox(inset, sources, "Hide unobtainable",
-		"Leave out mounts, pets and toys that can't be obtained in Forever yet (in the game files but not sold or dropped anywhere), in the lists and the counts. Ones you've collected stay.",
-		function() return CollectorDB.hideUnobtainable end,
-		function(v)
-			CollectorDB.hideUnobtainable = v
-			ns.RefreshLists()
-		end)
-
-	local grid = Checkbox(inset, unobtainable, "Show Mounts and Pets as a grid",
-		"Icons instead of the list, with the same filters and search. Click to select, right-click for the menu (or the wishlist for ones you haven't collected), drag to your action bars, Shift-click to link.",
-		function() return CollectorDB.gridView end,
-		function(v)
-			CollectorDB.gridView = v
-			ns.ApplyGrid()
-		end)
-
-	h = Heading(inset, grid, "Extras")
-	local tooltips = Checkbox(inset, h, "Show collection status in item tooltips",
-		"Bags, loot, vendors, the auction house and chat links: says whether a mount, pet, toy or appearance is collected.",
-		function() return CollectorDB.tooltipLine end,
-		function(v) CollectorDB.tooltipLine = v end)
-	local alerts = Checkbox(inset, tooltips, "Alert me when I collect a mount, pet or toy",
-		nil,
-		function() return CollectorDB.alerts end,
-		function(v) CollectorDB.alerts = v end)
-	Checkbox(inset, alerts, "Alert me for new appearances too",
-		"Can be frequent while levelling: every new piece of gear's look counts.",
-		function() return CollectorDB.appearanceAlerts end,
-		function(v) CollectorDB.appearanceAlerts = v end)
+	panel:HookScript("OnShow", function()
+		Select(pages[CollectorDB.settingsPage or ""] and CollectorDB.settingsPage or PAGES[1].key)
+	end)
+	Select(PAGES[1].key)
 end
 
 ---------------------------------------------------------------------------------------------------

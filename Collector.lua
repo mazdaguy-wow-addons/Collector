@@ -19,6 +19,7 @@ local DEFAULTS = {
 	zoneAppearances = true,         -- Checklists tab lists appearance items too
 	zoneMissingOnly = false,        -- Checklists tab lists only what's missing
 	gridView = false,               -- Mounts and Pets as a grid of icons instead of a list
+	slotBars = true,                -- Appearances: the progress bar under each slot button
 }
 
 -- Forever turns this on: the Mounts, Pets and Toys tabs then reset their filters to "collected only"
