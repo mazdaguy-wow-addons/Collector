@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Collector
-## IconTexture: Interface\Icons\INV_Misc_Bag_10_Blue
+## IconTexture: Interface\AddOns\Collector\media\icon
 ## Notes: Adds every mount, pet, toy and appearance to the Account Collections window, and shows where each one comes from. /collector opens its settings.
 ## Version: @project-version@
 ## Author: mazdaguy-dev
