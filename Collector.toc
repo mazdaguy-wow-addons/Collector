@@ -6,6 +6,7 @@
 ## Author: mazdaguy-dev
 ## X-License: GPL-3.0-or-later
 ## X-Website: https://github.com/mazdaguy-wow-addons/Collector
+## X-Curse-Project-ID: 1875792
 ## SavedVariables: CollectorDB
 
 Rows.xml
