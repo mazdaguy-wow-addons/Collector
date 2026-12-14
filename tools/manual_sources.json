@@ -1,0 +1,30 @@
+{
+  "_about": "Sources QuestieDB doesn't have (mostly Forever's own new items). items: itemID -> lines; mounts: mountID -> lines, for mounts without a released item. Each line is shown as 'Source: <line>'. Note where each fact came from in _sources.",
+  "items": {
+    "277718": [
+      "Legacy reward at 55 Legacy Points: Innkeeper Wiley, Ratchet"
+    ],
+    "277714": [
+      "Legacy reward at 25 Legacy Points: Innkeeper Wiley, Ratchet"
+    ],
+    "277717": [
+      "Legacy reward at 40 Legacy Points: Innkeeper Wiley, Ratchet"
+    ],
+    "269682": [
+      "Not sold yet: in the game files, but Genn Fairweather (who sells the other Galestriders) doesn't stock it"
+    ],
+    "269673": [
+      "Not sold yet: in the game files, but Genn Fairweather (who sells the other Galestriders) doesn't stock it"
+    ]
+  },
+  "mounts": {
+    "2864": [
+      "Not confirmed in Forever yet"
+    ]
+  },
+  "_sources": {
+    "Spectral Bear, Cub, Tabard": "Legacy reward track, per several WoW Forever guides (eloboost24.eu, conquestcapped.com, zockify.com), 2026-12-14",
+    "Golden Sabercat": "No confirmed Forever source as of 2026-12-14 (zockify.com, wowforever.wiki.fextralife.com, wowforever.be list it as unknown)",
+    "Regal Galestrider, Swift Regal Galestrider": "Most WoW Forever guides (zockify.com, foreverdb.net, conquestcapped.com) say it isn't sold yet; QuestieDB lists every other Galestrider colour at Genn Fairweather but not Regal. 2026-12-14"
+  }
+}

@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: Collector
+## Notes: Adds every mount, pet, toy and appearance to the Account Collections window, and shows where each one comes from. /collector for options.
+## Version: @project-version@
+## Author: mazdaguy-dev
+## X-License: GPL-3.0-or-later
+## SavedVariables: CollectorDB
+
+Data.lua
+Sources.lua
+Totals.lua
+Toys.lua
+Counts.lua
+Toggle.lua
+FilterButton.lua
+Chips.lua
+Panels.lua
+Remember.lua
+Alerts.lua
+Tooltip.lua
+Collector.lua
