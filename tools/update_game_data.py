@@ -65,7 +65,15 @@ def main():
                 spell_items[taught].add(item)
 
     mounts = {int(r['ID']): sorted(spell_items.get(int(r['SourceSpellID']), ())) for r in table('Mount')}
-    pets = {int(r['ID']): sorted(spell_items.get(int(r['SummonSpellID']), ())) for r in table('BattlePetSpecies')}
+    species = table('BattlePetSpecies')
+    pets = {int(r['ID']): sorted(spell_items.get(int(r['SummonSpellID']), ())) for r in species}
+    # Pet families: Forever files nearly every pet as Critter. Retail's family for the same species
+    # (where retail has it) is kept beside Forever's; generate_data.py picks (manual_sources.json's
+    # pet_families first). Families are PetTypeEnum: 0 Humanoid ... 9 Mechanical.
+    retail_build = json.loads(get('https://wago.tools/api/builds'))['wow'][0]['version']
+    retail = {int(r['ID']): int(r['PetTypeEnum']) for r in csv.DictReader(io.StringIO(
+        get(f'https://wago.tools/db2/BattlePetSpecies/csv?build={retail_build}')))}
+    pet_families = {int(r['ID']): [int(r['PetTypeEnum']), retail.get(int(r['ID']), -1)] for r in species}
     toys = sorted(int(r['ItemID']) for r in table('Toy'))
     ima = table('ItemModifiedAppearance')
     appearances = sorted({int(r['ItemID']) for r in ima if r['TransmogSourceTypeEnum'] not in NOT_COLLECTABLE})
@@ -140,7 +148,7 @@ def main():
     wanted_rep = {i: v for i, v in reputation.items() if i in wanted}
     data = {'boe': boe, 'reputation': wanted_rep, 'factions': factions, 'item_sets': item_sets,
             'instances': instances, 'instance_areas': instance_areas,
-            'build': build, 'mounts': mounts, 'pets': pets, 'toys': toys, 'appearances': appearances,
+            'build': build, 'mounts': mounts, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
             'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, indent=0, sort_keys=True)

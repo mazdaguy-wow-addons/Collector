@@ -31,6 +31,7 @@ local function StyleChip(chip, on)
 end
 
 local function ShowTooltip(chip)
+	if chip.getTip then chip.tip = chip.getTip() end
 	if not chip.tip then return end
 	GameTooltip:SetOwner(chip, "ANCHOR_TOP")
 	GameTooltip:SetText(chip.tipTitle or "", 1, 1, 1)
@@ -151,19 +152,36 @@ local function NumFamilies()
 	return C_PetJournal.GetNumPetTypes and C_PetJournal.GetNumPetTypes() or 10
 end
 
+-- Families named for what's in them here: every "Flying" pet in Forever is a bird.
+local FAMILY_LABEL = { [3] = "Birds" }
+
 local function UpdatePetChips()
 	local only = CollectorDB.petFamily
-	for i, chip in ipairs(familyChips) do
-		StyleChip(chip, only == nil or only == i)
+	local listed = ns.petFamilyListed or {}
+	for _, chip in ipairs(familyChips) do
+		StyleChip(chip, only == nil or only == chip.family)
+		-- nothing listed in that family with the current filters and search: dimmed
+		chip:SetAlpha((listed[chip.family] or 0) > 0 and 1 or 0.4)
+		if GameTooltip:GetOwner() == chip then ShowTooltip(chip) end
 	end
 end
+ns.UpdatePetChips = UpdatePetChips
 
--- Puts the saved family choice (CollectorDB.petFamily: a family number, or nil for all) into the game's
--- family filters. Called after Collector resets the pet filters on the first opening (Collector.lua).
+-- How many pets each family has, by Collector's families (Data.lua petFamily: Forever files nearly
+-- every pet as Critter, so the game's own family filter is no use).
+local function FamilyCounts()
+	local counts = {}
+	for _, family in pairs(ns.petFamily or {}) do counts[family] = (counts[family] or 0) + 1 end
+	return counts
+end
+
+-- The family choice (CollectorDB.petFamily: a family number, or nil for all) is applied by Collector's
+-- list filter (Search.lua FilterPetList); the game's family filters are all left on. Called after
+-- Collector resets the pet filters on the first opening (Collector.lua).
 function ns.ApplyPetFamily()
-	local only = CollectorDB.petFamily
+	if CollectorDB.petFamily and not (FamilyCounts()[CollectorDB.petFamily]) then CollectorDB.petFamily = nil end
 	for i = 1, NumFamilies() do
-		C_PetJournal.SetPetTypeFilter(i, only == nil or only == i)
+		if not C_PetJournal.IsPetTypeChecked(i) then C_PetJournal.SetPetTypeFilter(i, true) end
 	end
 	UpdatePetChips()
 end
@@ -172,23 +190,30 @@ local function BuildPetChips()
 	local row = NewRow(PetJournal)
 	MakeRoom(PetJournal)
 	local previous
+	local counts = FamilyCounts()
 	for i = 1, NumFamilies() do
-		local suffix = PET_TYPE_SUFFIX and PET_TYPE_SUFFIX[i]
-		-- the square family emblem in the PetIcon sheet, cropped as the pet card's type icon is
-		local chip = NewChip(row, nil, suffix and ("Interface/PetBattles/PetIcon-" .. suffix) or "Interface/PetBattles/PetIcon-NO_TYPE",
-			{ 0.79687500, 0.49218750, 0.50390625, 0.65625000 })
-		chip:SetPoint("LEFT", previous or row, previous and "RIGHT" or "LEFT", previous and 2 or 0, 0)
-		local name = _G["BATTLE_PET_NAME_" .. i] or suffix or ("Family " .. i)
-		chip.tipTitle = name
-		chip.tip = "Click to list only " .. name .. " pets. Click again to list every family."
-		chip:SetScript("OnClick", function()
-			CollectorDB.petFamily = CollectorDB.petFamily ~= i and i or nil
-			PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
-			ns.ApplyPetFamily()
-			PetJournal_UpdatePetList()
-		end)
-		familyChips[i] = chip
-		previous = chip
+		if counts[i] then
+			local suffix = PET_TYPE_SUFFIX and PET_TYPE_SUFFIX[i]
+			-- the square family emblem in the PetIcon sheet, cropped as the pet card's type icon is
+			local chip = NewChip(row, nil, suffix and ("Interface/PetBattles/PetIcon-" .. suffix) or "Interface/PetBattles/PetIcon-NO_TYPE",
+				{ 0.79687500, 0.49218750, 0.50390625, 0.65625000 })
+			chip:SetPoint("LEFT", previous or row, previous and "RIGHT" or "LEFT", previous and 2 or 0, 0)
+			local name = FAMILY_LABEL[i] or _G["BATTLE_PET_NAME_" .. i] or suffix or ("Family " .. i)
+			chip.tipTitle = name
+			chip.getTip = function()
+				local n = ns.petFamilyListed and ns.petFamilyListed[i] or 0
+				return format("%d listed with your current filters and search. Click to list only %s; click again to list every family.", n, name)
+			end
+			chip:SetScript("OnClick", function()
+				CollectorDB.petFamily = CollectorDB.petFamily ~= i and i or nil
+				PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
+				ns.ApplyPetFamily()
+				PetJournal_UpdatePetList()
+			end)
+			familyChips[#familyChips + 1] = chip
+			chip.family = i
+			previous = chip
+		end
 	end
 	PetJournal:HookScript("OnShow", UpdatePetChips)
 	UpdatePetChips()

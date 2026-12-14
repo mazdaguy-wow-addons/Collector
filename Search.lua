@@ -42,9 +42,13 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Pets
 
+-- [family] = pets listed with every filter but the family chip (the chips' counts)
+ns.petFamilyListed = {}
+
 function ns.FilterPetList()
 	local provider, dropped = CreateDataProvider(), false
 	local query = queries.pets
+	local listed = wipe(ns.petFamilyListed)
 	for index = 1, C_PetJournal.GetNumPets() do
 		local petID, speciesID, isOwned, customName, _, _, _, name = C_PetJournal.GetPetInfoByIndex(index)
 		local keep = true
@@ -52,6 +56,11 @@ function ns.FilterPetList()
 			keep = false
 		elseif not (ns.MatchesSearch(query, name, "pets", speciesID)
 				or (customName and query ~= "" and customName:lower():find(query, 1, true))) then
+			keep = false
+		end
+		local family = keep and ns.petFamily and ns.petFamily[speciesID]
+		if family then listed[family] = (listed[family] or 0) + 1 end
+		if keep and CollectorDB.petFamily and family ~= CollectorDB.petFamily then
 			keep = false
 		end
 		if keep then
@@ -63,6 +72,7 @@ function ns.FilterPetList()
 	if dropped then
 		PetJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
 	end
+	if ns.UpdatePetChips then ns.UpdatePetChips() end
 end
 
 ---------------------------------------------------------------------------------------------------

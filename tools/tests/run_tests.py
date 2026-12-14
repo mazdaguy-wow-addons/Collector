@@ -246,6 +246,13 @@ for m, must in (('events', ['Feast of Winter Veil', 'Darkmoon Faire']), ('pvp', 
     names, index = mode_names(m)
     missing = [n for n in must if n not in names]
     expect('Checklists: %s lists %s' % (m, ', '.join(must)), not missing, (len(names), names[:8], missing))
+# Pet families: Collector's own (retail's, or the hand-picked ones), not Forever's all-Critter.
+fam = {int(k): v for k, v in lua.eval('ns.petFamily').items()}
+species = list(lua.eval('ns.petSpecies').values())
+expect('Every pet species has a family', all(s in fam for s in species), [s for s in species if s not in fam])
+expect('Pet families: Panda Cub is a Beast, Mini Diablo Magic, Ent pets Elemental', (fam.get(5159), fam.get(5161), fam.get(5145)) == (8, 6, 7), (fam.get(5159), fam.get(5161), fam.get(5145)))
+expect('Pet families: Critter is no longer nearly everything', sum(1 for v in fam.values() if v == 5) < 30, sum(1 for v in fam.values() if v == 5))
+
 # Grid view (Grid.lua): a stand-in Mounts list with an owned mount (10, selected) and a missing,
 # wishlisted one (11). The grid copies the list, swaps places with it, and draws each icon.
 lua.execute(r"""

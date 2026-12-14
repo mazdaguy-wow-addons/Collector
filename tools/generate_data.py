@@ -292,6 +292,16 @@ def main(addons, out):
         f.write('-- items Forever hasn\'t released: the client has no data for them\nns.unreleased = { %s }\n\n'
                 % ', '.join('[%d] = true' % i for i in unreleased))
         f.write('-- every pet species in the game\nns.petSpecies = %s\n\n' % lua_list(sorted(int(k) for k in game['pets'])))
+        # Each pet's family as the Pets tab chips use it (1 Humanoid ... 10 Mechanical, the journal's
+        # numbering): manual_sources.json's pick, else retail's family, else Forever's (nearly all Critter).
+        families = ['Humanoid', 'Dragonkin', 'Flying', 'Undead', 'Critter', 'Magic', 'Elemental', 'Beast', 'Aquatic', 'Mechanical']
+        picked = {int(k): families.index(v) for k, v in manual.get('pet_families', {}).items() if not k.startswith('_')}
+        pet_family = {}
+        for k, (forever, retail) in game.get('pet_families', {}).items():
+            k = int(k)
+            pet_family[k] = 1 + picked.get(k, retail if retail >= 0 else forever)
+        f.write('-- each pet species\' family (1 Humanoid ... 10 Mechanical) for the family chips\nns.petFamily = { %s }\n\n'
+                % ', '.join('[%d] = %d' % (k, v) for k, v in sorted(pet_family.items())))
         f.write('-- every mount in the game\nns.mounts = %s\n\n' % lua_list(sorted(int(k) for k in game['mounts'])))
         f.write('-- [speciesID] = { items that teach or summon it }\nns.petItems = {\n')
         for k in sorted(pets): f.write('  [%d] = %s,\n' % (k, lua_list(pets[k])))

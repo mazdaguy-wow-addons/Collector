@@ -12,7 +12,7 @@
   - **Counts:** every tab shows "Collected: X / total", Appearances included. On Appearances, a bar under each slot button shows how much of that slot you have, with the numbers (and each weapon type) in its tooltip; both follow the class picked in the class menu.
   - **Overview tab** (top): an introduction and a box per collection with your progress; click one to open it.
   - **Settings tab** (bottom): return to what you were last viewing, which view each tab starts in, uncollected items on or off, tooltips and alerts.
-  - **Filter chips** under the search box. Mounts: "Usable only" and "My faction". Pets: the 10 pet families as icons; click one to list only that family.
+  - **Filter chips** under the search box. Mounts: "Usable only" and "My faction". Pets: a chip per pet family; click one to list only that family. Forever files nearly every pet as a Critter, so Collector uses each pet's proper family (retail's, or a best match for pets only Forever has), and families with no pets get no chip. A chip's tooltip counts the pets listed with your current filters and search; chips with none are dimmed. The Flying family is labelled Birds.
   - **All / Collected / Missing** buttons in the window's title bar switch the tab you're on in one click, and replace the Filter buttons (a setting brings those back).
   - **Search by source:** the Mounts, Pets and Toys search boxes also find things by where they come from: a vendor, creature, zone or quest name, a profession, or Vendor, Drop, Quest, Crafted.
   - **Wishlist:** star the mounts and pets you're after (top right of the selected one), or right-click a missing toy. The Wishlist tab lists them with where to get each; collecting one takes it off. The Mounts "Wishlist" chip lists only wishlisted mounts.
