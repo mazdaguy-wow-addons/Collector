@@ -24,7 +24,8 @@ local function MountTotals()
 	local hideOther = CollectorDB and CollectorDB.hideOtherFaction
 	for _, mountID in ipairs(C_MountJournal.GetMountIDs()) do
 		local _, _, _, _, _, _, _, isFactionSpecific, faction, hideOnChar, isCollected = C_MountJournal.GetMountInfoByID(mountID)
-		local hidden = hideOther and not isCollected and ns.IsOtherFactionMount(isFactionSpecific, faction)
+		local hidden = (hideOther and not isCollected and ns.IsOtherFactionMount(isFactionSpecific, faction))
+			or ns.HiddenAsUnobtainable("mounts", mountID, isCollected)
 		if hideOnChar ~= true and not hidden then
 			total = total + 1
 			if isCollected then owned = owned + 1 end
@@ -48,7 +49,8 @@ local function PetTotals()
 	local owned, total = 0, 0
 	for _, speciesID in ipairs(ns.petSpecies) do
 		local info = C_PetJournal.GetPetInfoTableBySpeciesID(speciesID)
-		if info and info.name and (info.obtainable or ownedSpecies[speciesID]) then
+		if info and info.name and (info.obtainable or ownedSpecies[speciesID])
+				and not ns.HiddenAsUnobtainable("pets", speciesID, ownedSpecies[speciesID]) then
 			total = total + 1
 			if ownedSpecies[speciesID] then owned = owned + 1 end
 		end
@@ -70,11 +72,12 @@ end
 
 local function AppearanceTotals()
 	local owned, total = 0, 0
+	-- every category the game accepts (armor ones have no name, only weapon types do)
 	for _, category in pairs(Enum.TransmogCollectionType) do
-		local ok, name = pcall(C_TransmogCollection.GetCategoryInfo, category)
-		if ok and name then
-			total = total + (C_TransmogCollection.GetCategoryTotal(category) or 0)
-			owned = owned + (C_TransmogCollection.GetCategoryCollectedCount(category) or 0)
+		local o, t = ns.AppearanceCategoryCounts(category)
+		if o then
+			total = total + t
+			owned = owned + o
 		end
 	end
 	return owned, total

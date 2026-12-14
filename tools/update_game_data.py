@@ -26,6 +26,17 @@ def get(url):
     return urllib.request.urlopen(req, timeout=300).read().decode('utf-8')
 
 
+# InventoryType -> Enum.TransmogCollectionType (Head 1 .. Feet 11); chest and robe share one
+ARMOR_CATEGORY = {1: 1, 3: 2, 16: 3, 5: 4, 20: 4, 4: 5, 19: 6, 9: 7, 10: 8, 6: 9, 7: 10, 8: 11}
+NO_ARMOR_TYPE = {3, 5, 6}  # back, shirt, tabard: anyone can wear them
+
+
+# zone names that differ from their instance's name
+INSTANCE_ALIASES = {"The Temple of Atal'Hakkar": 'Sunken Temple'}
+# outdoor zones that share a name with an instance map
+OUTDOOR_NOT_INSTANCE = {'Deadwind Pass'}
+
+
 def main():
     build = json.loads(get('https://wago.tools/api/builds'))['wowf'][0]['version']
 
@@ -56,8 +67,9 @@ def main():
     mounts = {int(r['ID']): sorted(spell_items.get(int(r['SourceSpellID']), ())) for r in table('Mount')}
     pets = {int(r['ID']): sorted(spell_items.get(int(r['SummonSpellID']), ())) for r in table('BattlePetSpecies')}
     toys = sorted(int(r['ItemID']) for r in table('Toy'))
-    appearances = sorted({int(r['ItemID']) for r in table('ItemModifiedAppearance')
-                          if r['TransmogSourceTypeEnum'] not in NOT_COLLECTABLE})
+    ima = table('ItemModifiedAppearance')
+    appearances = sorted({int(r['ItemID']) for r in ima if r['TransmogSourceTypeEnum'] not in NOT_COLLECTABLE})
+    items = {int(r['ID']): r for r in table('Item')}
 
     spell_skill = defaultdict(set)
     for r in table('SkillLineAbility'):
@@ -69,12 +81,63 @@ def main():
         skills = sorted({k for s in creates.get(item, ()) for k in spell_skill.get(s, ())})
         if skills:
             crafted[item] = skills
-    released = {int(r['ID']) for r in table('ItemSparse')}
+    sparse = table('ItemSparse')
+    released = {int(r['ID']) for r in sparse}
+
+    # Reputation an item needs: {itemID: [factionID, standing 0 Hated .. 7 Exalted]}, and faction names
+    reputation = {int(r['ID']): [int(r['MinFactionID']), int(r['MinReputation'])] for r in sparse
+                  if int(r['MinFactionID'] or 0) > 0}
+    factions = {int(r['ID']): r['Name_lang'] for r in table('Faction')}
+    # Item sets (AtlasLoot's set tables name them by ID): {setID: [name, [itemIDs]]}
+    item_sets = {int(r['ID']): [r['Name_lang'], [int(r['ItemID_%d' % i]) for i in range(17) if int(r['ItemID_%d' % i] or 0) > 0]]
+                 for r in table('ItemSet')}
+
+    # Dungeons and raids: {mapID: [name, 1 dungeon / 2 raid]}, and which instance each zone is in
+    # ({areaID: mapID}); Forever's new instances have no world map, so this is how they're named.
+    instances = {int(r['ID']): [r['MapName_lang'], int(r['InstanceType'])] for r in table('Map')
+                 if r['InstanceType'] in ('1', '2')}
+    # Some instance zones are filed under the outdoor continent (Blackrock Depths, Onyxia's Lair):
+    # those are matched by name.
+    by_name = {}
+    for m, (name, kind) in instances.items():
+        by_name.setdefault(name.lower(), m)
+    for area_name, instance_name in INSTANCE_ALIASES.items():
+        if instance_name.lower() in by_name: by_name[area_name.lower()] = by_name[instance_name.lower()]
+    for name in OUTDOOR_NOT_INSTANCE:
+        by_name.pop(name.lower(), None)
+    instance_areas = {}
+    for r in table('AreaTable'):
+        if int(r['ContinentID']) in instances:
+            instance_areas[int(r['ID'])] = int(r['ContinentID'])
+        elif r['AreaName_lang'].lower() in by_name:
+            instance_areas[int(r['ID'])] = by_name[r['AreaName_lang'].lower()]
+
+    # Armor appearances per collection category, for counting by armor type (the game's own counts
+    # ignore the class picked in the Appearances class menu for armor):
+    # {category: [[appearanceID, armor subclass (0 none, 1 cloth .. 4 plate), [sourceIDs]], ...]}
+    armor_visuals = defaultdict(lambda: {'sub': None, 'sources': []})
+    for r in ima:
+        if r['TransmogSourceTypeEnum'] in NOT_COLLECTABLE: continue
+        item = items.get(int(r['ItemID']))
+        if not item or int(r['ItemID']) not in released or item['ClassID'] != '4': continue
+        category = ARMOR_CATEGORY.get(int(item['InventoryType']))
+        if not category: continue
+        sub = int(item['SubclassID']) if int(item['SubclassID']) in (1, 2, 3, 4) else 0
+        if category in NO_ARMOR_TYPE: sub = 0
+        v = armor_visuals[(category, int(r['ItemAppearanceID']))]
+        v['sub'] = sub if v['sub'] is None else min(v['sub'], sub)
+        v['sources'].append(int(r['ID']))
+    armor = defaultdict(list)
+    for (category, visual), v in sorted(armor_visuals.items()):
+        armor[category].append([visual, v['sub'], sorted(v['sources'])])
     unreleased = sorted(i for i in wanted if i not in released)
     professions = {int(r['ID']): r['DisplayName_lang'] for r in table('SkillLine') if int(r['ID']) in PROFESSIONS}
 
-    data = {'build': build, 'mounts': mounts, 'pets': pets, 'toys': toys, 'appearances': appearances,
-            'crafted': crafted, 'professions': professions, 'unreleased': unreleased}
+    wanted_rep = {i: v for i, v in reputation.items() if i in wanted}
+    data = {'reputation': wanted_rep, 'factions': factions, 'item_sets': item_sets,
+            'instances': instances, 'instance_areas': instance_areas,
+            'build': build, 'mounts': mounts, 'pets': pets, 'toys': toys, 'appearances': appearances,
+            'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, indent=0, sort_keys=True)
     print(f'Forever build {build}: {len(mounts)} mounts, {len(pets)} pets, {len(toys)} toys, '

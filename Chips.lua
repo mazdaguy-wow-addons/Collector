@@ -94,6 +94,7 @@ local mountChips = {}
 local function UpdateMountChips()
 	if mountChips.usable then StyleChip(mountChips.usable, not MountJournal_GetUnusableFilter()) end
 	if mountChips.faction then StyleChip(mountChips.faction, CollectorDB.hideOtherFaction) end
+	if mountChips.wish then StyleChip(mountChips.wish, CollectorDB.mountWishOnly) end
 end
 
 local function BuildMountChips()
@@ -122,7 +123,18 @@ local function BuildMountChips()
 		UpdateMountChips()
 	end)
 
-	mountChips.usable, mountChips.faction = usable, faction
+	local wish = NewChip(row, "Wishlist")
+	wish:SetPoint("LEFT", faction, "RIGHT", 4, 0)
+	wish.tipTitle = "Wishlist"
+	wish.tip = "List only the mounts on your wishlist (the star at the top right of a mount adds it)."
+	wish:SetScript("OnClick", function()
+		CollectorDB.mountWishOnly = not CollectorDB.mountWishOnly
+		PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
+		MountJournal_UpdateMountList()
+		UpdateMountChips()
+	end)
+
+	mountChips.usable, mountChips.faction, mountChips.wish = usable, faction, wish
 	MountJournal:HookScript("OnShow", UpdateMountChips)
 	hooksecurefunc("MountJournal_UpdateMountList", UpdateMountChips)
 	UpdateMountChips()

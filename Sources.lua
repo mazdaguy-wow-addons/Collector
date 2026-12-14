@@ -14,9 +14,24 @@ local function ZoneName(uiMapID)
 	return zoneNames[uiMapID] or nil
 end
 
-local function Placed(entry)
-	local zone = ZoneName(entry[2])
+-- The zone, or for Forever's new dungeons (no world map) the instance's name.
+local function PlaceName(entry, instance)
+	return ZoneName(entry[2]) or (instance and ns.instances[instance] and ns.instances[instance][1])
+end
+ns.PlaceName = PlaceName
+
+local function Placed(entry, instance)
+	local zone = PlaceName(entry, instance)
 	return zone and format("%s (%s)", entry[1], zone) or entry[1]
+end
+
+local function PlacedNpc(id) return Placed(ns.npcs[id], ns.npcInstance[id]) end
+local function PlacedObject(id) return Placed(ns.objects[id], ns.objectInstance[id]) end
+
+-- "Exalted with Timbermaw Hold"
+function ns.RepText(rep)
+	local standing = _G["FACTION_STANDING_LABEL" .. (rep[2] + 1)] or ("standing " .. rep[2])
+	return format("%s with %s", standing, ns.factions[rep[1]] or ("faction " .. rep[1]))
 end
 
 local function ItemName(itemID)
@@ -39,12 +54,12 @@ end
 -- Many droppers: name the zones instead, busiest first.
 local function AddDrops(lines, npcIDs)
 	if #npcIDs <= MAX_LISTED then
-		AddList(lines, "Drop", npcIDs, function(id) return Placed(ns.npcs[id]) end)
+		AddList(lines, "Drop", npcIDs, PlacedNpc)
 		return
 	end
 	local count, zones = {}, {}
 	for _, id in ipairs(npcIDs) do
-		local zone = ZoneName(ns.npcs[id][2])
+		local zone = PlaceName(ns.npcs[id], ns.npcInstance[id])
 		if zone then
 			if not count[zone] then zones[#zones + 1] = zone end
 			count[zone] = (count[zone] or 0) + 1
@@ -55,6 +70,25 @@ local function AddDrops(lines, npcIDs)
 	if #zones > 0 then
 		AddList(lines, "Zones", zones, function(zone) return zone end)
 	end
+end
+
+-- Dungeon and raid bosses that drop an item, from AtlasLoot's tables (Data.lua's instanceLoot):
+-- { { instance = mapID, boss = name, npc = npcID or 0 }, ... }
+local bossDrops
+function ns.InstanceDropsOf(itemID)
+	if not bossDrops then
+		bossDrops = {}
+		for instance, bosses in pairs(ns.instanceLoot or {}) do
+			for _, b in ipairs(bosses) do
+				for i = 3, #b do
+					local list = bossDrops[b[i]] or {}
+					bossDrops[b[i]] = list
+					list[#list + 1] = { instance = instance, boss = b[1], npc = b[2] }
+				end
+			end
+		end
+	end
+	return bossDrops[itemID]
 end
 
 -- Lines saying where the items come from, merged over all the given items, or nil if unknown.
@@ -74,16 +108,40 @@ function ns.SourceLines(itemIDs, notes)
 			end
 		end
 	end
+	-- dungeon and raid bosses: "Boss (Instance)"; the NPCs they name aren't listed again
+	for _, itemID in ipairs(itemIDs) do
+		for _, drop in ipairs(ns.InstanceDropsOf(itemID) or {}) do
+			merged.b = merged.b or {}
+			local text = format("%s (%s)", drop.boss, ns.instances[drop.instance][1])
+			if not tContains(merged.b, text) then merged.b[#merged.b + 1] = text end
+			if merged.d and drop.npc > 0 then
+				for i = #merged.d, 1, -1 do
+					if merged.d[i] == drop.npc then table.remove(merged.d, i) end
+				end
+				if #merged.d == 0 then merged.d = nil end
+			end
+		end
+	end
+	for _, itemID in ipairs(itemIDs) do
+		local rep = ns.repItems[itemID]
+		if rep then
+			merged.r = merged.r or {}
+			local text = ns.RepText(rep)
+			if not tContains(merged.r, text) then merged.r[#merged.r + 1] = text end
+		end
+	end
 	if not next(merged) then return nil end
 
 	local lines = {}
 	for _, note in ipairs(merged.n or {}) do
 		lines[#lines + 1] = format(LABEL, "Source", note)
 	end
-	if merged.v then AddList(lines, "Vendor", merged.v, function(id) return Placed(ns.npcs[id]) end) end
+	if merged.v then AddList(lines, "Vendor", merged.v, PlacedNpc) end
+	if merged.r then AddList(lines, "Requires", merged.r, function(rep) return rep end) end
 	if merged.q then AddList(lines, "Quest", merged.q, function(id) return ns.quests[id] end) end
+	if merged.b then AddList(lines, "Drop", merged.b, function(text) return text end) end
 	if merged.d then AddDrops(lines, merged.d) end
-	if merged.o then AddList(lines, "Found in", merged.o, function(id) return Placed(ns.objects[id]) end) end
+	if merged.o then AddList(lines, "Found in", merged.o, PlacedObject) end
 	if merged.c then AddList(lines, "Contained in", merged.c, ItemName) end
 	if merged.p then AddList(lines, "Crafted", merged.p, function(id) return ns.professions[id] or ("skill " .. id) end) end
 	return lines
@@ -107,7 +165,8 @@ end
 -- Whether Forever has this item at all. kind is "toy", "mount" or "pet"; for now only unreleased
 -- items are left out.
 function ns.IsAvailable(kind, itemID)
-	return not ns.unreleased[itemID]
+	if ns.unreleased[itemID] then return false end
+	return not (CollectorDB.hideUnobtainable and ns.unobtainable[itemID])
 end
 
 -- CollectionWardrobeUtil.CompareAppearance's order, with the visual ID as a final tie-breaker.

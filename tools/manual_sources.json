@@ -25,6 +25,51 @@
   "_sources": {
     "Spectral Bear, Cub, Tabard": "Legacy reward track, per several WoW Forever guides (eloboost24.eu, conquestcapped.com, zockify.com), 2026-12-14",
     "Golden Sabercat": "No confirmed Forever source as of 2026-12-14 (zockify.com, wowforever.wiki.fextralife.com, wowforever.be list it as unknown)",
-    "Regal Galestrider, Swift Regal Galestrider": "Most WoW Forever guides (zockify.com, foreverdb.net, conquestcapped.com) say it isn't sold yet; QuestieDB lists every other Galestrider colour at Genn Fairweather but not Regal. 2026-12-14"
+    "Regal Galestrider, Swift Regal Galestrider": "Most WoW Forever guides (zockify.com, foreverdb.net, conquestcapped.com) say it isn't sold yet; QuestieDB lists every other Galestrider colour at Genn Fairweather but not Regal. 2026-12-14",
+    "unobtainable": "Items in the game files that can't be obtained yet: Regal and Swift Regal Galestrider (Genn Fairweather doesn't sell them; zockify, foreverdb, metabot)"
+  },
+  "unobtainable": {
+    "items": [
+      269682,
+      269673
+    ]
+  },
+  "open_instances": {
+    "_note": "Instance map IDs (wago Map) open in game. Checklists list only these; drops in any other instance (Molten Core, Zul'Gurub, Karazhan Crypts...) are left out. Update when Forever opens more. As of 2026-12-14: every classic dungeon, the 9 Forever dungeons, and the raids Barrow Deeps, Hyjal Summit and Onyxia's Lair (opened 2026-12-09).",
+    "dungeons": [
+      33,
+      34,
+      36,
+      43,
+      47,
+      48,
+      70,
+      90,
+      109,
+      129,
+      189,
+      209,
+      229,
+      230,
+      289,
+      329,
+      349,
+      389,
+      429,
+      2959,
+      2970,
+      2974,
+      2994,
+      2998,
+      2999,
+      3001,
+      3039,
+      3065
+    ],
+    "raids": [
+      249,
+      2981,
+      3052
+    ]
   }
 }

@@ -13,6 +13,11 @@ local DEFAULTS = {
 	appearanceAlerts = false,       -- and for each new appearance
 	hideFilterButtons = true,       -- All / Collected / Missing replace Blizzard's Filter buttons
 	hideOtherFaction = true,        -- Mounts: leave out the other faction's (unless collected)
+	searchSources = true,           -- the search boxes also match where things come from
+	hideUnobtainable = true,        -- leave out what can't be obtained yet (unless collected)
+	mountWishOnly = false,          -- Mounts "Wishlist" chip
+	zoneAppearances = true,         -- Checklists tab lists appearance items too
+	zoneMissingOnly = false,        -- Checklists tab lists only what's missing
 }
 
 -- Forever turns this on: the Mounts, Pets and Toys tabs then reset their filters to "collected only"
@@ -53,6 +58,7 @@ local function HookAppearances()
 	if items and items.SortVisuals then
 		hooksecurefunc(items, "SortVisuals", function(self)
 			if self.filteredVisualsList then
+				if ns.FilterArmorType then ns.FilterArmorType(self.filteredVisualsList, self:GetActiveCategory()) end
 				table.sort(self.filteredVisualsList, ns.CompareAppearance)
 			end
 		end)
@@ -69,26 +75,11 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Mounts: the Source line on the right is empty on Forever.
 
--- Settings > "Hide the other faction's mounts": Blizzard only had "Unusable", which also hides every
--- mount a character can't ride yet. The list is rebuilt from Blizzard's own, minus those.
-local function FilterMountList()
-	if not CollectorDB.hideOtherFaction then return end
-	local provider = CreateDataProvider()
-	for index = 1, C_MountJournal.GetNumDisplayedMounts() do
-		local _, _, _, _, _, _, _, isFactionSpecific, faction, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(index)
-		if isCollected or not ns.IsOtherFactionMount(isFactionSpecific, faction) then
-			provider:Insert({ index = index, mountID = mountID })
-		end
-	end
-	MountJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
-end
-
 function ns.RefreshMountList()
 	if MountJournal and MountJournal:IsShown() then MountJournal_UpdateMountList() end
 end
 
 local function HookMounts()
-	hooksecurefunc("MountJournal_UpdateMountList", function() pcall(FilterMountList) end)
 	hooksecurefunc("MountJournal_UpdateMountDisplay", function()
 		local mountID = MountJournal and MountJournal.selectedMountID
 		if not mountID then return end
@@ -252,6 +243,10 @@ local function OnCollectionsLoaded()
 	Safely("remembering the last item", ns.HookRemember)
 	Safely("hiding the Filter buttons", ns.HookFilterButtons)
 	Safely("the filter chips", ns.HookChips)
+	Safely("search by source", ns.HookSearch)
+	Safely("the wishlist", ns.HookWishlist)
+	Safely("appearance slot counts", ns.HookSlotCounts)
+	Safely("armor type menu", ns.HookArmorType)
 	Safely("default view", ns.ApplyDefaultView)
 end
 
@@ -349,6 +344,8 @@ SlashCmdList.COLLECTOR = function(msg)
 		Print("uncollected mounts, pets and toys " .. (CollectorDB.uncollectedJournals and "shown" or "hidden") .. " after a /reload.")
 	elseif msg == "alert" then
 		ns.TestAlert()
+	elseif msg == "slots" or msg:match("^slots ") then
+		if WardrobeCollectionFrame then ns.SlotDiagnostic(msg:match("^slots%s+(.*)$") or "") else print("Collector: open the Appearances tab once first.") end
 	elseif msg == "pets" then
 		if PetJournal then ns.PetDiagnostic() else print("Collector: open the Collections window once first.") end
 	elseif msg == "toys" then

@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- A row of Collector's scrolling lists (List.lua fills it in on first use). -->
+	<Button name="CollectorListRowTemplate" virtual="true">
+		<Size x="10" y="20"/>
+	</Button>
+</Ui>

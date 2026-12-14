@@ -1,10 +1,18 @@
--- Collector's own tabs in the Collections window: Overview (above Mounts) and Settings (below the
--- last tab). They are Collector's frames: Blizzard's tab list and tab code stay untouched, so the
+-- Collector's own tabs in the Collections window: Overview (above Mounts), then Blizzard's tabs, then
+-- the extra panels other files register (Zones, Wishlist, Statistics), then Settings at the bottom. They are Collector's frames: Blizzard's tab list and tab code stay untouched, so the
 -- window's own tabs (and using toys from it) aren't tainted.
 local addonName, ns = ...
 
 local panels, tabs = {}, {}
-local shownPanel  -- "overview", "settings" or nil
+local shownPanel  -- a panel key ("overview", "zones", "settings"...) or nil
+local titles = { overview = "Collector", settings = "Collector Settings" }
+local extras = {}  -- registered panels, in tab order: { key, icon, tooltip, build }
+
+-- Registers a panel with its own tab, below Blizzard's tabs. build(panel) fills panel.inset.
+function ns.RegisterPanel(key, icon, tooltip, title, build)
+	extras[#extras + 1] = { key = key, icon = icon, tooltip = tooltip, build = build }
+	titles[key] = title
+end
 
 function ns.CollectorPanelShown()
 	return shownPanel ~= nil
@@ -18,7 +26,8 @@ local function UncheckBlizzardTabs()
 	end
 end
 
-local function ShowPanel(name)
+local ShowPanel
+function ShowPanel(name)
 	if InCombatLockdown() then
 		UIErrorsFrame:AddMessage("Collector: can't switch tabs in combat.", 1, 0.1, 0.1)
 		return
@@ -33,10 +42,15 @@ local function ShowPanel(name)
 		panel:SetShown(key == name)
 		tabs[key]:SetChecked(key == name)
 	end
-	CollectionsJournal:SetTitle(name == "overview" and "Collector" or "Collector Settings")
+	CollectionsJournal:SetTitle(titles[name] or "Collector")
 	CollectionsJournal:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Bag_10_Blue")
 	CollectorDB.lastPanel = name
 	ns.UpdateToggle()
+end
+
+function ns.ShowPanel(name)
+	if not CollectionsJournal:IsShown() then ShowUIPanel(CollectionsJournal) end
+	ShowPanel(name)
 end
 
 -- Blizzard showed one of its tabs (a click, or the window opening): put ours away.
@@ -85,11 +99,18 @@ local function LayoutTabs()
 	tabs.overview:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -60)
 	first:ClearAllPoints()
 	first:SetPoint("TOPLEFT", tabs.overview, "BOTTOMLEFT", 0, -2)
+	for i, extra in ipairs(extras) do
+		local tab = tabs[extra.key]
+		tab:ClearAllPoints()
+		tab:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, i == 1 and -16 or -2)
+		last = tab
+	end
 	tabs.settings:ClearAllPoints()
 	tabs.settings:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -16)
 end
 
-local function CreatePanel(key)
+local CreatePanel
+function CreatePanel(key)
 	local panel = CreateFrame("Frame", nil, CollectionsJournal)
 	panel:SetAllPoints(CollectionsJournal)
 	panel:Hide()
@@ -100,6 +121,7 @@ local function CreatePanel(key)
 	panels[key] = panel
 	return panel
 end
+ns.CreatePanel = CreatePanel
 
 ---------------------------------------------------------------------------------------------------
 -- Overview
@@ -261,10 +283,13 @@ local function BuildSettings()
 	local radios, anchor = {}, viewLabel
 	for i, choice in ipairs(VIEW_CHOICES) do
 		local r = CreateFrame("CheckButton", nil, inset, "UIRadioButtonTemplate")
+		-- two rows of two, so the row stays clear of the right-hand column
 		if i == 1 then
 			r:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 4, -8)
+		elseif i == 2 or i == 4 then
+			r:SetPoint("TOPLEFT", radios[i - 1], "TOPLEFT", 170, 0)
 		else
-			r:SetPoint("LEFT", radios[i - 1].text, "RIGHT", 16, 0)
+			r:SetPoint("TOPLEFT", radios[1], "BOTTOMLEFT", 0, -4)
 		end
 		r.text:SetText(choice[2])
 		r.text:SetFontObject("GameFontHighlight")
@@ -276,8 +301,8 @@ local function BuildSettings()
 		radios[i] = r
 	end
 
-	h = Heading(inset, radios[1], "Uncollected items", -22)
-	h:SetPoint("TOPLEFT", radios[1], "BOTTOMLEFT", -8, -22)
+	h = Heading(inset, radios[3], "Uncollected items", -22)
+	h:SetPoint("TOPLEFT", radios[3], "BOTTOMLEFT", -8, -22)
 	local journals = Checkbox(inset, h, "List uncollected mounts, pets and toys",
 		"Forever lists only what you own on these tabs. Takes effect after a /reload.",
 		function() return CollectorDB.uncollectedJournals end,
@@ -311,7 +336,28 @@ local function BuildSettings()
 			ns.UpdateCounts()
 		end)
 
-	h = Heading(inset, faction, "Extras")
+	-- second column
+	local column = CreateFrame("Frame", nil, inset)
+	column:SetSize(1, 1)
+	column:SetPoint("TOPLEFT", inset, "TOPLEFT", 360, -20 - 26)
+
+	h = Heading(inset, column, "Search and lists", 0)
+	local sources = Checkbox(inset, h, "Search sources too",
+		"The Mounts, Pets and Toys search boxes also find things by where they come from: a vendor, creature, zone or quest name, a profession, or Vendor, Drop, Quest, Crafted.",
+		function() return CollectorDB.searchSources end,
+		function(v)
+			CollectorDB.searchSources = v
+			ns.ReapplySearch()
+		end)
+	local unobtainable = Checkbox(inset, sources, "Hide unobtainable",
+		"Leave out mounts, pets and toys that can't be obtained in Forever yet (in the game files but not sold or dropped anywhere), in the lists and the counts. Ones you've collected stay.",
+		function() return CollectorDB.hideUnobtainable end,
+		function(v)
+			CollectorDB.hideUnobtainable = v
+			ns.RefreshLists()
+		end)
+
+	h = Heading(inset, unobtainable, "Extras")
 	local tooltips = Checkbox(inset, h, "Show collection status in item tooltips",
 		"Bags, loot, vendors, the auction house and chat links: says whether a mount, pet, toy or appearance is collected.",
 		function() return CollectorDB.tooltipLine end,
@@ -330,8 +376,15 @@ end
 
 function ns.HookPanels()
 	BuildOverview()
+	for _, extra in ipairs(extras) do
+		local ok, err = pcall(extra.build, CreatePanel(extra.key))
+		if not ok then geterrorhandler()(err) end
+	end
 	BuildSettings()
 	CreateTab("overview", "Interface\\Icons\\INV_Misc_Bag_10_Blue", "Collector")
+	for _, extra in ipairs(extras) do
+		CreateTab(extra.key, extra.icon, extra.tooltip)
+	end
 	CreateTab("settings", "Interface\\Icons\\Trade_Engineering", "Collector Settings")
 
 	hooksecurefunc("CollectionsJournal_UpdateSelectedTab", function()

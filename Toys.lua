@@ -15,6 +15,7 @@ local function Refresh()
 		ToyBox_UpdateButtons()
 	end
 end
+ns.RefreshToys = Refresh
 
 -- The toys to add for the current filters and search, sorted by name.
 local function BuildExtras()
@@ -40,7 +41,7 @@ local function BuildExtras()
 						end)
 					end
 				end
-				if search == "" or (name and name:lower():find(search, 1, true)) then
+				if ns.MatchesSearch(search, name, "toys", itemID) then
 					extras[#extras + 1] = itemID
 					names[itemID] = name or ""
 				end
@@ -59,10 +60,25 @@ local function Button_OnEnter(self)
 		GameTooltip:SetItemByID(self.itemID)
 	end
 	ns.AddSourceLinesToTooltip(GameTooltip, { self.itemID })
+	GameTooltip:AddLine(" ")
+	GameTooltip:AddLine(ns.IsWished("toys", self.itemID) and "Right-click: take off your wishlist" or "Right-click: add to your wishlist", 0.5, 0.8, 1)
+	if ns.HasWaypoint("toys", self.itemID) then
+		GameTooltip:AddLine("Alt-click: set a waypoint", 0.5, 0.8, 1)
+	end
 	GameTooltip:Show()
 end
 
-local function Button_OnClick(self)
+local function Button_OnClick(self, button)
+	if button == "RightButton" then
+		ns.ToggleWished("toys", self.itemID)
+		self.wish:SetShown(ns.IsWished("toys", self.itemID))
+		Button_OnEnter(self)
+		return
+	end
+	if IsAltKeyDown() then
+		ns.WaypointTo("toys", self.itemID)
+		return
+	end
 	if IsModifiedClick("CHATLINK") then
 		local link = C_ToyBox.GetToyLink(self.itemID) or select(2, C_Item.GetItemInfo(self.itemID))
 		if link then
@@ -114,7 +130,13 @@ local function CreateButton(slot)
 	highlight:SetSize(48, 48)
 	highlight:SetPoint("CENTER", 0, 1)
 
-	b:RegisterForClicks("LeftButtonUp")
+	b.wish = b:CreateTexture(nil, "OVERLAY", nil, 2)
+	b.wish:SetTexture(ns.WISH_ICON)
+	b.wish:SetSize(16, 16)
+	b.wish:SetPoint("TOPRIGHT", 4, 4)
+	b.wish:Hide()
+
+	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	b:SetScript("OnEnter", Button_OnEnter)
 	b:SetScript("OnLeave", GameTooltip_Hide)
 	b:SetScript("OnClick", Button_OnClick)
@@ -136,6 +158,7 @@ local function UpdateButtons()
 			b.itemID = itemID
 			b.icon:SetTexture(icon or C_Item.GetItemIconByID(itemID))
 			b.name:SetText(name ~= "" and name or C_Item.GetItemNameByID(itemID) or "")
+			b.wish:SetShown(ns.IsWished("toys", itemID))
 			b:Show()
 			if GameTooltip:GetOwner() == b then Button_OnEnter(b) end
 		elseif b then

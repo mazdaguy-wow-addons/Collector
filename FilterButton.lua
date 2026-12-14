@@ -43,7 +43,7 @@ local function WardrobeLayout()
 	if hide and w.selectedCollectionTab == WARDROBE_TAB_ITEMS then
 		w.SearchBox:ClearAllPoints()
 		w.SearchBox:SetPoint("TOPRIGHT", -12, -35)
-		w.SearchBox:SetWidth(210)
+		w.SearchBox:SetWidth(150)  -- clear of the "Appearances Collected" count to its left (Counts.lua)
 	end
 	-- not hidden: Blizzard's own SetTab has just placed it
 end

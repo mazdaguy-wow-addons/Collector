@@ -1,0 +1,132 @@
+-- The Mounts and Pets lists, as Collector filters them on top of Blizzard's own filters:
+--   search by name or by source (Settings > "Search sources too"): "vendor", "Stormwind",
+--     "Bloodlord Mandokir", "Tailoring"... Blizzard's search only knows names, so with this on the
+--     game's own search is left empty and Collector does the matching.
+--   the other faction's mounts (Settings / "My faction" chip)
+--   only wishlisted mounts ("Wishlist" chip)
+--   unobtainable entries you haven't collected (Settings > "Hide unobtainable")
+-- The rows keep Blizzard's indexes, so selecting, summoning and dragging work as before.
+local _, ns = ...
+
+local queries = { mounts = "", pets = "" }
+
+---------------------------------------------------------------------------------------------------
+-- Mounts
+
+function ns.FilterMountList()
+	local provider, dropped = CreateDataProvider(), false
+	local query, wishOnly = queries.mounts, CollectorDB.mountWishOnly
+	for index = 1, C_MountJournal.GetNumDisplayedMounts() do
+		local name, _, _, _, _, _, _, isFactionSpecific, faction, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(index)
+		local keep = true
+		if CollectorDB.hideOtherFaction and not isCollected and ns.IsOtherFactionMount(isFactionSpecific, faction) then
+			keep = false
+		elseif wishOnly and not ns.IsWished("mounts", mountID) then
+			keep = false
+		elseif ns.HiddenAsUnobtainable("mounts", mountID, isCollected) then
+			keep = false
+		elseif not ns.MatchesSearch(query, name, "mounts", mountID) then
+			keep = false
+		end
+		if keep then
+			provider:Insert({ index = index, mountID = mountID })
+		else
+			dropped = true
+		end
+	end
+	if dropped then
+		MountJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
+	end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Pets
+
+function ns.FilterPetList()
+	local provider, dropped = CreateDataProvider(), false
+	local query = queries.pets
+	for index = 1, C_PetJournal.GetNumPets() do
+		local petID, speciesID, isOwned, customName, _, _, _, name = C_PetJournal.GetPetInfoByIndex(index)
+		local keep = true
+		if ns.HiddenAsUnobtainable("pets", speciesID, isOwned) then
+			keep = false
+		elseif not (ns.MatchesSearch(query, name, "pets", speciesID)
+				or (customName and query ~= "" and customName:lower():find(query, 1, true))) then
+			keep = false
+		end
+		if keep then
+			provider:Insert({ index = index, petID = petID, speciesID = speciesID })
+		else
+			dropped = true
+		end
+	end
+	if dropped then
+		PetJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
+	end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Search boxes
+
+local function OnSearch(kind, box, setGameSearch, refresh)
+	if CollectorDB.searchSources then
+		queries[kind] = ns.NormalizeQuery(box:GetText())
+		setGameSearch("")  -- Collector matches names itself
+	else
+		queries[kind] = ""
+	end
+	refresh()
+end
+
+local function MountSearch(box)
+	OnSearch("mounts", box, C_MountJournal.SetSearch, MountJournal_UpdateMountList)
+end
+
+local function PetSearch(box)
+	OnSearch("pets", box, C_PetJournal.SetSearchFilter, PetJournal_UpdatePetList)
+end
+
+-- Settings > "Search sources too" was switched: search again with what's typed.
+function ns.ReapplySearch()
+	if MountJournal and MountJournal.searchBox then
+		if not CollectorDB.searchSources then C_MountJournal.SetSearch(MountJournal.searchBox:GetText()) end
+		MountSearch(MountJournal.searchBox)
+	end
+	if PetJournal and PetJournal.searchBox then
+		if not CollectorDB.searchSources then C_PetJournal.SetSearchFilter(PetJournal.searchBox:GetText()) end
+		PetSearch(PetJournal.searchBox)
+	end
+	if ns.RefreshToys then ns.RefreshToys() end
+end
+
+function ns.RefreshLists()
+	if MountJournal and MountJournal:IsShown() then MountJournal_UpdateMountList() end
+	if PetJournal and PetJournal:IsShown() then PetJournal_UpdatePetList() end
+	if ns.RefreshToys then ns.RefreshToys() end
+	if ns.UpdateCounts then ns.UpdateCounts() end
+end
+
+local function SearchTip(box, what)
+	box:HookScript("OnEnter", function(self)
+		if not CollectorDB.searchSources then return end
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+		GameTooltip:SetText("Search")
+		GameTooltip:AddLine("Searches " .. what .. " names and where they come from: a vendor, creature, zone or quest name, a profession, or Vendor, Drop, Quest, Crafted.", 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	box:HookScript("OnLeave", GameTooltip_Hide)
+end
+
+function ns.HookSearch()
+	if MountJournal then
+		hooksecurefunc("MountJournal_UpdateMountList", function() ns.Try(ns.FilterMountList) end)
+		MountJournal.searchBox:HookScript("OnTextChanged", function(box) ns.Try(MountSearch, box) end)
+		SearchTip(MountJournal.searchBox, "mount")
+	end
+	if PetJournal then
+		hooksecurefunc("PetJournal_UpdatePetList", function() ns.Try(ns.FilterPetList) end)
+		PetJournal.searchBox:HookScript("OnTextChanged", function(box) ns.Try(PetSearch, box) end)
+		SearchTip(PetJournal.searchBox, "pet")
+	end
+	if ToyBox and ToyBox.searchBox then SearchTip(ToyBox.searchBox, "toy") end
+end

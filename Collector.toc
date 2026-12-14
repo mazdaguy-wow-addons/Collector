@@ -6,15 +6,25 @@
 ## X-License: GPL-3.0-or-later
 ## SavedVariables: CollectorDB
 
+Rows.xml
 Data.lua
 Sources.lua
 Totals.lua
+Lookup.lua
+Waypoints.lua
+List.lua
 Toys.lua
 Counts.lua
+SlotCounts.lua
+ArmorType.lua
 Toggle.lua
 FilterButton.lua
 Chips.lua
+Search.lua
 Panels.lua
+Zones.lua
+Wishlist.lua
+Statistics.lua
 Remember.lua
 Alerts.lua
 Tooltip.lua

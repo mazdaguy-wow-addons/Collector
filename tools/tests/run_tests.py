@@ -17,11 +17,16 @@ local maps = { [1429] = "Elwynn Forest", [1434] = "Stranglethorn Vale", [1453] =
 C_Map = { GetMapInfo = function(id) return maps[id] and { name = maps[id] } or { name = "Map" .. id } end }
 C_Item = { GetItemNameByID = function() return nil end }
 ns = {}
+CollectorDB = { searchSources = true, hideUnobtainable = true }
+function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+function wipe(t) for k in pairs(t) do t[k] = nil end return t end
+function CreateFrame() return { RegisterEvent = function() end, SetScript = function() end } end
+FIRST_TRANSMOG_COLLECTION_WEAPON_TYPE = 12
 ''')
 def load(name):
     src = open(os.path.join(addon, name), encoding='utf-8').read()
     return lua.eval('function(src, name) local chunk, err = loadstring(src, "@" .. name); if not chunk then error(err) end; return chunk end')(src, name)
-for name in ('Data.lua', 'Sources.lua'):
+for name in ('Data.lua', 'Sources.lua', 'Lookup.lua', 'Waypoints.lua'):
     load(name)('Collector', lua.globals().ns)
 # every file the TOC loads must at least compile in Lua 5.1
 for line in open(os.path.join(addon, 'Collector.toc'), encoding='utf-8'):
@@ -56,6 +61,66 @@ print('ok  ' if ok else 'FAIL', 'Golden Sabercat (mount 2864, no released item)'
 check('Siamese cat (pet 40)', items(ns.petItems[40]), ['Vendor:'])
 check('World drop with many droppers', [next(i for i, s in ns.sources.items() if s['d'] and len(s['d']) > 10)], ['creatures', 'Zones:'])
 check('Crafted appearance', [next(i for i, s in ns.sources.items() if s['p'])], ['Crafted:'])
+
+# Round 2: places (waypoints), search by source, unobtainable
+def places(kind, id):
+    return [(p.what, p.label, p.map, p.x is not None) for p in ns.EntryPlaces(kind, id).values()]
+def expect(label, ok, got=''):
+    global failures
+    failures += not ok
+    print('ok  ' if ok else 'FAIL', label, got)
+pl = places('mounts', 87)
+expect('Swift Frostsaber has a vendor with a map position', any(w == 'Vendor' and has for w, _, _, has in pl), pl[:3])
+pl = places('mounts', 110)
+expect('Swift Razzashi Raptor: Zul\'Gurub isn\'t open, so no place', len(pl) == 0, pl[:3])
+expect('Search "mandokir" finds the Razzashi Raptor by source', ns.MatchesSearch('mandokir', 'Swift Razzashi Raptor', 'mounts', 110))
+expect('Search "raptor" finds it by name', ns.MatchesSearch('raptor', 'Swift Razzashi Raptor', 'mounts', 110))
+expect('Search "lelanai" does not find it', not ns.MatchesSearch('lelanai', 'Swift Razzashi Raptor', 'mounts', 110))
+expect('Search "vendor" finds the Swift Frostsaber', ns.MatchesSearch('vendor', 'Swift Frostsaber', 'mounts', 87))
+lua.execute('CollectorDB.searchSources = false')
+expect('With source search off, "mandokir" finds nothing', not ns.MatchesSearch('mandokir', 'Swift Razzashi Raptor', 'mounts', 110))
+lua.execute('CollectorDB.searchSources = true')
+regal = next(m for m, its in ns.mountItems.items() if 269682 in list(its.values()))
+expect('Regal Galestrider (mount %d) is unobtainable' % regal, ns.IsUnobtainable('mounts', regal))
+expect('Swift Frostsaber is obtainable', not ns.IsUnobtainable('mounts', 87))
+expect('Golden Sabercat (only an unreleased item teaches it) is unobtainable', ns.IsUnobtainable('mounts', 2864))
+expect('A mount with no known item at all is not called unobtainable', not ns.IsUnobtainable('mounts', 999999))
+expect('Search "unobtainable" finds the Regal Galestrider', ns.MatchesSearch('unobtainable', 'Regal Galestrider', 'mounts', regal))
+
+# Appearances per class: the game's chest count (all armor types) minus what the class can't wear.
+lua.execute(r"""
+classFilter = 3
+ownedSources = {}
+C_TransmogCollection = {
+  GetClassFilter = function() return classFilter end,
+  GetCategoryInfo = function(c) if c == 15 then return nil end return c >= 12 and "Weapon" or nil, c >= 12 end,
+  GetCategoryCollectedCount = function(c) return 104 end,
+  GetCategoryTotal = function(c) return 480 end,
+  PlayerHasTransmogItemModifiedAppearance = function(id) return ownedSources[id] == true end,
+}
+function countsFor(class, category) classFilter = class; ns.ForgetAppearanceCounts(); return ns.AppearanceCategoryCounts(category) end
+function plateIn(category)
+  local flat, n, first = ns.armorVisuals[category], 0, nil
+  local i = 1
+  while i <= #flat do
+    if flat[i + 1] == 4 then n = n + 1; first = first or flat[i + 3] end
+    i = i + 3 + flat[i + 2]
+  end
+  return n, first
+end
+""")
+plate, first_source = lua.eval('plateIn(4)')
+have, total = lua.eval('countsFor(1, 4)')
+expect('Warrior: chest count is the game\'s own (480)', (have, total) == (104, 480), (have, total))
+have, total = lua.eval('countsFor(3, 4)')
+expect('Hunter: chest count leaves out the %d plate chests' % plate, total == 480 - plate and have == 104, (have, total))
+lua.execute('ownedSources[%d] = true' % first_source)
+have, total = lua.eval('countsFor(3, 4)')
+expect('Hunter: a collected plate chest is taken off "collected" too', total == 480 - plate and have == 103, (have, total))
+have, total = lua.eval('countsFor(8, 4)')
+expect('Mage: chest count is cloth (and typeless) only', total < 480 - plate, (have, total))
+expect('Hunter: a weapon type it can\'t use is not counted', lua.eval('countsFor(3, 15)') is None)
+expect('Hunter: a weapon type it can use is counted', lua.eval('countsFor(3, 13)') == (104, 480))
 
 # Toys grid: own 2 toys; the game lists only those. Collector should add the released, uncollected
 # toys after them, sorted by name, and page the grid.
@@ -135,5 +200,46 @@ end""")()
 ok = order_all[0] == order_all[1] and order_all[2]
 failures += not ok
 print('ok  ' if ok else 'FAIL', 'Appearances: collected ones keep the same order in All and Collected, collected first')
+# Checklists: dungeons & raids, reputation and crafted are indexed alongside zones
+lua.execute("UnitFactionGroup = function() return 'Alliance' end; C_Item.GetItemInfoInstant = function(id) return id, nil, nil, (id % 7 == 0) and 'INVTYPE_CLOAK' or 'INVTYPE_CHEST', nil, 4, 1 + id % 4 end")
+lua.execute("FACTION_STANDING_LABEL6 = 'Honored'; ns.RegisterPanel = function() end; ns.OnWishlistChanged = function() end; C_Item.GetItemNameByID = function() return nil end")
+load('Zones.lua')('Collector', ns)
+def mode_names(m):
+    index, lst = ns.ChecklistIndex(m)
+    return [e['name'] for e in lst.values() if e['name']], index
+for m, must in (('instances', ['Blackrock Depths', 'Ruins of Lordaeron']),
+                ('reputation', ['Kirin Tor']), ('crafted', []), ('zones', ['Elwynn Forest'])):
+    names, index = mode_names(m)
+    ok = len(names) > 0 and all(n in names for n in must)
+    failures += not ok
+    print('ok  ' if ok else 'FAIL', 'Checklists:', m, len(names), 'entries', names[:6])
+# a drop in one of Forever's new dungeons (no world map) is named after the dungeon
+new_npc = next(n for n, m in ns.npcInstance.items() if ns.npcs[n] and ns.npcs[n][2] == 0 and ns.instances[m] and ns.instances[m][1] == 'Blackmaw Hold'
+               and any(s['d'] and n in list(s['d'].values()) for s in ns.sources.values()))
+check('New dungeon drop names the dungeon', [next(i for i, s in ns.sources.items() if s['d'] and new_npc in list(s['d'].values()))], ['(Blackmaw Hold)'])
+rep_item = next(iter(ns.repItems.keys()))
+check('Reputation item names its faction', [rep_item], ['Requires: Honored with ' if ns.repItems[rep_item][2] == 5 else 'Requires:'])
+names, _ = mode_names('instances')
+closed = [n for n in ("Zul'Gurub", 'Molten Core', 'Blackwing Lair', 'Naxxramas', "Ahn'Qiraj Temple", 'Karazhan Crypts') if n in names]
+failures += bool(closed)
+print('ok  ' if not closed else 'FAIL', 'Checklists: no closed instances', closed)
+zone_names, _ = mode_names('zones')
+print('    zones:', len(zone_names))
+# AtlasLoot's tables: every open instance listed, with its loot; Forever's new items aren't "unreleased"
+names, index = mode_names('instances')
+lst = ns.ChecklistIndex('instances')[1]
+key = {e['name']: e['key'] for e in lst.values() if e['name']}
+missing = [n for n in ('Deadmines', 'Shadowfang Keep', 'Maraudon', 'Blackmaw Hold', 'Hyjal Summit', 'The Barrow Deeps', "Onyxia's Lair") if n not in key]
+expect('Checklists: all open instances listed', not missing, missing)
+dm = index[key['Deadmines']] if 'Deadmines' in key else None
+expect('Deadmines lists its appearances, Forever\'s new ones included', dm and len(list(dm['appearances'].values())) >= 20 and 273289 in list(dm['appearances'].values()))
+expect('Forever\'s new Deadmines item is not unreleased', not ns.unreleased[273289])
+check('Boss drop names the boss and the dungeon', [273289], ["Drop: Rhahk'Zor (Deadmines)"])
+# the AtlasLoot views: events, PvP, sets, world drops, and reputation from AtlasLoot's factions
+for m, must in (('events', ['Feast of Winter Veil', 'Darkmoon Faire']), ('pvp', ['Warsong Gulch', 'Forever Mounts']),
+                ('sets', ['Grovekeeper Eclipse']), ('worldDrops', ['World Epics', 'Cloth']), ('reputation', ['Timbermaw Hold', 'Kirin Tor'])):
+    names, index = mode_names(m)
+    missing = [n for n in must if n not in names]
+    expect('Checklists: %s lists %s' % (m, ', '.join(must)), not missing, (len(names), names[:8], missing))
 print(f'{failures} failure(s)')
 sys.exit(1 if failures else 0)
