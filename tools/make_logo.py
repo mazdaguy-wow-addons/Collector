@@ -1,5 +1,5 @@
 """Collector logo (400x400 PNG, framed) and in-game icon (64x64 TGA, frameless). Original artwork:
-a gold star (collected) over four collection slots, one still empty, on a deep collection-window blue.
+a gold star (collected) over four parchment collection slots, one still empty, on our forest green.
     python make_logo.py <pylibs> <out dir>"""
 import math, os, sys
 sys.path.insert(0, sys.argv[1])
@@ -50,7 +50,7 @@ def emblem(size, framed):
     S = size * 4 / 400
     W = int(400 * S)
     u = lambda v: int(v * S)
-    canvas = radial(W, (40, 70, 128), (8, 14, 34)).convert("RGBA")
+    canvas = radial(W, (44, 92, 60), (7, 20, 13)).convert("RGBA")
     if framed:
         tex = Image.new("L", (W, W), 0)
         td = ImageDraw.Draw(tex)
@@ -70,22 +70,22 @@ def emblem(size, framed):
         k = 1.12
     P = lambda x, y: (u(200 + (x - 200) * k), u(200 + (y - 200) * k))
 
-    # four collection slots: three filled (teal, violet, amber), the last one empty and dashed
-    fills = [((80, 196, 190), (24, 92, 100)), ((168, 120, 230), (70, 40, 120)), ((240, 170, 80), (130, 70, 20)), None]
+    # four collection slots: three filled (parchment, as the other logos' scroll and bubbles), the last empty
+    fills = [((246, 236, 208), (206, 186, 140)), ((246, 236, 208), (206, 186, 140)), ((246, 236, 208), (206, 186, 140)), None]
     for i, fill in enumerate(fills):
         x0, y0 = 92 + (i % 2) * 116, 92 + (i // 2) * 116
         m = Image.new("L", (W, W), 0)
         a, b = P(x0, y0), P(x0 + 100, y0 + 100)
         if fill:
             ImageDraw.Draw(m).rounded_rectangle([a, b], radius=u(16 * k), fill=255)
-            canvas.alpha_composite(shaded(W, S, m, fill[0], fill[1], (10, 14, 30), u(3 * k), highlight=0.35))
+            canvas.alpha_composite(shaded(W, S, m, fill[0], fill[1], (74, 52, 22), u(3 * k), highlight=0.35))
         else:
             d = ImageDraw.Draw(m)
             d.rounded_rectangle([a, b], radius=u(16 * k), outline=255, width=max(1, u(5 * k)))
             for t in range(0, 100, 20):  # gaps make it dashed
                 d.rectangle([P(x0 + t + 6, y0 - 4), P(x0 + t + 14, y0 + 104)], fill=0)
                 d.rectangle([P(x0 - 4, y0 + t + 6), P(x0 + 104, y0 + t + 14)], fill=0)
-            canvas.paste((170, 190, 230, 255), (0, 0), m.point(lambda v: v * 0.7))
+            canvas.paste((226, 190, 110, 255), (0, 0), m.point(lambda v: v * 0.8))
 
     # the gold star, over the middle
     star = Image.new("L", (W, W), 0)
@@ -100,7 +100,7 @@ def emblem(size, framed):
     if framed:
         corner = Image.new("L", (W, W), 0)
         ImageDraw.Draw(corner).rounded_rectangle([0, 0, W, W], radius=u(64), fill=255)
-        final = Image.new("RGBA", (W, W), (8, 14, 34, 255))
+        final = Image.new("RGBA", (W, W), (12, 26, 17, 255))
         final.paste(canvas, (0, 0), corner)
         canvas = final
     return canvas.resize((size, size), Image.LANCZOS)
