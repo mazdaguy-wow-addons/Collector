@@ -9,3 +9,5 @@ manual-changelog:
 ignore:
   - tools
   - README.md
+  # developer-only (/collector probe); its TOC line is in a @debug@ block too
+  - Probe.lua

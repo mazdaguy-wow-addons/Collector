@@ -137,6 +137,8 @@ local function ResetHiddenPetFilters()
 	SavePetMode()
 end
 
+--@debug@
+-- Developer commands: the packager comments these blocks out of release builds.
 -- /collector pets: what the game lists, and how many hidden filters are off.
 function ns.PetDiagnostic()
 	local listed, owned = C_PetJournal.GetNumPets()
@@ -151,6 +153,7 @@ function ns.PetDiagnostic()
 		listed or 0, owned or 0, tostring(PetJournalFilterDropdown_GetCollectedFilter()), tostring(PetJournalFilterDropdown_GetNotCollectedFilter()),
 		typesOff, C_PetJournal.GetNumPetTypes(), sourcesOff, C_PetJournal.GetNumPetSources(), tostring(C_PetJournal.IsUsingDefaultFilters())))
 end
+--@end-debug@
 
 local function HookPets()
 	if PetJournal then
@@ -257,6 +260,8 @@ function ns.ApplyJournalSetting()
 	end
 end
 
+--@debug@
+-- Developer commands: the packager comments these blocks out of release builds.
 local function Count(list, predicate)
 	local n = 0
 	for key, value in pairs(list) do
@@ -330,10 +335,34 @@ local function ToyCheck()
 	C_ToyBox.SetUnusableShown(unusable)
 	C_ToyBox.ForceToyRefilter()
 end
+--@end-debug@
+
+-- Developer commands ([word] = function(rest)), filled only in dev builds: the packager comments
+-- out the @debug@ blocks, so a release has none of them.
+local devCommands = {}
+--@debug@
+devCommands.alert = function() ns.TestAlert() end
+devCommands.probe = function(rest) ns.Probe(rest:match("^(%a+)")) end
+devCommands.slots = function(rest)
+	if WardrobeCollectionFrame then ns.SlotDiagnostic(rest) else Print("open the Appearances tab once first.") end
+end
+devCommands.pets = function()
+	if PetJournal then ns.PetDiagnostic() else Print("open the Collections window once first.") end
+end
+devCommands.toys = function()
+	local ok, err = pcall(ToyCheck)
+	if not ok then Print("toy check stopped: " .. tostring(err)) end
+end
+devCommands.status = function()
+	local ok, err = pcall(Status)
+	if not ok then Print("status stopped: " .. tostring(err)) end
+end
+--@end-debug@
 
 SLASH_COLLECTOR1 = "/collector"
 SlashCmdList.COLLECTOR = function(msg)
 	msg = strtrim(msg or ""):lower()
+	local word, rest = msg:match("^(%S*)%s*(.-)$")
 	if msg == "appearances on" or msg == "appearances off" then
 		CollectorDB.uncollectedAppearances = msg == "appearances on"
 		ApplyAppearanceFilter()
@@ -342,24 +371,19 @@ SlashCmdList.COLLECTOR = function(msg)
 		CollectorDB.uncollectedJournals = msg == "journals on"
 		ns.ApplyJournalSetting()
 		Print("uncollected mounts, pets and toys " .. (CollectorDB.uncollectedJournals and "shown" or "hidden") .. " after a /reload.")
-	elseif msg == "alert" then
-		ns.TestAlert()
-	elseif msg == "probe" or msg:match("^probe ") then
-		ns.Probe(msg:match("^probe (%a+)"))
-	elseif msg == "slots" or msg:match("^slots ") then
-		if WardrobeCollectionFrame then ns.SlotDiagnostic(msg:match("^slots%s+(.*)$") or "") else print("Collector: open the Appearances tab once first.") end
-	elseif msg == "pets" then
-		if PetJournal then ns.PetDiagnostic() else print("Collector: open the Collections window once first.") end
-	elseif msg == "toys" then
-		local ok, err = pcall(ToyCheck)
-		if not ok then Print("toy check stopped: " .. tostring(err)) end
-	elseif msg == "" or msg == "status" then
-		local ok, err = pcall(Status)
-		if not ok then Print("status stopped: " .. tostring(err)) end
+	elseif devCommands[word] then
+		devCommands[word](rest)
+	elseif msg == "" and devCommands.status then
+		devCommands.status("")
 	else
-		Print("/collector  shows what the game reports for each tab")
 		Print("/collector appearances on|off  shows or hides uncollected appearances")
 		Print("/collector journals on|off  shows or hides uncollected mounts, pets and toys (after a /reload)")
+		if next(devCommands) then
+			local words = {}
+			for name in pairs(devCommands) do words[#words + 1] = name end
+			table.sort(words)
+			Print("dev build: /collector " .. table.concat(words, "|"))
+		end
 	end
 end
 

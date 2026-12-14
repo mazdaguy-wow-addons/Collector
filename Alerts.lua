@@ -98,7 +98,10 @@ events:SetScript("OnEvent", function(_, event, id)
 	end
 end)
 
+--@debug@
+-- Developer commands: the packager comments these blocks out of release builds.
 -- /collector alert: a sample popup, to see where it shows.
 function ns.TestAlert()
 	Alert("mounts", "Swift Razzashi Raptor", 132253)
 end
+--@end-debug@

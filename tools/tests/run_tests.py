@@ -3,7 +3,7 @@ source lines for a few known items and that Collector.lua parses.
 
 Usage: python -I run_tests.py <dir with lupa installed> <addon dir>
 """
-import os, sys
+import os, re, sys
 sys.path.insert(0, sys.argv[1])
 from lupa import lua51
 
@@ -246,5 +246,36 @@ for m, must in (('events', ['Feast of Winter Veil', 'Darkmoon Faire']), ('pvp', 
     names, index = mode_names(m)
     missing = [n for n in must if n not in names]
     expect('Checklists: %s lists %s' % (m, ', '.join(must)), not missing, (len(names), names[:8], missing))
+# Release builds: the packager comments out @debug@ blocks (Lua --@debug@ ... --@end-debug@, TOC
+# #@debug@ ... #@end-debug@) and leaves out .pkgmeta's ignore list. None of the developer commands
+# may survive that, and every file must still compile.
+def release_lua(src):
+    return src.replace('--@debug@', '--[===[@debug@').replace('--@end-debug@', '--@end-debug@]===]')
+def release_toc(src):
+    out, fenced = [], False
+    for line in src.splitlines():
+        if line.strip() == '#@debug@': fenced = True
+        elif line.strip() == '#@end-debug@': fenced = False
+        elif fenced: line = '# ' + line
+        out.append(line)
+    return out
+ignored = set(re.findall(r'^\s*-\s*(\S+)', open(os.path.join(addon, '.pkgmeta'), encoding='utf-8').read().split('ignore:')[1], re.M))
+release_files = [l.strip() for l in release_toc(open(os.path.join(addon, 'Collector.toc'), encoding='utf-8').read())
+                 if l.strip().endswith('.lua') and not l.startswith('#')]
+expect('Release TOC leaves out Probe.lua, and the package ignores it', 'Probe.lua' not in release_files and 'Probe.lua' in ignored)
+expect('Release TOC loads only packaged files', not [f for f in release_files if f in ignored], release_files)
+DEV = re.compile(r'\b(TestAlert|SlotDiagnostic|PetDiagnostic|ToyCheck|Status|Probe)\b|devCommands\.\w+\s*=')
+leaks = []
+for name in release_files:
+    code = release_lua(open(os.path.join(addon, name), encoding='utf-8').read())
+    try:
+        lua.eval('function(src, name) local chunk, err = loadstring(src, "@" .. name); if not chunk then error(err) end end')(code, name)
+    except Exception as e:
+        leaks.append('%s does not compile: %s' % (name, e))
+    code = re.sub(r'--\[(=*)\[.*?\]\1\]', '', code, flags=re.S)
+    code = re.sub(r'--[^\n]*', '', code)
+    code = re.sub(r'"[^"\n]*"', '""', code)
+    leaks += ['%s: %s' % (name, m.group(0)) for m in DEV.finditer(code)]
+expect('Release build has no developer commands and compiles', not leaks, leaks)
 print(f'{failures} failure(s)')
 sys.exit(1 if failures else 0)

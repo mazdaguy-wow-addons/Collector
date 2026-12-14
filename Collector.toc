@@ -16,7 +16,9 @@ List.lua
 Toys.lua
 Counts.lua
 SlotCounts.lua
+#@debug@
 Probe.lua
+#@end-debug@
 ArmorType.lua
 Toggle.lua
 FilterButton.lua

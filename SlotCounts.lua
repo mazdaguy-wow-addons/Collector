@@ -136,6 +136,8 @@ function ns.HookSlotCounts()
 end
 
 ---------------------------------------------------------------------------------------------------
+--@debug@
+-- Developer commands: the packager comments these blocks out of release builds.
 -- /collector slots: every count the game offers for each appearance category, saved in
 -- CollectorDB.slotDiag (read from the SavedVariables file after a /reload) and summed in chat.
 function ns.SlotDiagnostic(label)
@@ -189,3 +191,4 @@ function ns.SlotDiagnostic(label)
 	print(format("|cff33ff99Collector|r class %s, collected shown %s, uncollected shown %s", tostring(run.class), tostring(run.collectedShown), tostring(run.uncollectedShown)))
 	print(format("|cff33ff99Collector|r plain %d / %d, filtered %d / %d, grid list %d / %d. Saved as run %d.", sums[1], sums[2], sums[3], sums[4], sums[5], sums[6], #CollectorDB.slotDiag))
 end
+--@end-debug@
