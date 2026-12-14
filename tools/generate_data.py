@@ -221,6 +221,9 @@ def main(addons, out):
     manual = json.load(open(os.path.join(tools, 'manual_sources.json'), encoding='utf8'))
     manual_items = {int(k): v for k, v in manual['items'].items()}
     manual_mounts = {int(k): v for k, v in manual['mounts'].items()}
+    manual_pets = {int(k): v for k, v in manual.get('pets', {}).items() if not k.startswith('_')}
+    unobtainable_entries = {kind: sorted(int(i) for i in manual.get('unobtainable', {}).get(kind, []))
+                            for kind in ('mounts', 'pets')}
     wanted |= set(manual_items)
     unobtainable = sorted({int(i) for i in manual.get('unobtainable', {}).get('items', [])})
     sources, used = {}, defaultdict(set)
@@ -315,7 +318,13 @@ def main(addons, out):
         f.write('}\n\n-- [mountID] = { hand-written source lines }, for mounts without a released item\nns.mountNotes = {\n')
         for k in sorted(manual_mounts):
             f.write('  [%d] = { %s },\n' % (k, ', '.join(lua_str(x) for x in manual_mounts[k])))
-        f.write('}\n\n-- items known not to be obtainable in Forever yet (hand-kept: manual_sources.json "unobtainable")\n')
+        f.write('}\n\n-- [speciesID] = { hand-written source lines }, for pets QuestieDB has no source for\nns.petNotes = {\n')
+        for k in sorted(manual_pets):
+            f.write('  [%d] = { %s },\n' % (k, ', '.join(lua_str(x) for x in manual_pets[k])))
+        f.write('}\n\n-- mounts and pets known not to be obtainable in Forever yet, by journal ID (no item to judge by)\n')
+        f.write('ns.unobtainableEntries = { mounts = { %s }, pets = { %s } }\n\n' % tuple(
+            ', '.join('[%d] = true' % i for i in unobtainable_entries[kind]) for kind in ('mounts', 'pets')))
+        f.write('-- items known not to be obtainable in Forever yet (hand-kept: manual_sources.json "unobtainable")\n')
         f.write('ns.unobtainable = { %s }\n\n' % ', '.join('[%d] = true' % i for i in unobtainable))
         f.write('-- [npcID] = { name, uiMapID, x, y }: x, y are 0-1 map fractions of one spawn (absent if unknown)\nns.npcs = {\n')
         for n in sorted(used['d'] | used['v'] | used['v_start']):

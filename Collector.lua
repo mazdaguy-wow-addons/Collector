@@ -170,7 +170,7 @@ local function HookPets()
 		end
 		ns.RememberPet(speciesID)
 		if not info or (info.sourceText and info.sourceText ~= "") then return end
-		info.sourceText = speciesID and ns.SourceText(ns.petItems[speciesID] or {}) or info.sourceText
+		info.sourceText = speciesID and ns.SourceText(ns.petItems[speciesID] or {}, ns.NotesOf("pets", speciesID)) or info.sourceText
 	end)
 end
 

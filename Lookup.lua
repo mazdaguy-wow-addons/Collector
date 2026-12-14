@@ -159,6 +159,7 @@ end
 
 function ns.NotesOf(kind, id)
 	if kind == "mounts" then return ns.mountNotes[id] end
+	if kind == "pets" then return ns.petNotes and ns.petNotes[id] end
 end
 
 -- The pets you own, read once per frame: the Zones and Statistics tabs ask for every pet of every zone.
@@ -196,6 +197,8 @@ local function ItemGone(itemID)
 end
 
 function ns.IsUnobtainable(kind, id)
+	local listed = ns.unobtainableEntries and ns.unobtainableEntries[kind]
+	if listed and listed[id] then return true end
 	if kind == "pets" then
 		local info = C_PetJournal.GetPetInfoTableBySpeciesID and C_PetJournal.GetPetInfoTableBySpeciesID(id)
 		if info and info.obtainable == false then return true end

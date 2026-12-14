@@ -4,7 +4,7 @@
 
 - New addon. Adds to Forever's Account Collections window:
   - **Appearances:** uncollected appearances are listed again, greyed out, with a Collected / Not Collected choice back in the Filter menu.
-  - **Where to get it:** the source of each mount (on its page), pet (pet card tooltip), toy and appearance (tooltips): the vendor, quest, creature, object or profession, with its zone.
+  - **Where to get it:** the source of each mount (on its page), pet (pet card tooltip), toy and appearance (tooltips): the vendor, quest, creature, object or profession, with its zone. Researched sources for the mounts, pets and toys the game data doesn't cover (class mounts, Forever's racial mounts, shop and Legacy rewards, holiday pets); ones with no known source in Forever say so, and mounts Forever's client doesn't have yet are hidden with the other unobtainable ones.
   - **Mounts, Pets, Toys:** uncollected ones are listed too (Forever turns that off), and the Filter menus keep only the filters that work in Forever.
   - **Grid view** for Mounts and Pets (the List / Grid buttons beside the count, or Settings > "Show Mounts and Pets as a grid"): icons instead of the list, with the same filters, chips and search. Click to select, right-click for the mount or pet menu (or the wishlist for ones you haven't collected), drag to your action bars, Shift-click to link; the tooltip shows where to get it.
   - **Toys:** uncollected toys are added to the grid after yours, greyed out, with search and paging (Forever's client hides them).
