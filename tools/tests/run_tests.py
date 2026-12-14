@@ -162,7 +162,7 @@ load('Toys.lua')('Collector', ns)
 lua.execute('ns.HookToyGrid()')
 pages = lua.eval('toyState()')
 released_uncollected = [t for t in ns.toys.values() if not ns.unreleased[t] and t not in (276896, 280740, 288185)]
-shown = [b.itemID for b in lua.globals().created.values() if b.shown]
+shown = [b.itemID for b in lua.globals().created.values() if b.shown is True]
 expected = sorted(released_uncollected)  # stand-in names are "Toy <id>", so name order is id order as text
 expected.sort(key=lambda i: 'Toy %d' % i)
 expected = expected[:16]  # page 1: slots 3-18
@@ -246,6 +246,62 @@ for m, must in (('events', ['Feast of Winter Veil', 'Darkmoon Faire']), ('pvp', 
     names, index = mode_names(m)
     missing = [n for n in must if n not in names]
     expect('Checklists: %s lists %s' % (m, ', '.join(must)), not missing, (len(names), names[:8], missing))
+# Grid view (Grid.lua): a stand-in Mounts list with an owned mount (10, selected) and a missing,
+# wishlisted one (11). The grid copies the list, swaps places with it, and draws each icon.
+lua.execute(r"""
+local function stub(o)
+  return setmetatable(o or {}, { __index = function(t, k) if k:match("^%l") then return nil end return function(self, ...)
+    if k == "Show" then self.shown = true elseif k == "Hide" then self.shown = false
+    elseif k == "SetShown" then self.shown = (...) and true or false elseif k == "IsShown" then return self.shown
+    elseif k == "SetDesaturated" then self.desaturated = ... elseif k == "GetWidth" then return 255 elseif k == "GetFrameLevel" then return 1
+    elseif k == "CreateTexture" then return stub() end end end })
+end
+function hooksecurefunc(a, b, c)
+  if type(a) == "table" then local orig = a[b]; a[b] = function(...) orig(...); c(...) end
+  else local orig = _G[a]; _G[a] = function(...) orig(...); b(...) end end
+end
+function CreateDataProvider() return { items = {}, Insert = function(self, x) table.insert(self.items, x) end,
+  EnumerateEntireRange = function(self) return ipairs(self.items) end } end
+ScrollBoxConstants = { RetainScrollPosition = true }
+gridButtons = {}
+function CreateFrame()
+  return stub({ SetDataProvider = function(self, p) self.provider = p; if MountJournal and self ~= MountJournal.ScrollBox then gridProvider = p end end, GetDataProvider = function(self) return self.provider end,
+    ForEachFrame = function(self, fn) for i, d in ipairs(self.provider and self.provider.items or {}) do gridButtons[i] = gridButtons[i] or stub(); fn(gridButtons[i], d) end end,
+    FindFrameByPredicate = function() end, ScrollToElementDataByPredicate = function(self) self.scrolled = true end })
+end
+function CreateScrollBoxListGridView() return stub() end
+gridErrors = {}
+function geterrorhandler() return function(e) table.insert(gridErrors, tostring(e)) end end
+ScrollUtil = { InitScrollBoxListWithScrollBar = function() end }
+mountList = { { "Owned Mount", true, 10 }, { "Missing Mount", false, 11 } }
+C_MountJournal = { GetDisplayedMountInfo = function(i) local m = mountList[i]
+  return m[1], 100 + i, 1, false, true, 0, false, false, nil, false, m[2], m[3] end }
+local box = CreateFrame()
+MountJournal = stub({ ScrollBox = box, ScrollBar = stub(), MountCount = stub(), selectedMountID = 10 })
+function PlaySound() end
+SOUNDKIT = {}
+function MountJournal_SetSelected() end
+CollectorDB.gridView = false
+CollectorDB.wishlist = { mounts = { [11] = 1 } }
+function blizzardList(...) local p = CreateDataProvider(); for _, i in ipairs({ ... }) do p:Insert({ index = i, mountID = mountList[i][3] }) end; MountJournal.ScrollBox:SetDataProvider(p) end
+""")
+load('Grid.lua')('Collector', ns)
+lua.execute('ns.HookGrid(); blizzardList(1, 2)')
+expect('Grid off: Blizzard\'s Mounts list stays', lua.eval('MountJournal.ScrollBox.shown') is True)
+lua.execute('CollectorDB.gridView = true; ns.ApplyGrid()')
+state = lua.eval('''function()
+  return MountJournal.ScrollBox.shown, #gridButtons, gridButtons[1] and gridButtons[1].selected.shown, gridButtons[2] and gridButtons[2].icon.desaturated, gridButtons[2] and gridButtons[2].wish.shown, gridButtons[1] and gridButtons[1].wish.shown
+end''')()
+expect('Grid on: the list hides and the grid shows its 2 mounts', state[0] is False and state[1] == 2, state)
+expect('Grid: the selected mount is marked, the missing one greyed with its wishlist star', state[2] is True and state[3] is True and state[4] is True and state[5] is False, state)
+lua.execute('blizzardList(1)')
+follows = lua.eval('function() return #gridProvider.items, gridProvider.items[1].id end')()
+expect('Grid follows the list when it changes (search, chips, filters)', follows == (1, 10), follows)
+lua.execute('CollectorDB.gridView = false; ns.ApplyGrid()')
+errs = list(lua.eval('gridErrors').values())
+expect('Grid: no errors', not errs, errs)
+expect('Grid off again: Blizzard\'s list comes back', lua.eval('MountJournal.ScrollBox.shown') is True)
+
 # Release builds: the packager comments out @debug@ blocks (Lua --@debug@ ... --@end-debug@, TOC
 # #@debug@ ... #@end-debug@) and leaves out .pkgmeta's ignore list. None of the developer commands
 # may survive that, and every file must still compile.

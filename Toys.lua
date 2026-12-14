@@ -8,6 +8,13 @@ local TOYS_PER_PAGE = 18  -- Blizzard_ToyBox.lua
 local extras = {}         -- uncollected toys after Blizzard's list, in grid order
 local buttons = {}
 local pendingNames = {}
+local missing = {}        -- [itemID] = true: the server says the item doesn't exist
+
+-- The toy box names an item it hasn't loaded yet "Retrieving item information": no name yet.
+local function RealName(name)
+	if not name or name == "" or name == RETRIEVING_ITEM_INFO then return nil end
+	return name
+end
 
 local function Refresh()
 	if ToyBox and ToyBox:IsShown() then
@@ -16,6 +23,16 @@ local function Refresh()
 	end
 end
 ns.RefreshToys = Refresh
+
+-- A name asked for above has arrived, or the server says there's no such item (then it's left out).
+local loads = CreateFrame("Frame")
+loads:RegisterEvent("ITEM_DATA_LOAD_RESULT")
+loads:SetScript("OnEvent", function(_, _, itemID, success)
+	if not pendingNames[itemID] then return end
+	pendingNames[itemID] = nil
+	if not success then missing[itemID] = true end
+	Refresh()
+end)
 
 -- The toys to add for the current filters and search, sorted by name.
 local function BuildExtras()
@@ -28,18 +45,13 @@ local function BuildExtras()
 	local search = strtrim(ToyBox.searchString or ""):lower()
 	local names = {}
 	for _, itemID in ipairs(ns.toys) do
-		if not listed[itemID] and not PlayerHasToy(itemID) and ns.IsAvailable("toy", itemID) then
+		if not listed[itemID] and not missing[itemID] and not PlayerHasToy(itemID) and ns.IsAvailable("toy", itemID) then
 			local known, name = C_ToyBox.GetToyInfo(itemID)
 			if known then
-				if not name or name == "" then
-					name = C_Item.GetItemNameByID(itemID)
-					if not name and not pendingNames[itemID] then
-						pendingNames[itemID] = true
-						Item:CreateFromItemID(itemID):ContinueOnItemLoad(function()
-							pendingNames[itemID] = nil
-							Refresh()
-						end)
-					end
+				name = RealName(name) or RealName(C_Item.GetItemNameByID(itemID))
+				if not name and not pendingNames[itemID] then
+					pendingNames[itemID] = true
+					C_Item.RequestLoadItemDataByID(itemID)
 				end
 				if ns.MatchesSearch(search, name, "toys", itemID) then
 					extras[#extras + 1] = itemID
@@ -157,7 +169,7 @@ local function UpdateButtons()
 			local _, name, icon = C_ToyBox.GetToyInfo(itemID)
 			b.itemID = itemID
 			b.icon:SetTexture(icon or C_Item.GetItemIconByID(itemID))
-			b.name:SetText(name ~= "" and name or C_Item.GetItemNameByID(itemID) or "")
+			b.name:SetText(RealName(name) or RealName(C_Item.GetItemNameByID(itemID)) or "")
 			b.wish:SetShown(ns.IsWished("toys", itemID))
 			b:Show()
 			if GameTooltip:GetOwner() == b then Button_OnEnter(b) end

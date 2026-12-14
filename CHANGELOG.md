@@ -6,6 +6,7 @@
   - **Appearances:** uncollected appearances are listed again, greyed out, with a Collected / Not Collected choice back in the Filter menu.
   - **Where to get it:** the source of each mount (on its page), pet (pet card tooltip), toy and appearance (tooltips): the vendor, quest, creature, object or profession, with its zone.
   - **Mounts, Pets, Toys:** uncollected ones are listed too (Forever turns that off), and the Filter menus keep only the filters that work in Forever.
+  - **Grid view** for Mounts and Pets (the List / Grid buttons beside the count, or Settings > "Show Mounts and Pets as a grid"): icons instead of the list, with the same filters, chips and search. Click to select, right-click for the mount or pet menu (or the wishlist for ones you haven't collected), drag to your action bars, Shift-click to link; the tooltip shows where to get it.
   - **Toys:** uncollected toys are added to the grid after yours, greyed out, with search and paging (Forever's client hides them).
   - **Armor type menu** on Appearances' armor slots, where the weapon type menu is on weapon slots: show only Cloth, Leather, Mail or Plate (the types the picked class can wear).
   - **Counts:** every tab shows "Collected: X / total", Appearances included. On Appearances, a bar under each slot button shows how much of that slot you have, with the numbers (and each weapon type) in its tooltip; both follow the class picked in the class menu.

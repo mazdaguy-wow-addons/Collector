@@ -27,6 +27,7 @@ Search.lua
 Panels.lua
 Zones.lua
 Wishlist.lua
+Grid.lua
 Statistics.lua
 Remember.lua
 Alerts.lua

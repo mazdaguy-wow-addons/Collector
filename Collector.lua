@@ -18,6 +18,7 @@ local DEFAULTS = {
 	mountWishOnly = false,          -- Mounts "Wishlist" chip
 	zoneAppearances = true,         -- Checklists tab lists appearance items too
 	zoneMissingOnly = false,        -- Checklists tab lists only what's missing
+	gridView = false,               -- Mounts and Pets as a grid of icons instead of a list
 }
 
 -- Forever turns this on: the Mounts, Pets and Toys tabs then reset their filters to "collected only"
@@ -248,6 +249,7 @@ local function OnCollectionsLoaded()
 	Safely("the filter chips", ns.HookChips)
 	Safely("search by source", ns.HookSearch)
 	Safely("the wishlist", ns.HookWishlist)
+	Safely("grid view", ns.HookGrid)
 	Safely("appearance slot counts", ns.HookSlotCounts)
 	Safely("armor type menu", ns.HookArmorType)
 	Safely("default view", ns.ApplyDefaultView)

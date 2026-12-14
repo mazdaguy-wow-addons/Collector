@@ -3,4 +3,8 @@
 	<Button name="CollectorListRowTemplate" virtual="true">
 		<Size x="10" y="20"/>
 	</Button>
+	<!-- An icon of the Mounts / Pets grid (Grid.lua fills it in on first use). -->
+	<Button name="CollectorGridButtonTemplate" virtual="true">
+		<Size x="42" y="42"/>
+	</Button>
 </Ui>

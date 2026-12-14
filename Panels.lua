@@ -357,7 +357,15 @@ local function BuildSettings()
 			ns.RefreshLists()
 		end)
 
-	h = Heading(inset, unobtainable, "Extras")
+	local grid = Checkbox(inset, unobtainable, "Show Mounts and Pets as a grid",
+		"Icons instead of the list, with the same filters and search. Click to select, right-click for the menu (or the wishlist for ones you haven't collected), drag to your action bars, Shift-click to link.",
+		function() return CollectorDB.gridView end,
+		function(v)
+			CollectorDB.gridView = v
+			ns.ApplyGrid()
+		end)
+
+	h = Heading(inset, grid, "Extras")
 	local tooltips = Checkbox(inset, h, "Show collection status in item tooltips",
 		"Bags, loot, vendors, the auction house and chat links: says whether a mount, pet, toy or appearance is collected.",
 		function() return CollectorDB.tooltipLine end,

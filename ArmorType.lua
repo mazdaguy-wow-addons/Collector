@@ -78,6 +78,11 @@ end
 function ns.HookArmorType()
 	items = WardrobeCollectionFrame and WardrobeCollectionFrame.ItemsCollectionFrame
 	if not (items and items.WeaponDropdown and items.UpdateWeaponDropdown) then return end
+	-- Blizzard's weapon menu (Forever: TOPRIGHT -25, -58) touches Collector's progress bars under
+	-- the slot buttons; lower it 8 px, still above the models (they start at -94). The armor menu
+	-- follows it.
+	items.WeaponDropdown:ClearAllPoints()
+	items.WeaponDropdown:SetPoint("TOPRIGHT", items, "TOPRIGHT", -25, -66)
 	dropdown = CreateFrame("DropdownButton", nil, items, "WowStyle1DropdownTemplate")
 	dropdown:SetPoint("TOPRIGHT", items.WeaponDropdown, "TOPRIGHT")
 	dropdown:SetWidth(157)
