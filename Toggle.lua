@@ -22,16 +22,12 @@ local FILTERS = {
 		end,
 	},
 	[ns.TAB.toys] = {
-		get = function() return C_ToyBox.GetCollectedShown(), C_ToyBox.GetUncollectedShown() end,
+		-- Blizzard's list (your toys) isn't touched: "Missing" covers it with Collector's pages
+		-- (redrawing Blizzard's from here would get using a toy blocked)
+		get = function() return C_ToyBox.GetCollectedShown() and not ns.ToysMissingOnly(), C_ToyBox.GetUncollectedShown() end,
 		set = function(collected, missing)
-			C_ToyBox.SetCollectedShown(collected)
 			C_ToyBox.SetUncollectedShown(missing)
-			C_ToyBox.ForceToyRefilter()
-			if ToyBox:IsShown() then
-				ToyBox.firstCollectedToyID = 0
-				ToyBox_UpdatePages()
-				ToyBox_UpdateButtons()
-			end
+			ns.SetToysMissingOnly(not collected)
 		end,
 	},
 	[ns.TAB.appearances] = {

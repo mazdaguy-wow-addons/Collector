@@ -105,12 +105,21 @@ local function Collected(kind, id)
 end
 
 local events = CreateFrame("Frame")
+events:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED")
 events:RegisterEvent("NEW_MOUNT_ADDED")
 events:RegisterEvent("NEW_PET_ADDED")
 events:RegisterEvent("NEW_TOY_ADDED")
 events:SetScript("OnEvent", function(_, event, id)
 	if not CollectorDB then return end
-	if event == "NEW_MOUNT_ADDED" then
+	if event == "TRANSMOG_COLLECTION_SOURCE_ADDED" then
+		-- a wished look collected, from any item
+		for itemID in pairs(CollectorDB.wishlist and CollectorDB.wishlist.appearances or {}) do
+			if ns.HasAppearance(itemID) then
+				ns.SetWished("appearances", itemID, false)
+				print(format("|cff33ff99Collector|r Wishlist: %s collected!", ns.AppearanceInfo(itemID) or "an appearance"))
+			end
+		end
+	elseif event == "NEW_MOUNT_ADDED" then
 		Collected("mounts", id)
 	elseif event == "NEW_PET_ADDED" then
 		Collected("pets", id and C_PetJournal.GetPetInfoByPetID(id))
@@ -139,14 +148,14 @@ local function Detail(data, collected)
 	return lines and table.concat(lines, "   ") or "Source unknown"
 end
 
-local KIND_HEADER = { mounts = MOUNTS, pets = PETS, toys = TOY_BOX }
+local KIND_HEADER = { mounts = MOUNTS, pets = PETS, toys = TOY_BOX, appearances = "Appearances" }
 
 local function UpdateWishlist()
 	if not list then return end
 	Prune()
 	local entries = ns.WishlistEntries()
 	local rows = {}
-	for _, kind in ipairs({ "mounts", "pets", "toys" }) do
+	for _, kind in ipairs({ "mounts", "pets", "toys", "appearances" }) do
 		local first = true
 		for _, e in ipairs(entries) do
 			if e.kind == kind then
@@ -174,7 +183,7 @@ local function BuildWishlist(panel)
 	help:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
 	help:SetPoint("RIGHT", inset, "RIGHT", -24, 0)
 	help:SetJustifyH("LEFT")
-	help:SetText("Add mounts and pets with the star at the top right of the selected one, and toys by right-clicking them. Collecting one takes it off the list. The map icon sets a waypoint.")
+	help:SetText("Add mounts and pets with the star at the top right of the selected one, toys and missing appearances by right-clicking them, and anything with the star on a Checklists row. Collecting one takes it off the list (for an appearance: its look, from any item). The map icon sets a waypoint.")
 
 	list = ns.CreateScrollList(inset, 40, function(row, data) ns.InitEntryRow(row, data, Detail) end, 16, 76, 12, 12)
 
@@ -199,8 +208,88 @@ ns.OnWishlistChanged(function(kind)
 		if PetJournal and PetJournal:IsShown() then PetJournal_UpdatePetList() end
 	elseif kind == "toys" then
 		if ns.RefreshToys then ns.RefreshToys() end
+	elseif kind == "appearances" then
+		if ns.UpdateWardrobeStars then ns.Try(ns.UpdateWardrobeStars) end
 	end
 end)
+
+---------------------------------------------------------------------------------------------------
+-- Appearances: an entry is an item with the look; collecting the look from any item counts.
+
+-- [visualID] = { itemIDs wished with that look }
+local function WishedLooks()
+	local looks = {}
+	for itemID in pairs(CollectorDB.wishlist and CollectorDB.wishlist.appearances or {}) do
+		local ok, visual = pcall(C_TransmogCollection.GetItemInfo, itemID)
+		if ok and visual then
+			looks[visual] = looks[visual] or {}
+			table.insert(looks[visual], itemID)
+		end
+	end
+	return looks
+end
+
+-- The item the Appearances tab names a look after (as its tooltip picks it).
+local function LookItem(items, visualID)
+	local U = CollectionWardrobeUtil
+	local classFilter = C_TransmogCollection.GetClassFilter and C_TransmogCollection.GetClassFilter() or 0
+	if U and U.GetSortedAppearanceSourcesForClass and items.transmogLocation then
+		local ok, sources = pcall(U.GetSortedAppearanceSourcesForClass, visualID, classFilter, items.activeCategory, items.transmogLocation)
+		if ok and sources and #sources > 0 then
+			local source = sources[U.GetDefaultSourceIndex(sources, Constants.Transmog.NoTransmogID)] or sources[1]
+			if source.itemID then return source.itemID end
+		end
+	end
+	local first = (C_TransmogCollection.GetAllAppearanceSources(visualID) or {})[1]
+	local info = first and C_TransmogCollection.GetSourceInfo(first)
+	return info and info.itemID
+end
+
+local wardrobeItems
+function ns.UpdateWardrobeStars()
+	if not (wardrobeItems and wardrobeItems:IsVisible() and wardrobeItems.Models) then return end
+	local looks = WishedLooks()
+	for _, model in ipairs(wardrobeItems.Models) do
+		local v = model.visualInfo
+		local wished = v and not v.isCollected and looks[v.visualID]
+		if wished and not model.collectorStar then
+			model.collectorStar = model:CreateTexture(nil, "OVERLAY", nil, 7)
+			model.collectorStar:SetTexture(ns.WISH_ICON)
+			model.collectorStar:SetSize(16, 16)
+			model.collectorStar:SetPoint("TOPRIGHT", -4, -4)
+		end
+		if model.collectorStar then model.collectorStar:SetShown(wished and true or false) end
+	end
+end
+
+function ns.HookAppearanceWishlist()
+	local items = WardrobeCollectionFrame and WardrobeCollectionFrame.ItemsCollectionFrame
+	if not (items and items.Models) then return end
+	wardrobeItems = items
+	-- Blizzard's right-click menu is only for collected looks: missing ones get Collector's
+	for _, model in ipairs(items.Models) do
+		model:HookScript("OnMouseDown", function(self, button)
+			local v = self.visualInfo
+			if button ~= "RightButton" or not v or v.isCollected or v.isHideVisual then return end
+			local looks = WishedLooks()
+			local wishedItems = looks[v.visualID]
+			MenuUtil.CreateContextMenu(self, function(_, root)
+				root:CreateTitle("Collector")
+				root:CreateButton(wishedItems and "Take off your wishlist" or "Add to your wishlist", function()
+					if wishedItems then
+						for _, itemID in ipairs(wishedItems) do ns.SetWished("appearances", itemID, false) end
+					else
+						local itemID = LookItem(items, v.visualID)
+						if itemID then ns.SetWished("appearances", itemID, true) end
+					end
+				end)
+			end)
+		end)
+	end
+	if items.UpdateItems then
+		hooksecurefunc(items, "UpdateItems", function() ns.Try(ns.UpdateWardrobeStars) end)
+	end
+end
 
 function ns.HookWishlist()
 	if MountJournal then

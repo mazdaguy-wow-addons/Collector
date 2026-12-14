@@ -3,40 +3,26 @@
 ## Unreleased
 
 - New addon. Adds to Forever's Account Collections window:
-  - **Appearances:** uncollected appearances are listed again, greyed out, with a Collected / Not Collected choice back in the Filter menu.
-  - **Where to get it:** the source of each mount (on its page), pet (pet card tooltip), toy and appearance (tooltips): the vendor, quest, creature, object or profession, with its zone. Researched sources for the mounts, pets and toys the game data doesn't cover (class mounts, Forever's racial mounts, shop and Legacy rewards, holiday pets); ones with no known source in Forever say so, and mounts Forever's client doesn't have yet are hidden with the other unobtainable ones.
-  - **Mounts, Pets, Toys:** uncollected ones are listed too (Forever turns that off), and the Filter menus keep only the filters that work in Forever.
-  - Appearances tab tooltips list every other item with the same look, for looks you've collected too (the game lists them only for missing ones, and skips some), and the Appearances search also finds looks by the items the game can't name (like Assassin's Blade).
-  - Checklists count an appearance as collected when you have its look from another item (as the Appearances tab does), and say so.
-  - Appearances the game shows without a name (items its client has no data for, like Assassin's Blade) get their name in the Appearances tab tooltip, the sort and the Checklists.
-  - Checklists list only the appearances Forever's Appearances tab has (raid loot not yet open and the like are left out), and trash drops point to their dungeon.
-  - **Sort order** for Mounts, Pets, Appearances and the Checklists (Settings > Sorting): name A to Z or Z to A, most recently collected first, or by family (mounts grouped as rams, sabers, raptors, wolves...; pets by family); collected first, missing first, or both mixed. Favorites stay at the top. Appearances sort by the item name the Appearances tab shows for them (they have no families).
-  - **Grid view** for Mounts and Pets (the List / Grid buttons beside the count, or Settings > "Show Mounts and Pets as a grid"): icons instead of the list, with the same filters, chips and search. Click to select, right-click for the mount or pet menu (or the wishlist for ones you haven't collected), drag to your action bars, Shift-click to link; the tooltip shows where to get it.
-  - **Toys:** uncollected toys are added to the grid after yours, greyed out, with search and paging (Forever's client hides them).
-  - **Armor type menu** on Appearances' armor slots, where the weapon type menu is on weapon slots: show only Cloth, Leather, Mail or Plate (the types the picked class can wear).
-  - **Counts:** every tab shows "Collected: X / total", Appearances included. On Appearances, a bar under each slot button shows how much of that slot you have, with the numbers (and each weapon type) in its tooltip; both follow the class picked in the class menu.
-  - **Overview tab** (top): an introduction and a box per collection with your progress; click one to open it.
-  - **Settings tab** (bottom): a category list on the left (General, Lists, Display, Appearances, Checklists, Tooltips & Alerts) with each category's settings on the right: what the window opens on, what the lists include, grid or list, the Filter buttons, uncollected appearances, the slot progress bars, the Checklists options, tooltips and alerts.
-  - **Filter chips** under the search box. Mounts: "Usable only" and "My faction". Pets: a chip per pet family; click one to list only that family. Forever files nearly every pet as a Critter, so Collector uses each pet's proper family (retail's, or a best match for pets only Forever has), and families with no pets get no chip. A chip's tooltip counts the pets listed with your current filters and search; chips with none are dimmed. The Flying family is labelled Birds.
-  - **All / Collected / Missing** buttons in the window's title bar switch the tab you're on in one click, and replace the Filter buttons (a setting brings those back).
-  - **Search by source:** the Mounts, Pets and Toys search boxes also find things by where they come from: a vendor, creature, zone or quest name, a profession, or Vendor, Drop, Quest, Crafted.
-  - **Wishlist:** star the mounts and pets you're after (top right of the selected one), or right-click a missing toy. The Wishlist tab lists them with where to get each; collecting one takes it off. The Mounts "Wishlist" chip lists only wishlisted mounts.
-  - **Waypoints:** the map icon on a mount, pet, wishlist or zone entry (Alt-click on a toy) sets a waypoint to its vendor, quest giver or creature: TomTom's if you have it, the game's map pin if not.
+  - **Everything listed:** uncollected mounts, pets, toys and appearances are listed again, greyed out (Forever hides them), and the Filter menus keep only the filters that work in Forever. Toys you don't have are added after yours, with search and paging.
+  - **Where to get it:** the source of each mount (on its page), pet (pet card), toy and appearance (tooltips): the vendor, quest, creature, object, dungeon boss or profession, with its zone, and the reputation it needs. Dungeon trash drops say "Trash mobs (Dungeon)"; random treasure chest loot doesn't count toward the place the chest is in. Researched sources cover what the game data doesn't (class mounts, Forever's racial mounts, shop and Legacy rewards, holiday pets).
   - **Hide unobtainable:** mounts, pets and toys Forever hasn't made obtainable yet are left out of the lists and counts (a setting shows them).
-  - **Checklists tab:** what's left to collect, eight ways, picked from a dropdown at the top:
-    - **Zones:** each zone's mounts, pets, toys and appearance items, opening on the zone you're in.
-    - **Dungeons & Raids:** every dungeon and raid open in game, with what each boss drops (from AtlasLoot Forever's loot tables), Forever's new dungeons and raids included. Instances not open yet (Molten Core, Zul'Gurub, Karazhan Crypts...) are left out.
-  - **Boss drops in tooltips:** "Drop: Rhahk'Zor (Deadmines)" for dungeon and raid loot, Forever's new items included.
-    - **Reputation:** what each faction offers, by standing (Timbermaw Hold, Cenarion Circle, Kirin Tor and more).
-    - **Crafted:** what each profession makes.
-    - **World Events:** holiday and event rewards, from the Darkmoon Faire to the Feast of Winter Veil.
-    - **PvP:** honor and battleground rewards, and Forever's PvP armor, weapons and mounts (your faction's only).
-    - **World Drops:** world epics and about 2,500 bind-on-equip items that no boss, vendor, quest, recipe, reputation, event or PvP list accounts for, by armor type. Items dropped mostly in one dungeon or zone are listed there instead.
-- Tooltips list dungeon trash drops as "Trash mobs (Dungeon)" rather than the few mobs seen dropping them; loot from random treasure chests no longer counts toward the dungeon or zone the chest is in.
-- `/collector probe` asks the server which items Forever really has; the addon's data is built from its answers.
-    - **Sets:** armor sets (Forever's Tier 1, dungeon sets, others), each with its pieces.
-  - **Source lines** name the dungeon or raid a drop comes from, and the reputation an item needs ("Requires: Honored with The Defilers").
-  - **Statistics tab:** your collection by where things come from, overall totals, the zones with the most left to collect, and what you collected most recently.
+  - **Appearances:**
+    - Every item sharing a look is listed in its tooltip, collected looks included (the game lists them only for missing ones, and skips some).
+    - Items the game can't name (its client has no data for them, like Assassin's Blade) get their names in tooltips, the sort, the Checklists and the search.
+    - An **armor type menu** on armor slots, beside where the weapon type menu is on weapon slots: only Cloth, Leather, Mail or Plate.
+    - A bar under each slot button shows how much of that slot you have.
+  - **Counts:** every tab shows "Collected: X / total", following the class picked in the class menu on Appearances.
+  - **Grid view** for Mounts and Pets (the List / Grid buttons beside the count): icons instead of the list, with the same filters and search. Click to select, right-click for the menu, drag to your action bars, Shift-click to link.
+  - **Sort order** for Mounts, Pets, Appearances and the Checklists (Settings > Sorting): name A to Z or Z to A, most recently collected first, or by family (mounts grouped as rams, sabers, raptors, wolves...; pets by family); collected first, missing first, or mixed. Favorites stay at the top.
+  - **Filter chips** under the search box. Mounts: "Usable only", "My faction" and "Wishlist". Pets: one per family, using each pet's proper family (Forever files nearly every pet as a Critter).
+  - **All / Collected / Missing** buttons in the title bar switch the tab you're on in one click.
+  - **Search by source:** the Mounts, Pets and Toys search boxes also find things by where they come from: a vendor, creature, zone or quest name, a profession, or Vendor, Drop, Quest, Crafted.
+  - **Wishlist:** star what you're after: mounts and pets (top right of the selected one), toys and missing appearances (right-click), or anything on a Checklists row. The Wishlist tab lists them with where to get each; collecting one takes it off.
+  - **Waypoints:** the map icon on a mount, pet, wishlist or checklist entry sets a waypoint to its vendor, quest giver or creature: TomTom's if you have it, the game's map pin if not.
+  - **Checklists tab:** what's left to collect, eight ways: Zones (opening on the zone you're in), Dungeons & Raids (by boss, from AtlasLoot Forever's loot tables; only instances open in game), Reputation (by standing), Crafted, World Events, PvP, World Drops (world epics and bind-on-equip items with no other source, by armor type) and Sets. Only appearances the Appearances tab has are listed, and a look you have from another item counts as collected.
+  - **Overview tab:** your progress in each collection; click one to open it.
+  - **Statistics tab:** your collection by where things come from, totals, the zones with the most left to collect, and what you collected most recently.
+  - **Settings tab** (or `/collector`): General, Lists, Display, Sorting, Appearances, Checklists, Tooltips & Alerts.
   - **Alerts:** a popup with your new total when you collect a mount, pet or toy (appearances optional).
   - **Item tooltips** everywhere say whether the mount, pet, toy or appearance is collected.
-  - `/collector` shows how many of each you have collected.
+  - **New version notice:** players with Collector in your guild and groups share their version; when one has a newer one, a line in chat says so.

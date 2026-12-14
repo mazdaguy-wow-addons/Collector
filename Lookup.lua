@@ -95,8 +95,9 @@ function ns.ArmorTypeCounts(category)
 	return counts
 end
 
-function ns.ForgetAppearanceCounts()
-	wipe(visualCollected)
+-- visualID: only that look changed (the totals are summed again, from the other looks' answers)
+function ns.ForgetAppearanceCounts(visualID)
+	if visualID then visualCollected[visualID] = nil else wipe(visualCollected) end
 	wipe(excluded)
 	wipe(byType)
 end
@@ -121,7 +122,10 @@ do
 	local f = CreateFrame("Frame")
 	f:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED")
 	f:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED")
-	f:SetScript("OnEvent", function() ns.ForgetAppearanceCounts() end)
+	f:SetScript("OnEvent", function(_, _, sourceID)
+		local ok, info = pcall(C_TransmogCollection.GetSourceInfo, sourceID)
+		ns.ForgetAppearanceCounts(ok and info and info.visualID or nil)
+	end)
 end
 
 -- More droppers than this is a world drop: no waypoint, and not counted as coming from each zone.
@@ -153,7 +157,7 @@ end
 function ns.ItemsOf(kind, id)
 	if kind == "mounts" then return ns.mountItems[id] or {} end
 	if kind == "pets" then return ns.petItems[id] or {} end
-	if kind == "toys" then return { id } end
+	if kind == "toys" or kind == "appearances" then return { id } end
 	return {}
 end
 
@@ -199,7 +203,10 @@ function ns.ItemName(itemID)
 end
 
 function ns.EntryInfo(kind, id)
-	if kind == "mounts" then
+	if kind == "appearances" then  -- id: an item with the look
+		local name, icon, collected = ns.AppearanceInfo(id)
+		return name, icon, collected
+	elseif kind == "mounts" then
 		local name, _, icon, _, _, _, _, _, _, _, isCollected = C_MountJournal.GetMountInfoByID(id)
 		return name, icon, isCollected and true or false
 	elseif kind == "pets" then
@@ -406,7 +413,7 @@ end
 -- { { kind, id, added }, ... }, oldest first
 function ns.WishlistEntries()
 	local out = {}
-	for _, kind in ipairs({ "mounts", "pets", "toys" }) do
+	for _, kind in ipairs({ "mounts", "pets", "toys", "appearances" }) do
 		for id, added in pairs(List(kind)) do
 			out[#out + 1] = { kind = kind, id = id, added = added }
 		end

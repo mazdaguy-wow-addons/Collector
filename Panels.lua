@@ -129,7 +129,15 @@ ns.CreatePanel = CreatePanel
 local boxes = {}
 
 local function CreateBox(parent, kind)
-	local box = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	-- A secure "click" on Blizzard's own tab: the tab opens just as if you clicked it. Opening it
+	-- from Collector's code would make the Toy Box's pages Collector's, and a click on a toy (a
+	-- protected action) would then be blocked.
+	local box = CreateFrame("Button", nil, parent, "BackdropTemplate, SecureActionButtonTemplate")
+	box:RegisterForClicks("LeftButtonUp")
+	box:SetAttribute("type", "click")
+	for _, tab in ipairs(CollectionsJournal.TabContainer and CollectionsJournal.TabContainer.Tabs or {}) do
+		if tab:GetID() == ns.TAB[kind] then box:SetAttribute("clickbutton", tab) end
+	end
 	box:SetSize(318, 120)
 	box:SetBackdrop({
 		bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -169,10 +177,9 @@ local function CreateBox(parent, kind)
 	highlight:SetPoint("BOTTOMRIGHT", -4, 4)
 	highlight:SetColorTexture(1, 0.82, 0, 0.08)
 
-	box:SetScript("OnClick", function()
-		PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
-		ns.OpenTab(ns.TAB[kind])
-	end)
+	if not box:GetAttribute("clickbutton") then
+		box:SetScript("OnClick", function() ns.OpenTab(ns.TAB[kind]) end)
+	end
 	box:SetScript("OnEnter", function(self)
 		self:SetBackdropBorderColor(1, 0.82, 0, 1)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -300,9 +307,13 @@ end
 local PAGES = {
 	{ key = "general", name = "General", about = "What the Collections window shows when it opens.", build = function(page, anchor)
 		local last = Checkbox(page, anchor, "Return to what I was last viewing",
-			"On: reopen the last tab (Overview and Settings included), and the last mount, pet and toy page you were on.\nOff: open on the Overview tab, with each tab starting at its first mount, pet or toy page.",
+			"On: reopen the last tab (Overview and Settings included), and the last mount and pet you were on.\nOff: open on the Overview tab, with Mounts and Pets starting at their first one.",
 			function() return CollectorDB.rememberLast end,
 			function(v) CollectorDB.rememberLast = v end)
+		last = Checkbox(page, last, "Tell me when a newer version is out",
+			"Players with Collector in your guild and groups share their version. When one has a newer one, a line in chat says so (once a session), until you update from CurseForge.",
+			function() return CollectorDB.versionCheck ~= false end,
+			function(v) CollectorDB.versionCheck = v end)
 		local viewLabel = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 		viewLabel:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 4, -14)
 		viewLabel:SetText("Start each tab showing:")

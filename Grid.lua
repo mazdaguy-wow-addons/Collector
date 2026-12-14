@@ -29,7 +29,8 @@ KIND.mounts = {
 	end,
 	Link = function(data, info)
 		if MacroFrame and MacroFrame:IsShown() then
-			ChatFrameUtil.InsertLink((GetSpellInfo(info.spellID)))
+			local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(info.spellID)
+			if name then ChatFrameUtil.InsertLink(name) end
 		else
 			ChatFrameUtil.InsertLink(C_MountJournal.GetMountLink(info.spellID))
 		end
@@ -87,11 +88,8 @@ KIND.pets = {
 		PetJournal_ShowPetCard(data.index)
 	end,
 	Link = function(data, info)
-		if info.petID and BATTLEPETS_SUPPORTED then
-			ChatFrameUtil.InsertLink(C_PetJournal.GetBattlePetLink(info.petID))
-		else
-			ChatFrameUtil.InsertLink(C_PetJournal.GetNonBattlePetLinkByIndex(data.index))
-		end
+		-- (battle pet links need Mists of Pandaria: Forever's Pets tab never uses them)
+		ChatFrameUtil.InsertLink(C_PetJournal.GetNonBattlePetLinkByIndex(data.index))
 	end,
 	Drag = function(data, info)
 		if info.petID and not info.revoked then C_PetJournal.PickupPet(info.petID) end

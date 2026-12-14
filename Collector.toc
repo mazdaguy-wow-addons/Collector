@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Collector
-## Notes: Adds every mount, pet, toy and appearance to the Account Collections window, and shows where each one comes from. /collector for options.
+## Notes: Adds every mount, pet, toy and appearance to the Account Collections window, and shows where each one comes from. /collector opens its settings.
 ## Version: @project-version@
 ## Author: mazdaguy-dev
 ## X-License: GPL-3.0-or-later
@@ -34,4 +34,5 @@ Statistics.lua
 Remember.lua
 Alerts.lua
 Tooltip.lua
+Version.lua
 Collector.lua

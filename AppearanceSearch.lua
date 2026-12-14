@@ -8,9 +8,6 @@ local _, ns = ...
 
 -- [category:slot] = the wardrobe's visualsList as last shown with an empty search
 local fullLists = {}
--- itemID -> appearanceID (visualID) for Data.lua itemNames, worked out once
-local visualOf
-
 local function ListKey(items)
 	local location = items.transmogLocation
 	return tostring(items.activeCategory) .. ":" .. tostring(location and location.slotID or "")
@@ -20,6 +17,57 @@ local function SearchText()
 	local box = WardrobeCollectionFrame and WardrobeCollectionFrame.SearchBox
 	return box and strtrim(box:GetText() or "") or ""
 end
+
+-- [category] = every look of that category, read once a session when the tab opens unsearched
+-- (any slot, so the search works on slots not opened yet); a look you collect is marked in place
+local byCategory
+
+-- Reads every category's looks, collected and missing (the filters are set to show both for it).
+local function ReadAllCategories()
+	local T = C_TransmogCollection
+	local collected, uncollected = T.GetCollectedShown(), T.GetUncollectedShown()
+	if not (collected and uncollected) then
+		T.SetCollectedShown(true)
+		T.SetUncollectedShown(true)
+	end
+	byCategory = {}
+	for _, category in pairs(Enum and Enum.TransmogCollectionType or {}) do
+		local ok, visuals = pcall(T.GetCategoryAppearances, category)
+		if ok and visuals and #visuals > 0 then byCategory[category] = visuals end
+	end
+	if not (collected and uncollected) then
+		T.SetCollectedShown(collected)
+		T.SetUncollectedShown(uncollected)
+	end
+end
+
+
+function ns.HookAppearanceSearch()
+	local items = WardrobeCollectionFrame and WardrobeCollectionFrame.ItemsCollectionFrame
+	if not items then return end
+	items:HookScript("OnShow", function()
+		if not byCategory and SearchText() == "" then ns.Try(ReadAllCategories) end
+	end)
+	-- (not TRANSMOG_COLLECTION_UPDATED: switching the filters to read the lists fires it too)
+	local events = CreateFrame("Frame")
+	events:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED")
+	events:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED")
+	events:SetScript("OnEvent", function(_, event, sourceID)
+		if not byCategory then return end
+		local ok, info = pcall(C_TransmogCollection.GetSourceInfo, sourceID)
+		local list = ok and info and info.categoryID and byCategory[info.categoryID]
+		if event == "TRANSMOG_COLLECTION_SOURCE_ADDED" and list then
+			for _, v in ipairs(list) do
+				if v.visualID == info.visualID then v.isCollected = true end
+			end
+		else
+			byCategory = nil  -- read again at the next unsearched opening
+		end
+	end)
+end
+-- itemID -> appearanceID (visualID) for Data.lua itemNames, worked out once
+local visualOf
+
 
 local function VisualOf(itemID)
 	if not visualOf then visualOf = {} end
@@ -40,7 +88,7 @@ function ns.ExtendAppearanceSearch(items)
 		fullLists[key] = items.visualsList
 		return
 	end
-	local full = fullLists[key]
+	local full = fullLists[key] or (byCategory and byCategory[items.activeCategory])
 	if not (full and ns.itemNames) then return end
 	text = text:lower()
 	local byVisual = {}

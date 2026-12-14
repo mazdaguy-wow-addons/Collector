@@ -6,7 +6,7 @@ local addonName, ns = ...
 local DEFAULTS = {
 	uncollectedAppearances = true,  -- Forever hides them; we show them again unless turned off
 	uncollectedJournals = true,     -- Mounts, Pets, Toys: lift Forever's "only collected" setting
-	rememberLast = true,            -- reopen the last tab, mount, pet and toy page
+	rememberLast = true,            -- reopen the last tab, mount and pet
 	defaultView = "remember",       -- "remember", "all", "collected" or "missing" when the window loads
 	tooltipLine = true,             -- "Collector Mount: Collected" on item tooltips
 	alerts = true,                  -- popup for a new mount, pet or toy
@@ -19,6 +19,7 @@ local DEFAULTS = {
 	zoneAppearances = true,         -- Checklists tab lists appearance items too
 	zoneMissingOnly = false,        -- Checklists tab lists only what's missing
 	gridView = false,               -- Mounts and Pets as a grid of icons instead of a list
+	versionCheck = true,            -- tell me when another player has a newer Collector
 	slotBars = true,                -- Appearances: the progress bar under each slot button
 	sortOrder = "az",               -- Mounts and Pets: az, za, recent or family (Sort.lua)
 	sortGroup = "collected",        -- collected first, missing first, or mixed
@@ -72,9 +73,15 @@ local function HookAppearances()
 	end
 
 	if ns.HookAppearanceSort then ns.HookAppearanceSort() end
+	if ns.HookAppearanceSearch then ns.HookAppearanceSearch() end
+	if ns.HookAppearanceWishlist then ns.HookAppearanceWishlist() end
 
-	hooksecurefunc(frame, "SetAppearanceTooltip", function(self, _, sources)
-		if sources and GameTooltip:GetOwner() then ns.Try(ns.FinishAppearanceTooltip, sources, self.tooltipSourceIndex) end
+	hooksecurefunc(frame, "SetAppearanceTooltip", function(self, _, sources, primarySourceID)
+		if not (sources and #sources > 0 and GameTooltip:GetOwner()) then return end
+		-- the source Blizzard titled the tooltip with (CollectionWardrobeUtil.SetAppearanceTooltip)
+		local U = CollectionWardrobeUtil
+		local index = U and U.GetDefaultSourceIndex and select(2, pcall(U.GetDefaultSourceIndex, sources, primarySourceID))
+		ns.Try(ns.FinishAppearanceTooltip, sources, type(index) == "number" and index or 1)
 	end)
 end
 
@@ -286,20 +293,15 @@ local function HookMountFilters()
 	end)
 end
 
+-- The Toy Box keeps Blizzard's own Filter menu (Collected, Not Collected): a menu of Collector's
+-- would redraw the toy grid from Collector's code, and using a toy would then be blocked.
 local function HookToyFilters()
-	local dropdown = ToyBox and ToyBox.FilterDropdown
-	if not dropdown then return end
 	C_ToyBox.SetAllSourceTypeFilters(true)
 	C_ToyBox.SetAllExpansionTypeFilters(true)
-	dropdown:SetupMenu(function(_, root)
-		root:SetTag("MENU_TOYBOX_FILTER")
-		Checkbox(root, COLLECTED, C_ToyBox.GetCollectedShown, C_ToyBox.SetCollectedShown)
-		Checkbox(root, NOT_COLLECTED, C_ToyBox.GetUncollectedShown, C_ToyBox.SetUncollectedShown)
-		-- "Usable only" is the Unusable setting inverted
-		Checkbox(root, PET_JOURNAL_FILTER_USABLE_ONLY,
-			function() return not C_ToyBox.GetUnusableShown() end,
-			function(usableOnly) C_ToyBox.SetUnusableShown(not usableOnly) end)
-	end)
+	-- refreshing Collector's uncollected toys after a change there
+	if ToyBox and ToyBox.FilterDropdown and ns.RefreshToys then
+		hooksecurefunc(C_ToyBox, "SetUncollectedShown", function() ns.RefreshToys() end)
+	end
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -440,6 +442,23 @@ devCommands.status = function()
 	local ok, err = pcall(Status)
 	if not ok then Print("status stopped: " .. tostring(err)) end
 end
+-- how long the heavy work takes, in milliseconds (a frame is about 16 at 60 fps)
+devCommands.timing = function()
+	local function Time(label, f, ...)
+		local start = debugprofilestop()
+		local ok, err = pcall(f, ...)
+		Print(format("%s: %.1f ms%s", label, debugprofilestop() - start, ok and "" or (" (error: " .. tostring(err) .. ")")))
+	end
+	Time("catch-up, mounts/pets/toys", ns.CatchUpCollected, { "mounts", "pets", "toys" })
+	Time("catch-up, appearances", ns.CatchUpCollected, { "appearances" })
+	Time("checklists, building all modes", ns.RebuildChecklists)
+	UpdateAddOnMemoryUsage()
+	local total = (GetAddOnMemoryUsage("Collector") or 0) / 1024
+	Time("freeing unused memory (every addon's)", collectgarbage, "collect")
+	UpdateAddOnMemoryUsage()
+	local kept = (GetAddOnMemoryUsage("Collector") or 0) / 1024
+	Print(format("Collector memory: %.1f MB in use (%.1f MB before freeing what it no longer used)", kept, total))
+end
 --@end-debug@
 
 SLASH_COLLECTOR1 = "/collector"
@@ -458,7 +477,18 @@ SlashCmdList.COLLECTOR = function(msg)
 		devCommands[word](rest)
 	elseif msg == "" and devCommands.status then
 		devCommands.status("")
+	elseif msg == "" or msg == "settings" then
+		-- the Settings tab of the Collections window. Not loading the window's code from here: the
+		-- Toy Box would set itself up from Collector's code, and using a toy would then be blocked.
+		if InCombatLockdown() then
+			Print("the Collections window can't open during combat.")
+		elseif CollectionsJournal and ns.ShowPanel then
+			ns.ShowPanel("settings")
+		else
+			Print("open the Collections window (Shift-P) once, then /collector opens its Settings tab.")
+		end
 	else
+		Print("/collector  opens Collector's settings")
 		Print("/collector appearances on|off  shows or hides uncollected appearances")
 		Print("/collector journals on|off  shows or hides uncollected mounts, pets and toys (after a /reload)")
 		if next(devCommands) then

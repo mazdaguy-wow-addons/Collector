@@ -48,18 +48,20 @@ function ns.SortEntries(kind, entries, always)
 	if order == "az" and group == "collected" and not always then return false end
 	local dates = CollectorDB.collectedAt and CollectorDB.collectedAt[kind] or {}
 	for _, e in ipairs(entries) do
-		e.lname = (e.name or "~"):lower()
+		e.lname = (e.name or ""):lower()
+		e.noname = not e.name
 		e.when = e.collected and dates[e.dateID or e.id] or 0
 		if order == "family" then e.family = FamilyName(kind, e.id):lower() end
 	end
 	table.sort(entries, function(a, b)
+		if a.favorite ~= b.favorite then return a.favorite end
 		if group ~= "mixed" and a.collected ~= b.collected then
 			if group == "collected" then return a.collected end
 			return b.collected
 		end
-		if a.favorite ~= b.favorite then return a.favorite end
 		if order == "recent" and a.when ~= b.when then return a.when > b.when end
 		if order == "family" and a.family ~= b.family then return a.family < b.family end
+		if a.noname ~= b.noname then return b.noname end
 		if a.lname ~= b.lname then
 			if order == "za" then return a.lname > b.lname end
 			return a.lname < b.lname
@@ -83,12 +85,17 @@ local function OwnedNow(kind)
 			if PlayerHasToy(id) then owned[id], any = true, true end
 		end
 	elseif kind == "appearances" then
+		-- the lists follow the Collected filter (shown for this) and the class menu (see below)
+		local T = C_TransmogCollection
+		local collectedShown = not T.GetCollectedShown or T.GetCollectedShown()
+		if not collectedShown then T.SetCollectedShown(true) end
 		for _, category in pairs(Enum and Enum.TransmogCollectionType or {}) do
-			local ok, visuals = pcall(C_TransmogCollection.GetCategoryAppearances, category)
+			local ok, visuals = pcall(T.GetCategoryAppearances, category)
 			for _, v in ipairs(ok and visuals or {}) do
 				if v.isCollected then owned[v.visualID], any = true, true end
 			end
 		end
+		if not collectedShown then T.SetCollectedShown(false) end
 	end
 	return any and owned or nil
 end
@@ -98,14 +105,24 @@ end
 -- every character of this account, on this computer). CollectorDB.collectedSeen holds what you
 -- owned last time; anything owned now that isn't in it gets now as its date: late, but in the
 -- right order. The first time, what you own is only noted (no dates: it sorts as the oldest).
-function ns.CatchUpCollected()
+-- kinds: which to look at (default all). Appearances are thousands of looks: once a session is
+-- enough, since new ones are recorded as they come (TRANSMOG_COLLECTION_SOURCE_ADDED, below).
+-- The game lists only the weapon types the class picked in the Appearances class menu can use, so
+-- what was seen is kept per class: another class's first look is only noted, not dated today.
+function ns.CatchUpCollected(kinds)
 	CollectorDB.collectedSeen = CollectorDB.collectedSeen or {}
-	for _, kind in ipairs({ "mounts", "pets", "toys", "appearances" }) do
+	CollectorDB.collectedSeen.appearances = nil  -- before the per-class lists
+	for _, kind in ipairs(kinds or { "mounts", "pets", "toys", "appearances" }) do
 		local owned = OwnedNow(kind)
+		local key = kind
+		if kind == "appearances" then
+			local T = C_TransmogCollection
+			key = "appearances:" .. tostring((T.GetClassFilter and T.GetClassFilter()) or select(3, UnitClass("player")))
+		end
 		if owned then
-			local seen = CollectorDB.collectedSeen[kind]
+			local seen = CollectorDB.collectedSeen[key]
 			if not seen then
-				CollectorDB.collectedSeen[kind] = owned
+				CollectorDB.collectedSeen[key] = owned
 			else
 				for id in pairs(owned) do
 					if not seen[id] then
@@ -118,9 +135,19 @@ function ns.CatchUpCollected()
 	end
 end
 
+local appearancesCaughtUp = false
+local function CatchUpOnOpen()
+	if appearancesCaughtUp then
+		ns.CatchUpCollected({ "mounts", "pets", "toys" })
+	else
+		appearancesCaughtUp = true
+		ns.CatchUpCollected()
+	end
+end
+
 function ns.HookCollectedDates()
-	CollectionsJournal:HookScript("OnShow", function() ns.Try(ns.CatchUpCollected) end)
-	ns.Try(ns.CatchUpCollected)
+	CollectionsJournal:HookScript("OnShow", function() ns.Try(CatchUpOnOpen) end)
+	ns.Try(CatchUpOnOpen)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -130,13 +157,26 @@ end
 -- game is still loading it (asked for; the list re-sorts once it arrives). A look several items
 -- share is named after one of them, picked as Blizzard's tooltip picks it: collected first, then
 -- usable by the class shown, then the best quality, then the newest.
-local visualNames, waiting, resortQueued, stale = {}, {}, false, false
+-- visualNames[visualID][classFilter] = name, or false: none yet (its item is loading or unknown)
+-- waiting[itemID] = visualID (0 for a checklist item): asked for once a session
+local visualNames, waiting, asked, resortQueued, stale = {}, {}, {}, false, false
+
+local function Ask(itemID, visualID)
+	if asked[itemID] then
+		if waiting[itemID] == 0 and visualID then waiting[itemID] = visualID end
+		return
+	end
+	asked[itemID] = true
+	waiting[itemID] = visualID or 0
+	C_Item.RequestLoadItemDataByID(itemID)
+end
 local checklistRefresh  -- set by Zones.lua (ns.SetChecklistRefresh)
 function ns.SetChecklistRefresh(f) checklistRefresh = f end
 
 -- Re-sorts the Appearances tab now, or the next time it's shown (stale).
 local function ResortAppearances()
 	resortQueued = false
+	if checklistRefresh then ns.Try(checklistRefresh) end
 	local items = WardrobeCollectionFrame and WardrobeCollectionFrame.ItemsCollectionFrame
 	if items and items:IsVisible() and items.RefreshVisualsList and items.activeCategory then
 		stale = false
@@ -158,9 +198,12 @@ end
 
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("ITEM_DATA_LOAD_RESULT")
-loader:SetScript("OnEvent", function(_, _, itemID)
-	if waiting[itemID] then
+loader:SetScript("OnEvent", function(_, _, itemID, success)
+	local visualID = waiting[itemID]
+	if visualID then
 		waiting[itemID] = nil
+		if not success then return end  -- the server doesn't know it: asked once, left unnamed
+		visualNames[visualID] = nil
 		if not resortQueued then
 			resortQueued = true
 			C_Timer.After(0.5, ResortAppearances)
@@ -168,14 +211,11 @@ loader:SetScript("OnEvent", function(_, _, itemID)
 	end
 end)
 
-local function SourceName(source)
+local function SourceName(source, visualID)
 	local n = source.name
 	if (not n or n == "" or n == RETRIEVING_ITEM_INFO) and source.itemID then
 		n = ns.ItemName(source.itemID)
-		if not n then
-			waiting[source.itemID] = true
-			C_Item.RequestLoadItemDataByID(source.itemID)
-		end
+		if not n then Ask(source.itemID, visualID) end
 	end
 	if n and n ~= "" and n ~= RETRIEVING_ITEM_INFO then return n:lower() end
 end
@@ -183,32 +223,40 @@ end
 -- location: the wardrobe's transmogLocation (its object; Blizzard's helpers take it).
 local function VisualName(visualID, category, location)
 	local classFilter = C_TransmogCollection.GetClassFilter and C_TransmogCollection.GetClassFilter() or 0
-	local key = visualID .. ":" .. classFilter
-	local name = visualNames[key]
-	if name then return name end
+	local names = visualNames[visualID]
+	if not names then
+		names = {}
+		visualNames[visualID] = names
+	end
+	local name = names[classFilter]
+	if name ~= nil then return name or nil end
 	local U = CollectionWardrobeUtil
 	if U and U.GetSortedAppearanceSourcesForClass and U.GetDefaultSourceIndex and location and location.GetData then
 		local ok, sources = pcall(U.GetSortedAppearanceSourcesForClass, visualID, classFilter, category, location)
 		if ok and sources and #sources > 0 then
 			local index = U.GetDefaultSourceIndex(sources, Constants.Transmog.NoTransmogID)
-			name = SourceName(sources[index] or sources[1])
+			name = SourceName(sources[index] or sources[1], visualID)
 		end
 	else
 		-- no Blizzard helpers (tests): the first name alphabetically
 		local ok, sources = pcall(C_TransmogCollection.GetAppearanceSources, visualID, category, location)
 		for _, source in ipairs(ok and sources or {}) do
-			local n = SourceName(source)
+			local n = SourceName(source, visualID)
 			if n and (not name or n < name) then name = n end
 		end
 	end
-	visualNames[key] = name
+	names[classFilter] = name or false
 	return name
 end
 
--- Collecting one can change which item names a look: names are worked out again.
+-- Collecting an item can change which item names its look: that look's name is worked out again.
 local renamer = CreateFrame("Frame")
-renamer:RegisterEvent("TRANSMOG_COLLECTION_UPDATED")
-renamer:SetScript("OnEvent", function() wipe(visualNames) end)
+renamer:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED")
+renamer:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED")
+renamer:SetScript("OnEvent", function(_, _, sourceID)
+	local info = sourceID and C_TransmogCollection.GetSourceInfo(sourceID)
+	if info and info.visualID then visualNames[info.visualID] = nil end
+end)
 
 ---------------------------------------------------------------------------------------------------
 -- Checklists: ids of one kind (mountID, speciesID, toy or appearance itemID), sorted in place.
@@ -219,10 +267,7 @@ function ns.SortChecklist(kind, ids)
 		local e = { index = i, id = id, favorite = false }
 		if kind == "appearances" then
 			e.name = ns.ItemName(id)
-			if not e.name then
-				waiting[id] = true
-				C_Item.RequestLoadItemDataByID(id)
-			end
+			if not e.name then Ask(id) end
 			local _, _, collected = ns.AppearanceInfo(id)
 			e.collected = collected and true or false
 			local ok, visualID = pcall(C_TransmogCollection.GetItemInfo, id)
@@ -245,20 +290,22 @@ function ns.SortAppearances(visuals, category, location)
 	local keys = {}
 	for _, v in ipairs(visuals) do
 		keys[v] = {
-			name = VisualName(v.visualID, category, location) or "~",  -- not loaded yet: last
+			name = VisualName(v.visualID, category, location),  -- nil: not loaded yet, last
 			when = v.isCollected and dates[v.visualID] or 0,
 		}
 	end
 	table.sort(visuals, function(a, b)
+		-- the hidden look, then favorites, stay first whatever the group
+		if (a.isHideVisual and true or false) ~= (b.isHideVisual and true or false) then return a.isHideVisual and true or false end
+		if (a.isFavorite and true or false) ~= (b.isFavorite and true or false) then return a.isFavorite and true or false end
 		local ca, cb = a.isCollected and true or false, b.isCollected and true or false
 		if group ~= "mixed" and ca ~= cb then
 			if group == "collected" then return ca end
 			return cb
 		end
-		if (a.isHideVisual and true or false) ~= (b.isHideVisual and true or false) then return a.isHideVisual and true or false end
-		if (a.isFavorite and true or false) ~= (b.isFavorite and true or false) then return a.isFavorite and true or false end
 		local ka, kb = keys[a], keys[b]
 		if order == "recent" and ka.when ~= kb.when then return ka.when > kb.when end
+		if (ka.name == nil) ~= (kb.name == nil) then return kb.name == nil end
 		if ka.name ~= kb.name then
 			if order == "za" then return ka.name > kb.name end
 			return ka.name < kb.name

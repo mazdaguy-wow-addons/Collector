@@ -263,6 +263,8 @@ function ns.ChecklistIndex(m)
 	return indexes[m], lists[m]
 end
 function ns.ZoneIndex() return ns.ChecklistIndex("zones") end
+-- (dev: /collector timing builds them again to time it)
+function ns.RebuildChecklists() indexes = nil; Ensure() end
 
 local function IsCollected(kind, id)
 	if kind == "appearances" then

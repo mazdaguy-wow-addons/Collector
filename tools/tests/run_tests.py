@@ -127,7 +127,7 @@ expect('Hunter: a weapon type it can use is counted', lua.eval('countsFor(3, 13)
 lua.execute(r"""
 local function region()
   local r = {}
-  setmetatable(r, { __index = function(t, k) return function(self, ...) if k == "Show" then self.shown = true elseif k == "Hide" then self.shown = false elseif k == "SetText" then self.text = ... elseif k == "GetFrameLevel" then return 1 end end end })
+  setmetatable(r, { __index = function(t, k) return function(self, ...) if k == "Show" then self.shown = true elseif k == "Hide" then self.shown = false elseif k == "SetText" then self.text = ... elseif k == "SetFormattedText" then self.text = string.format(...) elseif k == "GetFrameLevel" then return 1 end end end })
   return r
 end
 created = {}
@@ -149,13 +149,28 @@ C_ToyBox = {
   GetToyInfo = function(id) if id == 288185 then return nil end return id, nameOf(id), 1 end,
 }
 function PlayerHasToy(id) return owned[id] == true end
-local page, maxPages = 1, 1
-ToyBox = { searchString = "", IsShown = function() return true end, iconsFrame = {},
-  PagingFrame = { GetCurrentPage = function() return page end, SetMaxPages = function(_, n) maxPages = n end } }
+local page = 1
+COLLECTION_PAGE_NUMBER = "Page %d/%d"
+C_Timer = C_Timer or { After = function() end }
+geterrorhandler = geterrorhandler or function() return function(e) error(e, 0) end end
+SOUNDKIT = SOUNDKIT or {}
+PlaySound = PlaySound or function() end
+ToyBox = { searchString = "", IsShown = function() return true end, iconsFrame = {}, HookScript = function() end,
+  PagingFrame = { GetCurrentPage = function() return page end,
+    -- Collector must not write Blizzard's pages (using a toy would be blocked)
+    SetMaxPages = function() error("Collector set the Toy Box's pages") end,
+    SetCurrentPage = function() error("Collector set the Toy Box's page") end,
+    PrevPageButton = region(), NextPageButton = region(), PageText = region() } }
 for i = 1, 18 do ToyBox.iconsFrame["spellButton" .. i] = region() end
 function ToyBox_UpdatePages() end
 function ToyBox_UpdateButtons() end
-function toyState() ToyBox_UpdatePages(); ToyBox_UpdateButtons(); return maxPages end
+-- Blizzard redraws; the number of pages is in the page text ("Page 1/N")
+function toyState() ToyBox_UpdatePages(); ToyBox_UpdateButtons(); return tonumber(ToyBox.PagingFrame.PageText.text:match("/(%d+)")) end
+function shownToys()
+  local out = {}
+  for _, b in ipairs(created) do if b.shown == true and b.itemID then out[#out + 1] = b.itemID end end
+  return out
+end
 function setPage(p) page = p end
 """)
 load('Toys.lua')('Collector', ns)
@@ -172,6 +187,25 @@ print('ok  ' if ok else 'FAIL', f'Toys: slots 3-{2 + len(shown)} show the uncoll
 check_ok = pages == 1 + (2 + len(released_uncollected) - 1) // 18
 failures += not check_ok
 print('ok  ' if check_ok else 'FAIL', f'Toys: {2 + len(released_uncollected)} on the grid -> {pages} page(s)')
+# Collector's own pages after Blizzard's last: the next 18, then back
+lua.execute('ns.TurnToysPage(1)')
+page2 = list(lua.eval('shownToys()').values())
+ok = page2 == [t for t in sorted(released_uncollected, key=lambda i: 'Toy %d' % i)[16:34]] \
+    and lua.eval('ToyBox.PagingFrame.PageText.text') == 'Page 2/%d' % pages \
+    and lua.eval('ToyBox.iconsFrame.spellButton1.SetAlpha') is not None
+failures += not ok
+print('ok  ' if ok else 'FAIL', 'Toys: page 2 is Collector\'s, with the next 18', page2[:3], lua.eval('ToyBox.PagingFrame.PageText.text'))
+lua.execute('ns.TurnToysPage(-1)')
+back = lua.eval('ToyBox.PagingFrame.PageText.text')
+failures += back != 'Page 1/%d' % pages
+print('ok  ' if back == 'Page 1/%d' % pages else 'FAIL', 'Toys: back to Blizzard\'s page', back)
+# "Missing" in the title bar: only Collector's pages, from the first uncollected toy
+lua.execute('ns.SetToysMissingOnly(true)')
+missing_first = list(lua.eval('shownToys()').values())
+lua.execute('ns.SetToysMissingOnly(false)')
+ok = sorted(missing_first) == sorted(sorted(released_uncollected, key=lambda i: 'Toy %d' % i)[:18])
+failures += not ok
+print('ok  ' if ok else 'FAIL', 'Toys: Missing shows only uncollected toys, 18 a page', missing_first[:3])
 lua.execute('uncollectedShown = false')
 pages_off = lua.eval('toyState()')
 failures += pages_off != 1
@@ -271,6 +305,39 @@ expect('Appearances: a look collected from another item counts (Assassin\'s Blad
 expect('Checklists leave out looks the Appearances tab lacks', lua.eval('ns.notInWardrobe[19293] == true and not ns.notInWardrobe[1935]'), '')
 expect('Places: SFK trash item is "Trash mobs (Shadowfang Keep)", not Silverpine', sfk == 'Trash mobs (Shadowfang Keep)@0', sfk)
 
+# Wishlist: appearances (an item with the look) go through the same functions as mounts, pets, toys.
+wl = lua.eval('''(function()
+  local saved = CollectorDB.wishlist
+  time = time or function() return 1 end
+  CollectorDB.wishlist = nil
+  ns.SetWished("appearances", 1935, true)
+  local kinds = {}
+  for _, e in ipairs(ns.WishlistEntries()) do kinds[#kinds + 1] = e.kind .. e.id end
+  local items = ns.ItemsOf("appearances", 1935)
+  CollectorDB.wishlist = saved
+  return table.concat(kinds, ",") .. "|" .. tostring(items[1])
+end)()''')
+expect('Wishlist holds appearances', wl == 'appearances1935|1935', wl)
+
+# Version notice (Version.lua): newer versions heard from others are remembered and told once.
+load('Version.lua')('Collector', ns)
+ver = lua.eval('''(function()
+  local said = {}
+  local savedPrint = print
+  print = function(t) said[#said + 1] = t end
+  C_ChatInfo = { SendAddonMessage = function(_, m, ch) said[#said + 1] = "sent " .. m .. " " .. ch end }
+  GetTime = GetTime or function() return 0 end
+  CollectorDB.newestVersion = nil
+  ns.SetVersionForTests("1.2.0")
+  ns.HeardVersion("1.1.9", "GUILD")   -- older: answered with ours
+  ns.HeardVersion("v1.10.0", "GUILD") -- newer (10 > 2, not alphabetical): told
+  ns.HeardVersion("1.3.0", "PARTY")   -- newer but told already this session
+  print = savedPrint
+  return table.concat(said, " | ") .. " || " .. tostring(CollectorDB.newestVersion)
+end)()''')
+expect('Version notice: answers older, tells newer once, remembers the newest',
+       'sent V:1.2.0 GUILD' in ver and ver.count('is out') == 1 and ver.endswith('|| v1.10.0'), ver)
+
 # Sorting (Sort.lua): four mounts, two collected (one a favorite), one collected recently.
 load('Sort.lua')('Collector', ns)
 lua.execute('''
@@ -315,8 +382,9 @@ appsort = lua.eval('''function(order, group)
   for i, v in ipairs(list) do out[i] = v.visualID end
   return (changed and "" or "unchanged:") .. table.concat(out, ",")
 end''')
-for (order, group), want in {('az', 'collected'): '2,1,4,3', ('za', 'mixed'): '4,1,3,2',
-                              ('az', 'missing'): '4,3,2,1', ('recent', 'collected'): '2,1,4,3'}.items():
+# favorites first whatever the group (4 is the favorite)
+for (order, group), want in {('az', 'collected'): '4,2,1,3', ('za', 'mixed'): '4,1,3,2',
+                              ('az', 'missing'): '4,3,2,1', ('recent', 'collected'): '4,2,1,3'}.items():
     got = appsort(order, group)
     expect('Appearance sort %s / %s' % (order, group), got == want, got)
 # A shared look sorts under the name the tab shows (Blizzard's pick), not its first name A to Z.
@@ -368,6 +436,35 @@ catch = lua.eval('''function()
   return first, CollectorDB.collectedAt.mounts[21], CollectorDB.collectedAt.mounts[12]
 end''')()
 expect('Collection dates: first look notes what you own without dates; a later new one gets a date', catch == (True, 2000, None), catch)
+
+# Appearances: another class's weapon types appear in the lists; collected long ago, not dated today.
+cls = lua.eval('''function()
+  CollectorDB.collectedAt, CollectorDB.collectedSeen = nil, nil
+  local T = C_TransmogCollection
+  local saved = { T.GetCategoryAppearances, T.GetClassFilter, T.GetCollectedShown, T.SetCollectedShown, Enum }
+  local class, shownCollected = 8, false
+  local lists = { [8] = { { visualID = 1, isCollected = true } },
+                  [1] = { { visualID = 1, isCollected = true }, { visualID = 2, isCollected = true } } }
+  Enum = { TransmogCollectionType = { Wand = 1 } }
+  T.GetCategoryAppearances = function()
+    local out = {}
+    for _, v in ipairs(lists[class]) do if shownCollected or not v.isCollected then out[#out + 1] = v end end
+    return out
+  end
+  T.GetClassFilter = function() return class end
+  T.GetCollectedShown = function() return shownCollected end
+  T.SetCollectedShown = function(v) shownCollected = v end
+  time = function() return 3000 end
+  ns.CatchUpCollected({ "appearances" })   -- mage, Collected filter off: still seen
+  class = 1
+  ns.CatchUpCollected({ "appearances" })   -- warrior: visual 2 shows up, noted only
+  lists[1][3] = { visualID = 3, isCollected = true }
+  ns.CatchUpCollected({ "appearances" })   -- a new one: dated
+  T.GetCategoryAppearances, T.GetClassFilter, T.GetCollectedShown, T.SetCollectedShown, Enum = unpack(saved)
+  local d = CollectorDB.collectedAt and CollectorDB.collectedAt.appearances or {}
+  return tostring(d[2]), tostring(d[3]), tostring(shownCollected)
+end''')()
+expect('Collection dates: a class\'s first look at the appearances dates nothing; new looks are dated', cls == ('nil', '3000', 'false'), cls)
 
 # Appearance tooltip (Collector.lua): names the nameless; lists the other items of a collected look.
 lua.execute('''
@@ -425,6 +522,26 @@ try:
       return #items.filteredVisualsList == 1 and items.filteredVisualsList[1].visualID or -1
     end)()''')
     expect("Appearance search: \"assassin's bl\" finds the look of Assassin's Blade", srch == 63661, srch)
+    anyslot = lua.eval('''(function()
+      local onShow
+      geterrorhandler = geterrorhandler or function() return function(e) error(e) end end
+      local box = { text = "", GetText = function(self) return self.text end }
+      local items = { HookScript = function(_, _, f) onShow = f end }
+      WardrobeCollectionFrame = { SearchBox = box, ItemsCollectionFrame = items }
+      Enum = Enum or {}
+      Enum.TransmogCollectionType = { Dagger = 16 }
+      C_TransmogCollection.SetCollectedShown = function() end
+      C_TransmogCollection.SetUncollectedShown = function() end
+      C_TransmogCollection.GetCategoryAppearances = function(c) if c == 16 then return { { visualID = 63661, isCollected = true } } end end
+      ns.HookAppearanceSearch()
+      onShow()                                    -- the tab opens unsearched: every slot read
+      box.text = "assassin"
+      local other = { activeCategory = 16, transmogLocation = { slotID = 17 }, visualsList = {}, filteredVisualsList = {} }
+      ns.ExtendAppearanceSearch(other)            -- a slot never shown unsearched
+      WardrobeCollectionFrame = nil
+      return #other.filteredVisualsList
+    end)()''')
+    expect('Appearance search works in a slot not opened yet', anyslot == 1, anyslot)
 except Exception as e:
     failures += 1
     print('FAIL Appearance tooltip test could not run:', str(e)[:300])

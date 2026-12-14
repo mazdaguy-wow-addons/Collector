@@ -33,10 +33,6 @@ function ns.ShowEntry(kind, id)
 	elseif kind == "pets" then
 		ns.OpenTab(ns.TAB.pets)
 		pcall(PetJournal_ShowPetCardBySpeciesID, id)
-	elseif kind == "toys" then
-		ns.OpenTab(ns.TAB.toys)
-		local name = ns.EntryInfo("toys", id)
-		if name and ToyBox.searchBox then ToyBox.searchBox:SetText(name) end
 	end
 end
 
@@ -139,7 +135,8 @@ local function Build(row)
 	row:SetScript("OnLeave", GameTooltip_Hide)
 	row:SetScript("OnClick", function(self)
 		local data = self.data
-		if data and not data.header and data.kind ~= "appearances" then ns.ShowEntry(data.kind, data.id) end
+		-- not toys: opening the Toy Box from Collector's code would get using a toy blocked
+		if data and not data.header and (data.kind == "mounts" or data.kind == "pets") then ns.ShowEntry(data.kind, data.id) end
 	end)
 	row.built = true
 end
@@ -168,12 +165,11 @@ function ns.InitEntryRow(row, data, detail)
 				if row.data == data then ns.InitEntryRow(row, data, detail) end
 			end)
 		end
-		row.star:Hide()
 	else
 		name, icon, collected = ns.EntryInfo(data.kind, data.id)
-		row.star:GetNormalTexture():SetDesaturated(not ns.IsWished(data.kind, data.id))
-		row.star:GetNormalTexture():SetAlpha(ns.IsWished(data.kind, data.id) and 1 or 0.35)
 	end
+	row.star:GetNormalTexture():SetDesaturated(not ns.IsWished(data.kind, data.id))
+	row.star:GetNormalTexture():SetAlpha(ns.IsWished(data.kind, data.id) and 1 or 0.35)
 	row.icon:SetTexture(icon or 134400)
 	row.icon:SetDesaturated(not collected)
 	row.name:SetText(name or "?")
