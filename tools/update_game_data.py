@@ -64,7 +64,9 @@ def main():
             for taught in learns.get(s, ()):
                 spell_items[taught].add(item)
 
-    mounts = {int(r['ID']): sorted(spell_items.get(int(r['SourceSpellID']), ())) for r in table('Mount')}
+    mount_rows = table('Mount')
+    mounts = {int(r['ID']): sorted(spell_items.get(int(r['SourceSpellID']), ())) for r in mount_rows}
+    mount_names = {int(r['ID']): r['Name_lang'] for r in mount_rows}  # English: generate_data.py groups them by family
     species = table('BattlePetSpecies')
     pets = {int(r['ID']): sorted(spell_items.get(int(r['SummonSpellID']), ())) for r in species}
     # Pet families: Forever files nearly every pet as Critter. Retail's family for the same species
@@ -148,7 +150,7 @@ def main():
     wanted_rep = {i: v for i, v in reputation.items() if i in wanted}
     data = {'boe': boe, 'reputation': wanted_rep, 'factions': factions, 'item_sets': item_sets,
             'instances': instances, 'instance_areas': instance_areas,
-            'build': build, 'mounts': mounts, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
+            'build': build, 'mounts': mounts, 'mount_names': mount_names, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
             'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, indent=0, sort_keys=True)

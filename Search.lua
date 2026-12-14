@@ -14,10 +14,10 @@ local queries = { mounts = "", pets = "" }
 -- Mounts
 
 function ns.FilterMountList()
-	local provider, dropped = CreateDataProvider(), false
+	local kept, dropped = {}, false
 	local query, wishOnly = queries.mounts, CollectorDB.mountWishOnly
 	for index = 1, C_MountJournal.GetNumDisplayedMounts() do
-		local name, _, _, _, _, _, _, isFactionSpecific, faction, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(index)
+		local name, _, _, _, _, _, isFavorite, isFactionSpecific, faction, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(index)
 		local keep = true
 		if CollectorDB.hideOtherFaction and not isCollected and ns.IsOtherFactionMount(isFactionSpecific, faction) then
 			keep = false
@@ -29,12 +29,14 @@ function ns.FilterMountList()
 			keep = false
 		end
 		if keep then
-			provider:Insert({ index = index, mountID = mountID })
+			kept[#kept + 1] = { index = index, id = mountID, name = name, collected = isCollected and true or false, favorite = isFavorite and true or false }
 		else
 			dropped = true
 		end
 	end
-	if dropped then
+	if ns.SortEntries("mounts", kept) or dropped then
+		local provider = CreateDataProvider()
+		for _, e in ipairs(kept) do provider:Insert({ index = e.index, mountID = e.id }) end
 		MountJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
 	end
 end
@@ -46,11 +48,11 @@ end
 ns.petFamilyListed = {}
 
 function ns.FilterPetList()
-	local provider, dropped = CreateDataProvider(), false
+	local kept, dropped = {}, false
 	local query = queries.pets
 	local listed = wipe(ns.petFamilyListed)
 	for index = 1, C_PetJournal.GetNumPets() do
-		local petID, speciesID, isOwned, customName, _, _, _, name = C_PetJournal.GetPetInfoByIndex(index)
+		local petID, speciesID, isOwned, customName, _, favorite, _, name = C_PetJournal.GetPetInfoByIndex(index)
 		local keep = true
 		if ns.HiddenAsUnobtainable("pets", speciesID, isOwned) then
 			keep = false
@@ -64,12 +66,15 @@ function ns.FilterPetList()
 			keep = false
 		end
 		if keep then
-			provider:Insert({ index = index, petID = petID, speciesID = speciesID })
+			kept[#kept + 1] = { index = index, id = speciesID, petID = petID, name = customName or name,
+				collected = isOwned and true or false, favorite = favorite and true or false }
 		else
 			dropped = true
 		end
 	end
-	if dropped then
+	if ns.SortEntries("pets", kept) or dropped then
+		local provider = CreateDataProvider()
+		for _, e in ipairs(kept) do provider:Insert({ index = e.index, petID = e.petID, speciesID = e.id }) end
 		PetJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
 	end
 	if ns.UpdatePetChips then ns.UpdatePetChips() end

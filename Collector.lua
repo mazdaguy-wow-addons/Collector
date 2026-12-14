@@ -20,6 +20,8 @@ local DEFAULTS = {
 	zoneMissingOnly = false,        -- Checklists tab lists only what's missing
 	gridView = false,               -- Mounts and Pets as a grid of icons instead of a list
 	slotBars = true,                -- Appearances: the progress bar under each slot button
+	sortOrder = "az",               -- Mounts and Pets: az, za, recent or family (Sort.lua)
+	sortGroup = "collected",        -- collected first, missing first, or mixed
 }
 
 -- Forever turns this on: the Mounts, Pets and Toys tabs then reset their filters to "collected only"
@@ -251,6 +253,7 @@ local function OnCollectionsLoaded()
 	Safely("search by source", ns.HookSearch)
 	Safely("the wishlist", ns.HookWishlist)
 	Safely("grid view", ns.HookGrid)
+	Safely("collection dates", ns.HookCollectedDates)
 	Safely("appearance slot counts", ns.HookSlotCounts)
 	Safely("armor type menu", ns.HookArmorType)
 	Safely("default view", ns.ApplyDefaultView)

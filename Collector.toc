@@ -23,6 +23,7 @@ ArmorType.lua
 Toggle.lua
 FilterButton.lua
 Chips.lua
+Sort.lua
 Search.lua
 Panels.lua
 Zones.lua

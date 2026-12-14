@@ -97,6 +97,7 @@ end
 local function Collected(kind, id)
 	if not id then return end
 	Remember(kind, id)
+	ns.RecordCollected(kind, id)
 	if ns.IsWished(kind, id) then
 		ns.SetWished(kind, id, false)
 		print(format("|cff33ff99Collector|r Wishlist: %s collected!", ns.EntryInfo(kind, id) or "one"))

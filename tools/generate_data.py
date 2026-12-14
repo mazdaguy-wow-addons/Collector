@@ -138,6 +138,22 @@ PVP_TITLES = {'AlteracValley': 'Alterac Valley', 'WarsongGulch': 'Warsong Gulch'
               'ForeverSets': 'Forever Sets', 'PvPMounts': 'Honor Mounts', 'Armor': 'Honor Armor',
               'Weapons': 'Honor Weapons', 'ClassSets': 'Honor Sets'}
 EVENT_TITLES = {'Darkmoon': 'Darkmoon Faire'}
+MOUNT_FAMILIES = [
+    ('Undead horses', r'skeletal|deathcharger'),
+    ('Wolves', r'wolf|howler'),
+    ('Rams', r'\bram\b'),
+    ('Cats', r'saber|tiger|prideclaw'),
+    ('Raptors', r'raptor|ravasaur'),
+    ('Mechanostriders', r'mechanostrider|battlestrider'),
+    ('Kodos', r'kodo'),
+    ('Galestriders', r'galestrider'),
+    ('Qiraji tanks', r'qiraji'),
+    ('Turtles', r'turtle'),
+    ('Devilsaurs', r'devilsaur'),
+    ('Elk and moose', r'stag|moose'),
+    ('Bears', r'\bbear\b'),
+    ('Horses', r'horse|stallion|mare|palomino|steed|charger|pinto'),
+]
 CLOSED_FACTIONS = {'ZandalarTribe', 'BroodOfNozdormu'}
 SETS = ['ForeverTier1Sets', 'DungeonSets', 'MiscSets']
 
@@ -295,6 +311,14 @@ def main(addons, out):
         f.write('-- items Forever hasn\'t released: the client has no data for them\nns.unreleased = { %s }\n\n'
                 % ', '.join('[%d] = true' % i for i in unreleased))
         f.write('-- every pet species in the game\nns.petSpecies = %s\n\n' % lua_list(sorted(int(k) for k in game['pets'])))
+        # Each mount's family for "sort by family" (Sort.lua), from its English name: the first rule that
+        # matches. Order matters: "Skeletal Warhorse" is an undead horse, not a horse.
+        mount_family = {}
+        for k, name in game.get('mount_names', {}).items():
+            family = next((f for f, pattern in MOUNT_FAMILIES if re.search(pattern, name, re.I)), 'Other')
+            mount_family[int(k)] = family
+        f.write('-- each mount\'s family (from its name) for sorting by family\nns.mountFamily = { %s }\n\n'
+                % ', '.join('[%d] = %s' % (k, lua_str(v)) for k, v in sorted(mount_family.items())))
         # Each pet's family as the Pets tab chips use it (1 Humanoid ... 10 Mechanical, the journal's
         # numbering): manual_sources.json's pick, else retail's family, else Forever's (nearly all Critter).
         families = ['Humanoid', 'Dragonkin', 'Flying', 'Undead', 'Critter', 'Magic', 'Elemental', 'Beast', 'Aquatic', 'Mechanical']

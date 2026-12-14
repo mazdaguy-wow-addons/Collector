@@ -274,6 +274,28 @@ local function Note(parent, anchor, text, offsetY)
 	return note
 end
 
+-- A labelled set of radio buttons for one setting. choices: { { value, text }, ... }
+local function Radios(parent, anchor, label, choices, key, onChange)
+	local text = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	text:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 4, -14)
+	text:SetText(label)
+	local radios = {}
+	for i, choice in ipairs(choices) do
+		local r = CreateFrame("CheckButton", nil, parent, "UIRadioButtonTemplate")
+		r:SetPoint("TOPLEFT", i == 1 and text or radios[i - 1], "BOTTOMLEFT", i == 1 and 4 or 0, i == 1 and -8 or -6)
+		r.text:SetText(choice[2])
+		r.text:SetFontObject("GameFontHighlight")
+		r:SetScript("OnShow", function(self) self:SetChecked(CollectorDB[key] == choice[1]) end)
+		r:SetScript("OnClick", function()
+			CollectorDB[key] = choice[1]
+			for _, other in ipairs(radios) do other:SetChecked(other == r) end
+			if onChange then onChange() end
+		end)
+		radios[i] = r
+	end
+	return radios[#radios]
+end
+
 -- The pages, in the order of the category list. build(page, anchor) adds the settings under anchor.
 local PAGES = {
 	{ key = "general", name = "General", about = "What the Collections window shows when it opens.", build = function(page, anchor)
@@ -347,6 +369,12 @@ local PAGES = {
 				CollectorDB.hideFilterButtons = v
 				ns.ApplyFilterButtons()
 			end)
+	end },
+
+	{ key = "sorting", name = "Sorting", about = "The order of the Mounts and Pets lists (and the grid). Favorites stay at the top, as the game keeps them.", build = function(page, anchor)
+		local last = Radios(page, anchor, "Sort by:", ns.SORT_ORDERS, "sortOrder", ns.ApplySort)
+		last = Radios(page, last, "Collected and missing:", ns.SORT_GROUPS, "sortGroup", ns.ApplySort)
+		Note(page, last, "\"Most recently collected\" uses Collector's own record, which starts when you install it: the game keeps no dates, so what you collected before that sorts as the oldest.", -14)
 	end },
 
 	{ key = "appearances", name = "Appearances", about = "The Appearances tab.", build = function(page, anchor)

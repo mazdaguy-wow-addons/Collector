@@ -253,6 +253,55 @@ expect('Every pet species has a family', all(s in fam for s in species), [s for 
 expect('Pet families: Panda Cub is a Beast, Mini Diablo Magic, Ent pets Elemental', (fam.get(5159), fam.get(5161), fam.get(5145)) == (8, 6, 7), (fam.get(5159), fam.get(5161), fam.get(5145)))
 expect('Pet families: Critter is no longer nearly everything', sum(1 for v in fam.values() if v == 5) < 30, sum(1 for v in fam.values() if v == 5))
 
+# Sorting (Sort.lua): four mounts, two collected (one a favorite), one collected recently.
+load('Sort.lua')('Collector', ns)
+lua.execute('''
+function time() return 1000 end
+function sortNames(order, group)
+  CollectorDB.sortOrder, CollectorDB.sortGroup = order, group
+  CollectorDB.collectedAt = { mounts = { [21] = 900, [12] = 500 } }
+  local list = {
+    { index = 1, id = 12, name = "Black Wolf", collected = true, favorite = false },
+    { index = 2, id = 21, name = "Gray Ram", collected = true, favorite = false },
+    { index = 3, id = 26, name = "Striped Frostsaber", collected = false, favorite = false },
+    { index = 4, id = 27, name = "Emerald Raptor", collected = false, favorite = false },
+  }
+  local changed = ns.SortEntries("mounts", list)
+  local out = {}
+  for i, e in ipairs(list) do out[i] = e.name end
+  return (changed and "" or "unchanged:") .. table.concat(out, ", ")
+end
+''')
+for (order, group), want in {
+    ('az', 'collected'): 'unchanged:Black Wolf, Gray Ram, Striped Frostsaber, Emerald Raptor',
+    ('za', 'collected'): 'Gray Ram, Black Wolf, Striped Frostsaber, Emerald Raptor',
+    ('az', 'missing'): 'Emerald Raptor, Striped Frostsaber, Black Wolf, Gray Ram',
+    ('az', 'mixed'): 'Black Wolf, Emerald Raptor, Gray Ram, Striped Frostsaber',
+    ('recent', 'collected'): 'Gray Ram, Black Wolf, Emerald Raptor, Striped Frostsaber',
+    ('family', 'mixed'): 'Striped Frostsaber, Gray Ram, Emerald Raptor, Black Wolf',
+}.items():
+    got = lua.eval('sortNames')(order, group)
+    expect('Sort %s / %s' % (order, group), got == want, got)
+lua.execute('CollectorDB.sortOrder, CollectorDB.sortGroup = "az", "collected"')
+# Catch-up: the first look only notes what's owned; later, anything new gets the current time.
+catch = lua.eval('''function()
+  CollectorDB.collectedAt, CollectorDB.collectedSeen = nil, nil
+  local owned = { [12] = true }
+  C_MountJournal = { GetMountIDs = function() return { 12, 21 } end,
+    GetMountInfoByID = function(id) return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, owned[id] end }
+  local savedSpecies, savedToys = ns.OwnedSpecies, ns.toys
+  ns.OwnedSpecies = function() return {} end
+  ns.toys = {}
+  ns.CatchUpCollected()
+  local first = CollectorDB.collectedAt == nil
+  owned[21] = true
+  time = function() return 2000 end
+  ns.CatchUpCollected()
+  ns.OwnedSpecies, ns.toys = savedSpecies, savedToys
+  return first, CollectorDB.collectedAt.mounts[21], CollectorDB.collectedAt.mounts[12]
+end''')()
+expect('Collection dates: first look notes what you own without dates; a later new one gets a date', catch == (True, 2000, None), catch)
+
 # Grid view (Grid.lua): a stand-in Mounts list with an owned mount (10, selected) and a missing,
 # wishlisted one (11). The grid copies the list, swaps places with it, and draws each icon.
 lua.execute(r"""
