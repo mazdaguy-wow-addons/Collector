@@ -1,5 +1,9 @@
 # Collector
 
+## 1.0.2
+
+- Fix: Drop sources updated from QuestieDB 1.1.15 (Onyxia's Lair and more).
+
 ## 1.0.1
 
 - Fix: Drop sources updated from AtlasLoot 1.7.0 (more Hyjal dungeon items now name their boss).
