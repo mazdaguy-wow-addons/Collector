@@ -513,6 +513,7 @@ def main(addons, out):
         for m in sorted(loot):
             f.write('  [%d] = {\n' % m)
             for boss, npc, drops in loot[m]:
+                if boss.upper().startswith('UNCONFIRMED'): boss = 'Unknown boss'  # AtlasLoot's placeholder heading
                 f.write('    { %s, %d, %s },\n' % (lua_str(boss), npc, ', '.join(str(i) for i in drops)))
             f.write('  },\n')
         reputation = {int(k): v for k, v in game.get('reputation', {}).items()}

@@ -1,5 +1,10 @@
 # Collector
 
+## 1.0.1
+
+- Fix: Drop sources updated from AtlasLoot 1.7.0 (more Hyjal dungeon items now name their boss).
+- Fix: Items AtlasLoot hasn't placed yet say "Unknown boss" instead of AtlasLoot's placeholder heading.
+
 ## 1.0.0
 
 - New addon. Adds to Forever's Account Collections window:
