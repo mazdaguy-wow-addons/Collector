@@ -247,38 +247,59 @@ end
 -- open (a vendor, quest, object, container, recipe, reputation, a drop outside a closed instance, a
 -- boss in an open one, or a written source other than "no known source"). Used where the game's
 -- own listing can't be trusted: the mounts the journal hides until learned (Search.lua).
-local function Unknown(note) return note:lower():find("no known source", 1, true) or note:lower():find("not confirmed", 1, true) end
+-- "No known source", or a bare "Not confirmed in Forever yet"; a source marked "(not confirmed ...)" still counts
+local function Unknown(note) local n = note:lower(); return n:find("no known source", 1, true) or n:find("^not confirmed") end
 
-function ns.ObtainableNow(kind, id)
-	if ns.IsUnobtainable(kind, id) then return false end
+-- Returns open (a source that's out now), known (any source at all, open or not).
+local function Sources(kind, id)
+	local known = false
 	for _, note in ipairs(ns.NotesOf(kind, id) or {}) do
-		if not Unknown(note) then return true end
+		if not Unknown(note) then return true, true end
+		known = true
 	end
 	for _, itemID in ipairs(ns.ItemsOf(kind, id)) do
 		if not ItemGone(itemID) then
 			local src = ns.sources[itemID]
 			if src then
-				if src.v or src.q or src.o or src.c or src.p then return true end
+				if src.v or src.q or src.o or src.c or src.p then return true, true end
 				for _, note in ipairs(src.n or {}) do
-					if not Unknown(note) then return true end
+					if not Unknown(note) then return true, true end
+					known = true
 				end
 				for _, npc in ipairs(src.d or {}) do
 					local instance = ns.npcInstance[npc]
-					if not instance or ns.instances[instance] then return true end
+					if not instance or ns.instances[instance] then return true, true end
+					known = true
 				end
 			end
-			if ns.repItems[itemID] then return true end
+			if ns.repItems[itemID] then return true, true end
 			for _, drop in ipairs(ns.InstanceDropsOf(itemID) or {}) do
-				if ns.instances[drop.instance] then return true end
+				if ns.instances[drop.instance] then return true, true end
+				known = true
 			end
 		end
 	end
-	return false
+	return false, known
+end
+
+function ns.ObtainableNow(kind, id)
+	if ns.IsUnobtainable(kind, id) then return false end
+	return (Sources(kind, id))
+end
+
+-- Not obtainable now: unobtainable, or every known source is closed content (Ahn'Qiraj's tanks,
+-- Zul'Gurub's mounts) or "no known source". Entries Collector knows no source for at all still count
+-- as obtainable: unknown isn't closed.
+function ns.NotObtainableNow(kind, id)
+	if ns.IsUnobtainable(kind, id) then return true end
+	if kind == "appearances" then return false end
+	local open, known = Sources(kind, id)
+	return known and not open
 end
 
 -- Hidden from the lists and counts: unobtainable, not collected, and Settings says hide them.
 function ns.HiddenAsUnobtainable(kind, id, collected)
-	return CollectorDB.hideUnobtainable and not collected and ns.IsUnobtainable(kind, id)
+	return CollectorDB.hideUnobtainable and not collected and ns.NotObtainableNow(kind, id)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -396,7 +417,7 @@ local function Haystack(kind, id)
 	if not text then
 		local lines = ns.SourceLines(ns.ItemsOf(kind, id), ns.NotesOf(kind, id)) or {}
 		text = table.concat(lines, " "):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):lower()
-		if ns.IsUnobtainable(kind, id) then text = text .. " unobtainable" end
+		if ns.NotObtainableNow(kind, id) then text = text .. " unobtainable" end
 		haystacks[key] = text
 	end
 	return text

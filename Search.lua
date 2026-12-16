@@ -12,18 +12,41 @@ local _, ns = ...
 
 local queries = { mounts = "", pets = "" }
 
+-- The chips (Chips.lua), all Collector's own: Blizzard's Unusable filter is left showing everything,
+-- since it also hides the other faction's mounts and "My faction" alone decides that.
+--   "Usable only": other classes' mounts out (Data.lua mountClass: Felsteed, Warhorse...).
+--   40 | 60: only normal-speed mounts (40, Apprentice Riding) or only fast ones (60, Journeyman),
+--   owned or not (Data.lua mountRiding, from the mount's type; 0 = it scales, so it's in both).
+--   Class mounts go by their speed: Felsteed and Warhorse 40, Dreadsteed and Charger 60.
+local function MountFilteredOut(mountID, myClass)
+	if CollectorDB.mountUsableOnly then
+		local class = ns.mountClass and ns.mountClass[mountID]
+		if class and class ~= myClass then return true end
+	end
+	local riding = CollectorDB.mountRiding or 0
+	local speed = ns.mountRiding and ns.mountRiding[mountID]
+	if riding > 0 and speed and speed > 0 and speed ~= riding then return true end
+	return false
+end
+ns.MountFilteredOut = MountFilteredOut
+
+local function MyClass() return select(2, UnitClass("player")) end
+
 ---------------------------------------------------------------------------------------------------
 -- Mounts
 
 function ns.FilterMountList()
 	local kept, dropped = {}, false
 	local query, wishOnly = queries.mounts, CollectorDB.mountWishOnly
+	local myClass = MyClass()
 	for index = 1, C_MountJournal.GetNumDisplayedMounts() do
 		local name, _, _, _, _, _, isFavorite, isFactionSpecific, faction, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(index)
 		local keep = true
 		if CollectorDB.hideOtherFaction and not isCollected and ns.IsOtherFactionMount(isFactionSpecific, faction) then
 			keep = false
 		elseif wishOnly and not ns.IsWished("mounts", mountID) then
+			keep = false
+		elseif MountFilteredOut(mountID, myClass) then
 			keep = false
 		elseif ns.HiddenAsUnobtainable("mounts", mountID, isCollected) then
 			keep = false
@@ -79,12 +102,12 @@ end
 
 function ns.AddJournalHidden(kept, query, wishOnly)
 	if not C_MountJournal.GetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED) then return false end
-	if MountJournal_GetUnusableFilter and not MountJournal_GetUnusableFilter() then return false end  -- "Usable only"
 	local borrowed = BorrowedIndex()
 	if not borrowed then return false end
-	local text, added = SearchText(query), false
+	local text, added, myClass = SearchText(query), false, MyClass()
 	for _, m in ipairs(ns.JournalHiddenMissing()) do
 		local keep = not (CollectorDB.hideOtherFaction and ns.IsOtherFactionMount(m.isFactionSpecific, m.faction))
+			and not MountFilteredOut(m.id, myClass)
 			and not (wishOnly and not ns.IsWished("mounts", m.id))
 			and ns.MatchesSearch(text, m.name, "mounts", m.id)
 		if keep then

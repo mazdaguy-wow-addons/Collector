@@ -24,7 +24,8 @@ end
 
 -- Show everything the hidden menus could have filtered out.
 local function ShowEverything()
-	-- (Unusable: the "Usable only" chip, Chips.lua)
+	-- Unusable mounts shown: the game's filter also hides the other faction's ("My faction" decides that)
+	pcall(C_MountJournal.SetCollectedFilterSetting, LE_MOUNT_JOURNAL_FILTER_UNUSABLE, true)
 	pcall(C_MountJournal.SetAllSourceFilters, true)
 	pcall(C_MountJournal.SetAllTypeFilters, true)
 	-- Not the pet type and source filters: Forever's Pets tab is the Classic one, which never offers

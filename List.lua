@@ -71,7 +71,7 @@ local function Row_OnEnter(row)
 			GameTooltip:AddLine(" ")
 			for _, line in ipairs(lines) do GameTooltip:AddLine(line, 1, 1, 1, true) end
 		end
-		if ns.IsUnobtainable(data.kind, data.id) then GameTooltip:AddLine("Not obtainable in Forever yet.", 1, 0.3, 0.3) end
+		if ns.NotObtainableNow(data.kind, data.id) then GameTooltip:AddLine("Not obtainable in Forever yet.", 1, 0.3, 0.3) end
 		GameTooltip:AddLine(" ")
 		GameTooltip:AddLine("Click: show it in its tab", 0.5, 0.8, 1)
 	end

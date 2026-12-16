@@ -1,8 +1,9 @@
 -- Filter chips: a row under the search box on Mounts and Pets, in place of Blizzard's Filter menu
 -- entries (most of which match nothing in Forever: its mounts and pets have no source, and Flying,
 -- Aquatic and Ride Along mounts don't exist).
---   Mounts: "Usable only" (Blizzard's Unusable filter, inverted) and "My faction" (Settings > Hide
---           the other faction's mounts).
+--   Mounts: "Usable only" (other classes' mounts out), "40 | 60" (normal-speed or fast mounts only:
+--           click a side to light it, again to clear), "My faction" (Settings > Hide the other
+--           faction's mounts) and the Wishlist star. The filtering is in Search.lua.
 --   Pets:   the 10 pet families as icons. Click one to list only that family, again for all.
 local _, ns = ...
 
@@ -93,7 +94,23 @@ end
 local mountChips = {}
 
 local function UpdateMountChips()
-	if mountChips.usable then StyleChip(mountChips.usable, not MountJournal_GetUnusableFilter()) end
+	if mountChips.usable then StyleChip(mountChips.usable, CollectorDB.mountUsableOnly) end
+	if mountChips.riding40 then
+		local r = CollectorDB.mountRiding
+		if r == 75 then r = 40 elseif r == 150 then r = 60 end  -- 1.2.0 test builds kept the skill
+		CollectorDB.mountRiding = (r == 40 or r == 60) and r or 0
+		StyleChip(mountChips.riding40, CollectorDB.mountRiding == 40)
+		StyleChip(mountChips.riding60, CollectorDB.mountRiding == 60)
+	end
+	-- Fit the row (the list is narrow): the text chips share what the icon chip and gaps leave
+	if mountChips.row and mountChips.wish then
+		local texts = { mountChips.usable, mountChips.riding40, mountChips.riding60, mountChips.faction }
+		local used = 0
+		for _, chip in ipairs(texts) do used = used + chip.text:GetStringWidth() end
+		local free = (mountChips.row:GetWidth() or 0) - mountChips.wish:GetWidth() - 4 * 3 + 1 - used
+		local pad = math.max(6, math.min(18, free / #texts))
+		for _, chip in ipairs(texts) do chip:SetWidth(chip.text:GetStringWidth() + pad) end
+	end
 	if mountChips.faction then StyleChip(mountChips.faction, CollectorDB.hideOtherFaction) end
 	if mountChips.wish then StyleChip(mountChips.wish, CollectorDB.mountWishOnly) end
 end
@@ -105,15 +122,34 @@ local function BuildMountChips()
 	local usable = NewChip(row, "Usable only")
 	usable:SetPoint("LEFT", row, "LEFT", 0, 0)
 	usable.tipTitle = "Usable only"
-	usable.tip = "List only mounts this character can ride now (faction, class and riding skill)."
+	usable.tip = "Leave out other classes' mounts (the warlock and paladin mounts). Faction is \"My faction\"'s job, riding skill the next chip's."
 	usable:SetScript("OnClick", function()
-		MountJournal_SetUnusableFilter(not MountJournal_GetUnusableFilter())
+		CollectorDB.mountUsableOnly = not CollectorDB.mountUsableOnly
 		PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
+		ns.RefreshMountList()
 		UpdateMountChips()
 	end)
 
+	-- "40 | 60": two halves side by side, like a radio button; the lit one filters, click it again for both
+	local function RidingHalf(level, tip)
+		local half = NewChip(row, tostring(level))
+		half.tipTitle = "Mount speed: level " .. level
+		half.tip = tip .. " Click again to list both."
+		half:SetScript("OnClick", function()
+			CollectorDB.mountRiding = CollectorDB.mountRiding == level and 0 or level
+			PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
+			ns.RefreshMountList()
+			UpdateMountChips()
+		end)
+		return half
+	end
+	local riding40 = RidingHalf(40, "List only normal-speed mounts (level 40, Apprentice Riding), the Felsteed and Warhorse included.")
+	riding40:SetPoint("LEFT", usable, "RIGHT", 4, 0)
+	local riding60 = RidingHalf(60, "List only fast mounts (level 60, Journeyman Riding), the Dreadsteed and Charger included.")
+	riding60:SetPoint("LEFT", riding40, "RIGHT", -1, 0)  -- touching: one two-sided chip
+
 	local faction = NewChip(row, "My faction")
-	faction:SetPoint("LEFT", usable, "RIGHT", 4, 0)
+	faction:SetPoint("LEFT", riding60, "RIGHT", 4, 0)
 	faction.tipTitle = "My faction"
 	faction.tip = "Leave out mounts only the other faction can get, in the list and the count (ones you've collected stay)."
 	faction:SetScript("OnClick", function()
@@ -124,7 +160,7 @@ local function BuildMountChips()
 		UpdateMountChips()
 	end)
 
-	local wish = NewChip(row, "Wishlist")
+	local wish = NewChip(row, nil, ns.WISH_ICON, { 0, 1, 0, 1 })
 	wish:SetPoint("LEFT", faction, "RIGHT", 4, 0)
 	wish.tipTitle = "Wishlist"
 	wish.tip = "List only the mounts on your wishlist (the star at the top right of a mount adds it)."
@@ -135,7 +171,15 @@ local function BuildMountChips()
 		UpdateMountChips()
 	end)
 
-	mountChips.usable, mountChips.faction, mountChips.wish = usable, faction, wish
+	mountChips.usable, mountChips.riding40, mountChips.riding60 = usable, riding40, riding60
+	mountChips.faction, mountChips.wish = faction, wish
+	-- The game's own Unusable filter also hides the other faction's mounts: leave it showing everything
+	-- (the old "Usable only" chip switched it; carry that choice over once).
+	if MountJournal_GetUnusableFilter and not MountJournal_GetUnusableFilter() then
+		MountJournal_SetUnusableFilter(true)
+		CollectorDB.mountUsableOnly = true
+	end
+	mountChips.row = row
 	MountJournal:HookScript("OnShow", UpdateMountChips)
 	hooksecurefunc("MountJournal_UpdateMountList", UpdateMountChips)
 	UpdateMountChips()

@@ -629,6 +629,8 @@ local function rowstub()
 end
 hiddenRow = rowstub()
 ns.journalHidden = { 3115, 3117 }
+function UnitClass() return "Mage", "MAGE" end
+ns.IsOtherFactionMount = ns.IsOtherFactionMount or function() return false end  -- Totals.lua, not loaded here
 LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED = 2
 notCollectedShown = true
 function MountJournal_GetUnusableFilter() return true end
@@ -663,6 +665,31 @@ end''')()
 expect('Journal-hidden: the Gray Warden Saber is added at the end, borrowing the missing mount\'s index', hidden[0:4] == (3, 3117, True, 2), hidden)
 expect('Journal-hidden: the row is redrawn as the saber and a click selects it', hidden[4:7] == ('Gray Warden Saber Mount', 3117, 3117), hidden)
 expect('Journal-hidden: not added when the list shows collected mounts only', hidden[7] == 0, hidden)
+lua.execute('C_PetJournal = C_PetJournal or {}')
+expect('Not obtainable now: the Qiraji tanks (Ahn\'Qiraj closed) are hidden; Jubjub (a source "not confirmed") is not',
+       (ns.NotObtainableNow('mounts', 117), ns.NotObtainableNow('mounts', 87), ns.NotObtainableNow('pets', 106)) == (True, False, False))
+usable = lua.eval('''function()
+  notCollectedShown = true
+  local function last()
+    MountJournal.ScrollBox.provider = nil
+    ns.FilterMountList()
+    local items = MountJournal.ScrollBox.provider and MountJournal.ScrollBox.provider.items or {}
+    return items[#items] and items[#items].mountID or 0
+  end
+  UnitClass = function() return "Mage", "MAGE" end
+  CollectorDB.mountRiding = 60; local journeyman = last()
+  CollectorDB.mountRiding = 40; local apprentice = last()
+  CollectorDB.mountRiding = 0
+  CollectorDB.mountUsableOnly = true
+  local usableOnly = last()
+  local felsteedOut, felsteedWarlock = ns.MountFilteredOut(17, "MAGE"), ns.MountFilteredOut(17, "WARLOCK")
+  CollectorDB.mountUsableOnly = false
+  return journeyman, apprentice, usableOnly, felsteedOut, felsteedWarlock
+end''')()
+expect('40 | 60: 60 lists the Gray Warden Saber (fast), 40 doesn\'t', usable[0:2] == (3117, 0), usable)
+expect('Usable only: keeps the saber (no class), drops the Felsteed for a mage, keeps it for a warlock', usable[2:5] == (3117, True, False), usable)
+expect('Speeds: Prideclaw 60, Brown Horse 40, Felsteed 40, Dreadsteed 60, the Veteran\'s companion both (0)',
+       (ns.mountRiding[3111], ns.mountRiding[6], ns.mountRiding[17], ns.mountRiding[83], ns.mountRiding[3130]) == (60, 40, 40, 60, 0))
 expect('Obtainable now: Gray Warden Saber (Watchers vendor) yes, Swift Zulian Tiger (Zul\'Gurub closed) and Riding Turtle (no known source) no',
        (ns.ObtainableNow('mounts', 3117), ns.ObtainableNow('mounts', 111), ns.ObtainableNow('mounts', 125)) == (True, False, False))
 

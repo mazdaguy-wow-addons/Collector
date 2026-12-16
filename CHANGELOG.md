@@ -1,5 +1,12 @@
 # Collector
 
+## 1.2.0
+
+- **New "40 | 60" chip on the Mounts tab**, for mount speed: light 40 to list only normal-speed mounts (Apprentice Riding), 60 for only the fast ones (Journeyman Riding), owned or not; click the lit side again to list both. Class mounts go by their speed (Felsteed and Warhorse 40, Dreadsteed and Charger 60).
+- **"Usable only" now means your class only**: it hides other classes' mounts (the warlock and paladin mounts) and no longer hides the other faction's; "My faction" alone does that. The Wishlist chip is now a star, to fit the row.
+- Fix: Mounts and pets whose only source is content Forever hasn't opened (the Qiraji Battle Tanks, Zul'Gurub's mounts) or that have no known source are hidden with "Hide unobtainable", and say "Not obtainable in Forever yet".
+- Fix: Sorting mounts by family puts the Stormpike Battle Charger with the rams, not the horses.
+
 ## 1.1.0
 
 - **Mounts the game hides until learned now show in the Mounts tab.** Forever keeps some mounts out of the Mount Journal until you learn them, even once they're for sale: the Gray Warden Saber (Exalted with the Watchers, Nelanna Keeneye outside Barrow Deeps, Winterspring) was missing from the list. Collector now lists these while you're missing them, greyed like other missing mounts, with their source and wishlist star, in the list and the grid, and counts them in the totals. Only mounts you can get now in released content show (not Zul'Gurub's, for example); the others appear when their content opens.

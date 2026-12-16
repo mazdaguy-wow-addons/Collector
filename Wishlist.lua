@@ -144,7 +144,7 @@ local list, empty, countText
 local function Detail(data, collected)
 	if collected then return "|cff20ff20Collected|r" end
 	local lines = ns.SourceLines(ns.ItemsOf(data.kind, data.id), ns.NotesOf(data.kind, data.id))
-	if ns.IsUnobtainable(data.kind, data.id) then return "|cffff5050Not obtainable in Forever yet|r" end
+	if ns.NotObtainableNow(data.kind, data.id) then return "|cffff5050Not obtainable in Forever yet|r" end
 	return lines and table.concat(lines, "   ") or "Source unknown"
 end
 

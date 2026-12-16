@@ -141,7 +141,7 @@ EVENT_TITLES = {'Darkmoon': 'Darkmoon Faire'}
 MOUNT_FAMILIES = [
     ('Undead horses', r'skeletal|deathcharger'),
     ('Wolves', r'wolf|howler'),
-    ('Rams', r'\bram\b'),
+    ('Rams', r'\bram\b|stormpike battle charger'),  # the Stormpike charger is a ram, not a horse
     ('Cats', r'saber|tiger|prideclaw'),
     ('Raptors', r'raptor|ravasaur'),
     ('Mechanostriders', r'mechanostrider|battlestrider'),
@@ -154,6 +154,8 @@ MOUNT_FAMILIES = [
     ('Bears', r'\bbear\b'),
     ('Horses', r'horse|stallion|mare|palomino|steed|charger|pinto'),
 ]
+# Class mounts by mountID: warlock Felsteed and Dreadsteed, paladin Warhorses, Charger and Forsaken Charger
+CLASS_MOUNTS = {17: 'WARLOCK', 83: 'WARLOCK', 41: 'PALADIN', 84: 'PALADIN', 2923: 'PALADIN', 3001: 'PALADIN'}
 CLOSED_FACTIONS = {'ZandalarTribe', 'BroodOfNozdormu'}
 SETS = ['ForeverTier1Sets', 'DungeonSets', 'MiscSets']
 
@@ -364,6 +366,13 @@ def main(addons, out):
         for k in sorted(mounts): f.write('  [%d] = %s,\n' % (k, lua_list(mounts[k])))
         f.write('}\n\n-- mounts the Mount Journal leaves out until learned: Collector adds them to the list\n'
                 'ns.journalHidden = %s\n' % lua_list(game.get('journal_hidden', [])))
+        riding = {int(k): v for k, v in game.get('mount_riding', {}).items() if v}
+        riding = {k: (v[0] if len(v) == 1 else 0) for k, v in riding.items()}  # 0: it scales, both speeds
+        # Class mounts (the game's ClassMask covers only some of them): "Usable only" hides other classes'
+        f.write('\n-- [mountID] = the class that can ride it\nns.mountClass = { %s }\n'
+                % ', '.join('[%d] = %s' % (k, lua_str(v)) for k, v in sorted(CLASS_MOUNTS.items()) if str(k) in game['mounts']))
+        f.write('\n-- [mountID] = speed: 40 normal (Apprentice Riding), 60 fast (Journeyman), 0 both (it scales)\n'
+                'ns.mountRiding = { %s }\n' % ', '.join('[%d] = %d' % (k, v) for k, v in sorted(riding.items())))
         f.write('\n-- toy itemIDs\nns.toys = %s\n\n' % lua_list(game['toys']))
         # Instances open in game (manual_sources.json "open_instances") and their loot from AtlasLoot,
         # keeping the items Collector tracks (appearances, mount / pet / toy items)
