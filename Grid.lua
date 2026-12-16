@@ -17,7 +17,12 @@ local KIND = {}
 
 KIND.mounts = {
 	Info = function(data)
-		local name, spellID, icon, active, isUsable, _, isFavorite, _, _, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(data.index)
+		local name, spellID, icon, active, isUsable, _, isFavorite, _, _, _, isCollected, mountID
+		if data.hidden then  -- a journal-hidden mount (Search.lua): it has no list index of its own
+			name, spellID, icon, active, isUsable, _, isFavorite, _, _, _, isCollected, mountID = C_MountJournal.GetMountInfoByID(data.id)
+		else
+			name, spellID, icon, active, isUsable, _, isFavorite, _, _, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(data.index)
+		end
 		return {
 			name = name, icon = icon, collected = isCollected, usable = isUsable, favorite = isFavorite,
 			spellID = spellID, active = active, id = mountID or data.id,
@@ -25,7 +30,9 @@ KIND.mounts = {
 		}
 	end,
 	Select = function(data, info)
-		if MountJournal.selectedMountID ~= info.id then MountJournal_Select(data.index) end
+		if MountJournal.selectedMountID ~= info.id then
+			if data.hidden then MountJournal_SelectByMountID(data.id) else MountJournal_Select(data.index) end
+		end
 	end,
 	Link = function(data, info)
 		if MacroFrame and MacroFrame:IsShown() then
@@ -216,7 +223,7 @@ local function Mirror(grid)
 	local provider = CreateDataProvider()
 	if source then
 		for _, d in source:EnumerateEntireRange() do
-			provider:Insert({ index = d.index, id = d.mountID or d.speciesID, petID = d.petID })
+			provider:Insert({ index = d.index, id = d.mountID or d.speciesID, petID = d.petID, hidden = d.hidden })
 		end
 	end
 	grid.box:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)

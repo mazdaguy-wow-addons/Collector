@@ -1,5 +1,10 @@
 # Collector
 
+## 1.1.0
+
+- **Mounts the game hides until learned now show in the Mounts tab.** Forever keeps some mounts out of the Mount Journal until you learn them, even once they're for sale: the Gray Warden Saber (Exalted with the Watchers, Nelanna Keeneye outside Barrow Deeps, Winterspring) was missing from the list. Collector now lists these while you're missing them, greyed like other missing mounts, with their source and wishlist star, in the list and the grid, and counts them in the totals. Only mounts you can get now in released content show (not Zul'Gurub's, for example); the others appear when their content opens.
+- Fix: Items Forever adds by hotfix now count as in the game, and about 950 more items in the Appearances tab have names.
+
 ## 1.0.2
 
 - Fix: Drop sources updated from QuestieDB 1.1.15 (Onyxia's Lair and more).

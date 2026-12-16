@@ -612,6 +612,60 @@ errs = list(lua.eval('gridErrors').values())
 expect('Grid: no errors', not errs, errs)
 expect('Grid off again: Blizzard\'s list comes back', lua.eval('MountJournal.ScrollBox.shown') is True)
 
+# Journal-hidden mounts: the Mount Journal leaves the Gray Warden Saber (3117) out until learned;
+# Collector adds a missing row for it (borrowing a missing mount's index), but not for one that's
+# not in the game (Black Warden Saber, 3115: its item is unreleased).
+lua.execute(r"""
+local function rowstub()
+  local function part() return setmetatable({}, { __index = function(t, k) return function(self, v)
+    if k == "SetText" then self.text = v elseif k == "SetShown" then self.shown = v and true or false
+    elseif k == "Show" then self.shown = true elseif k == "Hide" then self.shown = false
+    elseif k == "SetEnabled" then self.enabled = v end end end }) end
+  local b = { name = part(), icon = part(), new = part(), newGlow = part(), favorite = part(), factionIcon = part(),
+    selectedTexture = part(), DragButton = part() }
+  b.DragButton.ActiveTexture = part()
+  b.HookScript = function(self, what, fn) self.onClick = fn end
+  return b
+end
+hiddenRow = rowstub()
+ns.journalHidden = { 3115, 3117 }
+LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED = 2
+notCollectedShown = true
+function MountJournal_GetUnusableFilter() return true end
+function MountJournal_InitMountButton() end
+function MountJournal_UpdateMountList() end
+function IsModifiedClick() return false end
+selectedByID = nil
+function MountJournal_SelectByMountID(id) selectedByID = id end
+MOUNT_FACTION_TEXTURES = {}
+local names = { [3115] = "Black Warden Saber Mount", [3117] = "Gray Warden Saber Mount" }
+C_MountJournal.GetNumDisplayedMounts = function() return #mountList end
+C_MountJournal.GetMountInfoByID = function(id) return names[id], 900 + id, 5, false, false, 0, false, false, nil, true, false, id end
+C_MountJournal.GetCollectedFilterSetting = function() return notCollectedShown end
+C_MountJournal.SetSearch = function() end
+MountJournal.searchBox = { GetText = function() return "" end, HookScript = function() end }
+""")
+load('Search.lua')('Collector', ns)
+hidden = lua.eval('''function()
+  ns.HookJournalHidden()
+  CollectorDB.mountWishOnly = false
+  ns.FilterMountList()
+  local items = MountJournal.ScrollBox.provider.items
+  local last = items[#items]
+  MountJournal_InitMountButton(hiddenRow, last)
+  hiddenRow:onClick("LeftButton")
+  notCollectedShown = false
+  MountJournal.ScrollBox.provider = nil
+  ns.FilterMountList()
+  local hiddenWhenCollectedOnly = MountJournal.ScrollBox.provider and #MountJournal.ScrollBox.provider.items or 0
+  return #items, last.mountID, last.hidden, last.index, hiddenRow.name.text, hiddenRow.collectorHidden, selectedByID, hiddenWhenCollectedOnly
+end''')()
+expect('Journal-hidden: the Gray Warden Saber is added at the end, borrowing the missing mount\'s index', hidden[0:4] == (3, 3117, True, 2), hidden)
+expect('Journal-hidden: the row is redrawn as the saber and a click selects it', hidden[4:7] == ('Gray Warden Saber Mount', 3117, 3117), hidden)
+expect('Journal-hidden: not added when the list shows collected mounts only', hidden[7] == 0, hidden)
+expect('Obtainable now: Gray Warden Saber (Watchers vendor) yes, Swift Zulian Tiger (Zul\'Gurub closed) and Riding Turtle (no known source) no',
+       (ns.ObtainableNow('mounts', 3117), ns.ObtainableNow('mounts', 111), ns.ObtainableNow('mounts', 125)) == (True, False, False))
+
 # Release builds: the packager comments out @debug@ blocks (Lua --@debug@ ... --@end-debug@, TOC
 # #@debug@ ... #@end-debug@) and leaves out .pkgmeta's ignore list. None of the developer commands
 # may survive that, and every file must still compile.

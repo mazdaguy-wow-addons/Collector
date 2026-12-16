@@ -243,6 +243,39 @@ function ns.IsUnobtainable(kind, id)
 	return true
 end
 
+-- Obtainable now, in content Forever has released: some item that gives it has a source that's
+-- open (a vendor, quest, object, container, recipe, reputation, a drop outside a closed instance, a
+-- boss in an open one, or a written source other than "no known source"). Used where the game's
+-- own listing can't be trusted: the mounts the journal hides until learned (Search.lua).
+local function Unknown(note) return note:lower():find("no known source", 1, true) or note:lower():find("not confirmed", 1, true) end
+
+function ns.ObtainableNow(kind, id)
+	if ns.IsUnobtainable(kind, id) then return false end
+	for _, note in ipairs(ns.NotesOf(kind, id) or {}) do
+		if not Unknown(note) then return true end
+	end
+	for _, itemID in ipairs(ns.ItemsOf(kind, id)) do
+		if not ItemGone(itemID) then
+			local src = ns.sources[itemID]
+			if src then
+				if src.v or src.q or src.o or src.c or src.p then return true end
+				for _, note in ipairs(src.n or {}) do
+					if not Unknown(note) then return true end
+				end
+				for _, npc in ipairs(src.d or {}) do
+					local instance = ns.npcInstance[npc]
+					if not instance or ns.instances[instance] then return true end
+				end
+			end
+			if ns.repItems[itemID] then return true end
+			for _, drop in ipairs(ns.InstanceDropsOf(itemID) or {}) do
+				if ns.instances[drop.instance] then return true end
+			end
+		end
+	end
+	return false
+end
+
 -- Hidden from the lists and counts: unobtainable, not collected, and Settings says hide them.
 function ns.HiddenAsUnobtainable(kind, id, collected)
 	return CollectorDB.hideUnobtainable and not collected and ns.IsUnobtainable(kind, id)

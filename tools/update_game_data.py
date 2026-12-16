@@ -2,12 +2,15 @@
 
 What it records, by the IDs the Collections window uses:
   mounts      mountID -> items that teach the mount's spell
+  journal_hidden mounts the Mount Journal leaves out until learned
   pets        speciesID -> items that teach or summon the pet
   toys        toy itemIDs
   appearances itemIDs with a collectable appearance (not "can't collect" / "not valid for transmog")
   crafted     itemID -> profession skill lines whose recipes create it
   professions skill line -> name
-  unreleased  items above that Forever hasn't released (no ItemSparse row: the client knows nothing of them)
+  unreleased  items above that Forever hasn't released (no ItemSparse row in the build or in the hotfixes)
+  hotfix_items items Forever added by live hotfix (the game's Logs/Hotfix.log): wago.tools' tables are the
+              build's files only, so these count as released too. Kept from the last run if the log is gone.
   item_names  appearance items among those: [name, quality] from Classic Era's ItemSparse, where it has
               them (the Appearances tab can't name such items; Collector does, for the ones it shows)
 
@@ -37,6 +40,20 @@ NO_ARMOR_TYPE = {3, 5, 6}  # back, shirt, tabard: anyone can wear them
 INSTANCE_ALIASES = {"The Temple of Atal'Hakkar": 'Sunken Temple'}
 # outdoor zones that share a name with an instance map
 OUTDOOR_NOT_INSTANCE = {'Deadwind Pass'}
+
+
+HOTFIX_LOG = os.path.join('C:/Program Files (x86)/World of Warcraft/_forever_/Logs', 'Hotfix.log')
+
+
+def hotfix_items(previous):
+    """ItemSparse rows the game received as hotfixes at its last login (Hotfix.log), plus the earlier list."""
+    found = set(previous)
+    if os.path.exists(HOTFIX_LOG):
+        with open(HOTFIX_LOG, encoding='utf-8', errors='replace') as f:
+            for line in f:
+                if ' Table ItemSparse RecID ' in line and line.rstrip().endswith('VALIDATION_RESULT_VALID'):
+                    found.add(int(line.split(' Table ItemSparse RecID ')[1].split()[0]))
+    return sorted(found)
 
 
 def main():
@@ -69,6 +86,8 @@ def main():
     mount_rows = table('Mount')
     mounts = {int(r['ID']): sorted(spell_items.get(int(r['SourceSpellID']), ())) for r in mount_rows}
     mount_names = {int(r['ID']): r['Name_lang'] for r in mount_rows}  # English: generate_data.py groups them by family
+    # Mount flag 0x40: the Mount Journal leaves it out until learned (Collector lists it itself)
+    journal_hidden = sorted(int(r['ID']) for r in mount_rows if int(r['Flags'] or 0) & 0x40)
     species = table('BattlePetSpecies')
     pets = {int(r['ID']): sorted(spell_items.get(int(r['SummonSpellID']), ())) for r in species}
     # Pet families: Forever files nearly every pet as Critter. Retail's family for the same species
@@ -99,7 +118,10 @@ def main():
         if skills:
             crafted[item] = skills
     sparse = table('ItemSparse')
-    released = {int(r['ID']) for r in sparse}
+    old = json.load(open(OUT, encoding='utf-8')) if os.path.exists(OUT) else {}
+    hotfixed = hotfix_items(old.get('hotfix_items', []))
+    base_released = {int(r['ID']) for r in sparse}
+    released = base_released | set(hotfixed)
 
     # Reputation an item needs: {itemID: [factionID, standing 0 Hated .. 7 Exalted]}, and faction names
     reputation = {int(r['ID']): [int(r['MinFactionID']), int(r['MinReputation'])] for r in sparse
@@ -154,7 +176,8 @@ def main():
                  and int(sparse_by_id[i]['OverallQualityID']) >= 2)
     professions = {int(r['ID']): r['DisplayName_lang'] for r in table('SkillLine') if int(r['ID']) in PROFESSIONS}
     era_build = json.loads(get('https://wago.tools/api/builds'))['wow_classic_era'][0]['version']
-    nameless = set(unreleased) & set(appearances)
+    # Names for every item the build's files lack, hotfixed ones too: a hotfix row can still arrive late
+    nameless = {i for i in wanted if i not in base_released} & set(appearances)
     item_names = {int(r['ID']): [r['Display_lang'], int(r['OverallQualityID'])]
                   for r in csv.DictReader(io.StringIO(get(f'https://wago.tools/db2/ItemSparse/csv?build={era_build}')))
                   if int(r['ID']) in nameless and r['Display_lang']}
@@ -162,8 +185,9 @@ def main():
     wanted_rep = {i: v for i, v in reputation.items() if i in wanted}
     data = {'boe': boe, 'reputation': wanted_rep, 'factions': factions, 'item_sets': item_sets,
             'instances': instances, 'instance_areas': instance_areas,
-            'build': build, 'mounts': mounts, 'mount_names': mount_names, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
+            'build': build, 'mounts': mounts, 'mount_names': mount_names, 'journal_hidden': journal_hidden, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
             'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor,
+            'hotfix_items': [i for i in hotfixed if i in wanted],
             'item_names': item_names, 'item_look': item_look}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, indent=0, sort_keys=True)

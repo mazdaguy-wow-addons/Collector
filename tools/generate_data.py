@@ -362,7 +362,9 @@ def main(addons, out):
         f.write('local _, ns = ...\n\n')
         f.write('-- [mountID] = { items that teach it }\nns.mountItems = {\n')
         for k in sorted(mounts): f.write('  [%d] = %s,\n' % (k, lua_list(mounts[k])))
-        f.write('}\n\n-- toy itemIDs\nns.toys = %s\n\n' % lua_list(game['toys']))
+        f.write('}\n\n-- mounts the Mount Journal leaves out until learned: Collector adds them to the list\n'
+                'ns.journalHidden = %s\n' % lua_list(game.get('journal_hidden', [])))
+        f.write('\n-- toy itemIDs\nns.toys = %s\n\n' % lua_list(game['toys']))
         # Instances open in game (manual_sources.json "open_instances") and their loot from AtlasLoot,
         # keeping the items Collector tracks (appearances, mount / pet / toy items)
         open_cfg = manual.get('open_instances', {})
@@ -399,12 +401,13 @@ def main(addons, out):
         shown_looks = {look[i] for i, v in wardrobe.items() if v in ('shown', 'other') and i in look}
         harvested = load_names_seen(addons, tools)
         game_unreleased = set(game.get('unreleased', []))
+        hotfixed = set(game.get('hotfix_items', []))  # in the game by hotfix: the client may still lack the name
         names = {}
         for k, v in game.get('item_names', {}).items():
             if look.get(int(k)) in shown_looks:
                 names[int(k)] = v
         for k, v in harvested.items():
-            if v and k not in names and look.get(k) in shown_looks and k in game_unreleased:
+            if v and k not in names and look.get(k) in shown_looks and (k in game_unreleased or k in hotfixed):
                 names[k] = v
         f.write('-- names of items the Appearances tab shows nameless (Classic Era, then the server)\nns.itemNames = {\n%s}\n\n'
                 % ''.join('  [%d] = { %s, %d },\n' % (k, lua_str(v[0]), v[1]) for k, v in sorted(names.items())))

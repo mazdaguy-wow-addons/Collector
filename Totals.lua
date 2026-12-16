@@ -22,6 +22,7 @@ end
 local function MountTotals()
 	local owned, total = 0, 0
 	local hideOther = CollectorDB and CollectorDB.hideOtherFaction
+	local counted = {}
 	for _, mountID in ipairs(C_MountJournal.GetMountIDs()) do
 		local _, _, _, _, _, _, _, isFactionSpecific, faction, hideOnChar, isCollected = C_MountJournal.GetMountInfoByID(mountID)
 		local hidden = (hideOther and not isCollected and ns.IsOtherFactionMount(isFactionSpecific, faction))
@@ -29,6 +30,15 @@ local function MountTotals()
 		if hideOnChar ~= true and not hidden then
 			total = total + 1
 			if isCollected then owned = owned + 1 end
+			counted[mountID] = true
+		end
+	end
+	-- Missing mounts the journal leaves out until learned, that are in the game (Search.lua)
+	if ns.JournalHiddenMissing then
+		for _, m in ipairs(ns.JournalHiddenMissing()) do
+			if not counted[m.id] and not (hideOther and ns.IsOtherFactionMount(m.isFactionSpecific, m.faction)) then
+				total = total + 1
+			end
 		end
 	end
 	return owned, total

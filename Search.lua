@@ -6,6 +6,8 @@
 --   only wishlisted mounts ("Wishlist" chip)
 --   unobtainable entries you haven't collected (Settings > "Hide unobtainable")
 -- The rows keep Blizzard's indexes, so selecting, summoning and dragging work as before.
+-- Mounts the journal leaves out until learned (Data.lua journalHidden: the Gray Warden Saber) are
+-- added at the end while missing, when they can be had now: see "Journal-hidden mounts" below.
 local _, ns = ...
 
 local queries = { mounts = "", pets = "" }
@@ -34,10 +36,106 @@ function ns.FilterMountList()
 			dropped = true
 		end
 	end
-	if ns.SortEntries("mounts", kept) or dropped then
+	local added = ns.AddJournalHidden(kept, query, wishOnly)
+	if ns.SortEntries("mounts", kept) or dropped or added then
 		local provider = CreateDataProvider()
-		for _, e in ipairs(kept) do provider:Insert({ index = e.index, mountID = e.id }) end
+		for _, e in ipairs(kept) do provider:Insert({ index = e.index, mountID = e.id, hidden = e.hidden }) end
 		MountJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
+	end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Journal-hidden mounts. Forever flags some mounts "leave out of the Mount Journal until learned",
+-- so a missing one never shows, even once a vendor sells it. Collector adds a row for each one you
+-- can get now in released content (ns.ObtainableNow: not Zul'Gurub's, not "no known source") and
+-- don't have, when the list shows missing mounts. Forever's flag doesn't decide; what's out does.
+-- Blizzard's row code reads its mount by list index, and these have none: each row borrows the
+-- index of a missing mount that is listed (so Blizzard draws a greyed, unclickable row), then
+-- Collector redraws it as the hidden mount and makes a click select it by mountID.
+
+local function SearchText(query)
+	if query ~= "" then return query end
+	return MountJournal.searchBox and ns.NormalizeQuery(MountJournal.searchBox:GetText()) or ""
+end
+
+-- The first listed mount the player doesn't have: what the hidden rows borrow.
+local function BorrowedIndex()
+	for index = 1, C_MountJournal.GetNumDisplayedMounts() do
+		if not select(11, C_MountJournal.GetDisplayedMountInfo(index)) then return index end
+	end
+end
+
+-- Journal-hidden mounts in the game that the player doesn't have (for the lists and the totals).
+function ns.JournalHiddenMissing()
+	local out = {}
+	for _, mountID in ipairs(ns.journalHidden or {}) do
+		local name, _, _, _, _, _, _, isFactionSpecific, faction, hideOnChar, isCollected = C_MountJournal.GetMountInfoByID(mountID)
+		if name and not isCollected and ns.ObtainableNow("mounts", mountID) then
+			out[#out + 1] = { id = mountID, name = name, isFactionSpecific = isFactionSpecific, faction = faction }
+		end
+	end
+	return out
+end
+
+function ns.AddJournalHidden(kept, query, wishOnly)
+	if not C_MountJournal.GetCollectedFilterSetting(LE_MOUNT_JOURNAL_FILTER_NOT_COLLECTED) then return false end
+	if MountJournal_GetUnusableFilter and not MountJournal_GetUnusableFilter() then return false end  -- "Usable only"
+	local borrowed = BorrowedIndex()
+	if not borrowed then return false end
+	local text, added = SearchText(query), false
+	for _, m in ipairs(ns.JournalHiddenMissing()) do
+		local keep = not (CollectorDB.hideOtherFaction and ns.IsOtherFactionMount(m.isFactionSpecific, m.faction))
+			and not (wishOnly and not ns.IsWished("mounts", m.id))
+			and ns.MatchesSearch(text, m.name, "mounts", m.id)
+		if keep then
+			kept[#kept + 1] = { index = borrowed, id = m.id, name = m.name, collected = false, favorite = false, hidden = true }
+			added = true
+		end
+	end
+	return added
+end
+
+-- Redraws a row that borrowed an index as its hidden mount, after Blizzard drew it.
+local function DrawHiddenRow(button, elementData)
+	button.collectorHidden = elementData and elementData.hidden and elementData.mountID or nil
+	if not button.collectorHidden then return end
+	local mountID = elementData.mountID
+	local name, spellID, icon, _, _, _, _, isFactionSpecific, faction = C_MountJournal.GetMountInfoByID(mountID)
+	button.name:SetText(name)
+	button.icon:SetTexture(icon)
+	button.icon:SetDesaturated(true)
+	button.icon:SetAlpha(0.25)
+	button.name:SetFontObject("GameFontDisable")
+	if button.new then button.new:Hide() end
+	if button.newGlow then button.newGlow:Hide() end
+	if button.SteadyFlightLabel then button.SteadyFlightLabel:Hide() end
+	button.spellID, button.mountID, button.active = spellID, mountID, false
+	button.DragButton:SetEnabled(false)
+	button.DragButton.ActiveTexture:Hide()
+	button.favorite:Hide()
+	if isFactionSpecific and MOUNT_FACTION_TEXTURES[faction] then
+		button.factionIcon:SetAtlas(MOUNT_FACTION_TEXTURES[faction], true)
+		button.factionIcon:Show()
+	else
+		button.factionIcon:Hide()
+	end
+	button.selected = MountJournal.selectedMountID == mountID
+	button.selectedTexture:SetShown(button.selected)
+	if not button.collectorHiddenHooked then
+		button.collectorHiddenHooked = true
+		-- Blizzard's click selects the borrowed mount; this one runs after it and selects the right one.
+		button:HookScript("OnClick", function(self, mouse)
+			if self.collectorHidden and mouse == "LeftButton" and not IsModifiedClick("CHATLINK") then
+				MountJournal_SelectByMountID(self.collectorHidden)
+			end
+		end)
+	end
+	if button.showingTooltip then MountJournalMountButton_UpdateTooltip(button) end
+end
+
+function ns.HookJournalHidden()
+	if MountJournal and MountJournal_InitMountButton then
+		hooksecurefunc("MountJournal_InitMountButton", function(button, elementData) ns.Try(DrawHiddenRow, button, elementData) end)
 	end
 end
 
