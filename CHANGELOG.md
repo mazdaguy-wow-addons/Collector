@@ -1,5 +1,11 @@
 # Collector
 
+## 1.3.0
+
+- **The mount speed chip is now "All | 40 | 60"**: All lists every mount (the default), 40 only normal-speed ones, 60 only fast ones. One side is always lit.
+- Fix: An error drawing the Black Wolf's row in the Mounts list (it showed as another mount).
+- Fix: Drop sources updated from AtlasLoot 1.7.2: more raid loot now named by boss, and the Barrow Deeps bosses (Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow, Umbrinoth).
+
 ## 1.2.0
 
 - **New "40 | 60" chip on the Mounts tab**, for mount speed: light 40 to list only normal-speed mounts (Apprentice Riding), 60 for only the fast ones (Journeyman Riding), owned or not; click the lit side again to list both. Class mounts go by their speed (Felsteed and Warhorse 40, Dreadsteed and Charger 60).

@@ -118,6 +118,9 @@ function ns.AddJournalHidden(kept, query, wishOnly)
 	return added
 end
 
+-- Blizzard's MOUNT_FACTION_TEXTURES is local to its file
+local FACTION_ICONS = { [0] = "MountJournalIcons-Horde", [1] = "MountJournalIcons-Alliance" }
+
 -- Redraws a row that borrowed an index as its hidden mount, after Blizzard drew it.
 local function DrawHiddenRow(button, elementData)
 	button.collectorHidden = elementData and elementData.hidden and elementData.mountID or nil
@@ -136,8 +139,8 @@ local function DrawHiddenRow(button, elementData)
 	button.DragButton:SetEnabled(false)
 	button.DragButton.ActiveTexture:Hide()
 	button.favorite:Hide()
-	if isFactionSpecific and MOUNT_FACTION_TEXTURES[faction] then
-		button.factionIcon:SetAtlas(MOUNT_FACTION_TEXTURES[faction], true)
+	if isFactionSpecific and FACTION_ICONS[faction] then
+		button.factionIcon:SetAtlas(FACTION_ICONS[faction], true)
 		button.factionIcon:Show()
 	else
 		button.factionIcon:Hide()
