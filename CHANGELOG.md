@@ -1,5 +1,13 @@
 # Collector
 
+## 1.4.0
+
+- **The other faction's mounts the Mount Journal leaves out now show** with "My faction" off: the game hides some faction mounts from the journal entirely (the Venomhide Ravasaur for the Alliance; the Winterspring Frostsaber and Stormpike Battle Charger for the Horde). Collector adds them, with their sources, and counts them in the totals.
+- Fix: Opening Mounts, Pets or Toys in combat could get Collector's changes blocked by the game ("AddOn tried to call the protected function"). In combat the lists now stay as Blizzard shows them, and Collector catches up when combat ends.
+- Fix: The Gray Druid Moose Mount now shows in the Mounts list, along with 12 appearances Forever released in its latest hotfix and patch (build 1.60.1.71542).
+- Fix: Grid view's scroll bar on Mounts and Pets now matches the list view's.
+- Fix: Drop sources updated from AtlasLoot 1.7.4: six more items now credited to Umbrinoth in the Barrow Deeps.
+
 ## 1.3.0
 
 - **The mount speed chip is now "All | 40 | 60"**: All lists every mount (the default), 40 only normal-speed ones, 60 only fast ones. One side is always lit.

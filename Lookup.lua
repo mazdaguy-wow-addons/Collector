@@ -11,6 +11,28 @@ function ns.Try(fn, ...)
 	return xpcall(function() return fn(unpack(args, 1, n)) end, geterrorhandler())
 end
 
+-- In combat WoW protects the mount and toy buttons. If Collector changes Blizzard's lists or buttons
+-- then, Blizzard's own code counts as Collector's and gets blocked (ADDON_ACTION_BLOCKED). So in
+-- combat Collector leaves the Collections window as Blizzard drew it, and catches up when combat ends.
+-- ns.AfterCombat(key, fn): in combat, queues fn (once per key) and returns true; else returns false.
+local queued = {}
+local waiter
+function ns.CombatEnded()
+	local todo = queued
+	queued = {}
+	for _, fn in pairs(todo) do ns.Try(fn) end
+end
+function ns.AfterCombat(key, fn)
+	if not (InCombatLockdown and InCombatLockdown()) then return false end
+	queued[key] = fn
+	if not waiter then
+		waiter = CreateFrame("Frame")
+		waiter:RegisterEvent("PLAYER_REGEN_ENABLED")
+		waiter:SetScript("OnEvent", ns.CombatEnded)
+	end
+	return true
+end
+
 -- Appearances collected / total in one category, for the class picked in the Appearances class menu.
 -- Forever's own counts ignore that menu for armor (a hunter gets every chest, cloth to plate), and the
 -- "filtered" counts only refresh for the slot on screen. So: the game's full count, minus the

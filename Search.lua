@@ -7,7 +7,8 @@
 --   unobtainable entries you haven't collected (Settings > "Hide unobtainable")
 -- The rows keep Blizzard's indexes, so selecting, summoning and dragging work as before.
 -- Mounts the journal leaves out until learned (Data.lua journalHidden: the Gray Warden Saber) are
--- added at the end while missing, when they can be had now: see "Journal-hidden mounts" below.
+-- added at the end while missing, when they can be had now: see "Journal-hidden mounts" below. So
+-- are the other faction's mounts the journal leaves out (Data.lua journalFaction), with "My faction" off.
 local _, ns = ...
 
 local queries = { mounts = "", pets = "" }
@@ -36,6 +37,7 @@ local function MyClass() return select(2, UnitClass("player")) end
 -- Mounts
 
 function ns.FilterMountList()
+	if ns.AfterCombat("mounts", ns.RefreshMountList) then return end
 	local kept, dropped = {}, false
 	local query, wishOnly = queries.mounts, CollectorDB.mountWishOnly
 	local myClass = MyClass()
@@ -89,14 +91,24 @@ local function BorrowedIndex()
 end
 
 -- Journal-hidden mounts in the game that the player doesn't have (for the lists and the totals).
-function ns.JournalHiddenMissing()
-	local out = {}
-	for _, mountID in ipairs(ns.journalHidden or {}) do
-		local name, _, _, _, _, _, _, isFactionSpecific, faction, hideOnChar, isCollected = C_MountJournal.GetMountInfoByID(mountID)
-		if name and not isCollected and ns.ObtainableNow("mounts", mountID) then
-			out[#out + 1] = { id = mountID, name = name, isFactionSpecific = isFactionSpecific, faction = faction }
-		end
+-- otherFaction: the other faction's, which "My faction" hides.
+local function AddMissing(out, seen, mountID, factionOnly)
+	if seen[mountID] then return end
+	local name, _, _, _, _, _, _, isFactionSpecific, faction, hideOnChar, isCollected = C_MountJournal.GetMountInfoByID(mountID)
+	local otherFaction = ns.IsOtherFactionMount(isFactionSpecific, faction) or (factionOnly and hideOnChar == true)
+	-- Your own faction's mounts with flag 0x4 are in the journal already
+	if factionOnly and not otherFaction then return end
+	if name and not isCollected and ns.ObtainableNow("mounts", mountID) then
+		seen[mountID] = true
+		out[#out + 1] = { id = mountID, name = name, isFactionSpecific = isFactionSpecific, faction = faction, otherFaction = otherFaction }
 	end
+end
+
+function ns.JournalHiddenMissing()
+	local out, seen = {}, {}
+	for _, mountID in ipairs(ns.journalHidden or {}) do AddMissing(out, seen, mountID, false) end
+	-- The journal leaves the other faction's flag-0x4 mounts out (the Venomhide Ravasaur for the Alliance)
+	for _, mountID in ipairs(ns.journalFaction or {}) do AddMissing(out, seen, mountID, true) end
 	return out
 end
 
@@ -106,7 +118,7 @@ function ns.AddJournalHidden(kept, query, wishOnly)
 	if not borrowed then return false end
 	local text, added, myClass = SearchText(query), false, MyClass()
 	for _, m in ipairs(ns.JournalHiddenMissing()) do
-		local keep = not (CollectorDB.hideOtherFaction and ns.IsOtherFactionMount(m.isFactionSpecific, m.faction))
+		local keep = not (CollectorDB.hideOtherFaction and m.otherFaction)
 			and not MountFilteredOut(m.id, myClass)
 			and not (wishOnly and not ns.IsWished("mounts", m.id))
 			and ns.MatchesSearch(text, m.name, "mounts", m.id)
@@ -172,6 +184,9 @@ end
 ns.petFamilyListed = {}
 
 function ns.FilterPetList()
+	if ns.AfterCombat("pets", function()
+		if PetJournal and PetJournal:IsShown() then PetJournal_UpdatePetList() end
+	end) then return end
 	local kept, dropped = {}, false
 	local query = queries.pets
 	local listed = wipe(ns.petFamilyListed)
@@ -199,7 +214,7 @@ function ns.FilterPetList()
 	if ns.SortEntries("pets", kept) or dropped then
 		local provider = CreateDataProvider()
 		for _, e in ipairs(kept) do provider:Insert({ index = e.index, petID = e.petID, speciesID = e.id }) end
-		PetJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
+		PetJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)  -- not in combat: see FilterPetList's start
 	end
 	if ns.UpdatePetChips then ns.UpdatePetChips() end
 end

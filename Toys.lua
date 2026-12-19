@@ -203,7 +203,8 @@ function Redraw()
 		local blizzard = ToyBox.iconsFrame["spellButton" .. slot]
 		if blizzard then
 			blizzard:SetAlpha(extraPage > 0 and 0 or 1)
-			blizzard:EnableMouse(extraPage == 0)
+			-- protected in combat (they use toys): done when combat ends
+			if not ns.AfterCombat("toys", Redraw) then blizzard:EnableMouse(extraPage == 0) end
 		end
 		local b = buttons[slot]
 		if itemID then

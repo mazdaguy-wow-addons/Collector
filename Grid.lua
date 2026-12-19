@@ -254,7 +254,10 @@ local function NewGrid(kind, journal)
 	local box = CreateFrame("Frame", nil, journal, "WowScrollBoxList")
 	box:SetFrameStrata("HIGH")
 	box:SetAllPoints(journal.ScrollBox)
-	local bar = CreateFrame("EventFrame", nil, journal, "WowTrimScrollBar")
+	-- The same scroll bar as the list's own: the Pet Journal's is a MinimalScrollBar; a WowTrimScrollBar
+	-- has a Backplate, a MinimalScrollBar doesn't
+	local template = journal.ScrollBar and journal.ScrollBar.Backplate and "WowTrimScrollBar" or "MinimalScrollBar"
+	local bar = CreateFrame("EventFrame", nil, journal, template)
 	bar:SetFrameStrata("HIGH")
 	bar:SetPoint("TOPLEFT", journal.ScrollBar, "TOPLEFT")
 	bar:SetPoint("BOTTOMLEFT", journal.ScrollBar, "BOTTOMLEFT")

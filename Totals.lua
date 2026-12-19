@@ -36,7 +36,7 @@ local function MountTotals()
 	-- Missing mounts the journal leaves out until learned, that are in the game (Search.lua)
 	if ns.JournalHiddenMissing then
 		for _, m in ipairs(ns.JournalHiddenMissing()) do
-			if not counted[m.id] and not (hideOther and ns.IsOtherFactionMount(m.isFactionSpecific, m.faction)) then
+			if not counted[m.id] and not (hideOther and m.otherFaction) then
 				total = total + 1
 			end
 		end

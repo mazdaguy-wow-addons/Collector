@@ -665,6 +665,36 @@ end''')()
 expect('Journal-hidden: the Gray Warden Saber is added at the end, borrowing the missing mount\'s index', hidden[0:4] == (3, 3117, True, 2), hidden)
 expect('Journal-hidden: the row is redrawn as the saber and a click selects it', hidden[4:7] == ('Gray Warden Saber Mount', 3117, 3117), hidden)
 expect('Journal-hidden: not added when the list shows collected mounts only', hidden[7] == 0, hidden)
+# The other faction's flag-0x4 mounts: the journal leaves the Venomhide Ravasaur (311, Horde) out for an
+# Alliance character. Collector adds it with "My faction" off, not with it on, and skips the Frostsaber
+# (55, Alliance), which the journal lists already.
+faction = lua.eval('''function()
+  local byID = C_MountJournal.GetMountInfoByID
+  C_MountJournal.GetMountInfoByID = function(id)
+    if id == 311 then return "Venomhide Ravasaur", 64659, 5, false, false, 0, false, true, 0, true, false, 311 end
+    if id == 55 then return "Winterspring Frostsaber", 17229, 5, false, false, 0, false, true, 1, false, false, 55 end
+    return byID(id)
+  end
+  ns.journalFaction = { 55, 311 }
+  notCollectedShown = true
+  local function ids()
+    MountJournal.ScrollBox.provider = nil
+    ns.FilterMountList()
+    local out = {}
+    for _, e in ipairs(MountJournal.ScrollBox.provider and MountJournal.ScrollBox.provider.items or {}) do
+      if e.hidden then out[#out + 1] = e.mountID end
+    end
+    return table.concat(out, ",")
+  end
+  CollectorDB.hideOtherFaction = false; local off = ids()
+  CollectorDB.hideOtherFaction = true; local on = ids()
+  CollectorDB.hideOtherFaction = false
+  ns.journalFaction = nil
+  C_MountJournal.GetMountInfoByID = byID
+  return off, on
+end''')()
+expect('Other faction: the Venomhide Ravasaur is added with "My faction" off, not with it on; the Frostsaber is not doubled',
+       faction == ('3117,311', '3117'), faction)
 lua.execute('C_PetJournal = C_PetJournal or {}')
 expect('Not obtainable now: the Qiraji tanks (Ahn\'Qiraj closed) are hidden; Jubjub (a source "not confirmed") is not',
        (ns.NotObtainableNow('mounts', 117), ns.NotObtainableNow('mounts', 87), ns.NotObtainableNow('pets', 106)) == (True, False, False))
@@ -690,6 +720,22 @@ expect('40 | 60: 60 lists the Gray Warden Saber (fast), 40 doesn\'t', usable[0:2
 expect('Usable only: keeps the saber (no class), drops the Felsteed for a mage, keeps it for a warlock', usable[2:5] == (3117, True, False), usable)
 expect('Speeds: Prideclaw 60, Brown Horse 40, Felsteed 40, Dreadsteed 60, the Veteran\'s companion both (0)',
        (ns.mountRiding[3111], ns.mountRiding[6], ns.mountRiding[17], ns.mountRiding[83], ns.mountRiding[3130]) == (60, 40, 40, 60, 0))
+combat = lua.eval('''function()
+  notCollectedShown = true
+  local refreshed = 0
+  local real = ns.RefreshMountList
+  ns.RefreshMountList = function() refreshed = refreshed + 1 end
+  InCombatLockdown = function() return true end
+  MountJournal.ScrollBox.provider = nil
+  ns.FilterMountList(); ns.FilterMountList()
+  local touched = MountJournal.ScrollBox.provider ~= nil
+  InCombatLockdown = function() return false end
+  ns.CombatEnded()
+  ns.CombatEnded()
+  ns.RefreshMountList = real
+  return touched, refreshed
+end''')()
+expect('In combat: the mount list is left as Blizzard drew it, and redone once when combat ends', combat == (False, 1), combat)
 expect('Obtainable now: Gray Warden Saber (Watchers vendor) yes, Swift Zulian Tiger (Zul\'Gurub closed) and Riding Turtle (no known source) no',
        (ns.ObtainableNow('mounts', 3117), ns.ObtainableNow('mounts', 111), ns.ObtainableNow('mounts', 125)) == (True, False, False))
 

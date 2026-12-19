@@ -3,6 +3,7 @@
 What it records, by the IDs the Collections window uses:
   mounts      mountID -> items that teach the mount's spell
   journal_hidden mounts the Mount Journal leaves out until learned
+  journal_faction mounts the Mount Journal leaves out for the other faction (the Venomhide Ravasaur for the Alliance)
   mount_riding mountID -> its speeds: [40] normal, [60] fast, [40, 60] scales
   pets        speciesID -> items that teach or summon the pet
   toys        toy itemIDs
@@ -89,6 +90,8 @@ def main():
     mount_names = {int(r['ID']): r['Name_lang'] for r in mount_rows}  # English: generate_data.py groups them by family
     # Mount flag 0x40: the Mount Journal leaves it out until learned (Collector lists it itself)
     journal_hidden = sorted(int(r['ID']) for r in mount_rows if int(r['Flags'] or 0) & 0x40)
+    # Mount flag 0x4: the Mount Journal leaves it out when the player's faction doesn't match
+    journal_faction = sorted(int(r['ID']) for r in mount_rows if int(r['Flags'] or 0) & 0x4)
     # Each mount's speed: 40 normal (Apprentice Riding), 60 fast (Journeyman), from its type's capabilities
     # (their speed aura: "Standard" or "Epic Ground Mount"); a mount that scales has both
     aura_names = {r['ID']: r['Name_lang'] for r in table('SpellName')}
@@ -195,7 +198,7 @@ def main():
     wanted_rep = {i: v for i, v in reputation.items() if i in wanted}
     data = {'boe': boe, 'reputation': wanted_rep, 'factions': factions, 'item_sets': item_sets,
             'instances': instances, 'instance_areas': instance_areas,
-            'build': build, 'mounts': mounts, 'mount_names': mount_names, 'journal_hidden': journal_hidden, 'mount_riding': mount_riding, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
+            'build': build, 'mounts': mounts, 'mount_names': mount_names, 'journal_hidden': journal_hidden, 'journal_faction': journal_faction, 'mount_riding': mount_riding, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
             'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor,
             'hotfix_items': [i for i in hotfixed if i in wanted],
             'item_names': item_names, 'item_look': item_look}

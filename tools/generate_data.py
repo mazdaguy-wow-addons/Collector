@@ -366,6 +366,8 @@ def main(addons, out):
         for k in sorted(mounts): f.write('  [%d] = %s,\n' % (k, lua_list(mounts[k])))
         f.write('}\n\n-- mounts the Mount Journal leaves out until learned: Collector adds them to the list\n'
                 'ns.journalHidden = %s\n' % lua_list(game.get('journal_hidden', [])))
+        f.write('-- mounts the Mount Journal leaves out for the other faction: Collector adds them unless "My faction" is on\n'
+                'ns.journalFaction = %s\n' % lua_list(game.get('journal_faction', [])))
         riding = {int(k): v for k, v in game.get('mount_riding', {}).items() if v}
         riding = {k: (v[0] if len(v) == 1 else 0) for k, v in riding.items()}  # 0: it scales, both speeds
         # Class mounts (the game's ClassMask covers only some of them): "Usable only" hides other classes'
