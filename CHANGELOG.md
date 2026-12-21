@@ -1,5 +1,9 @@
 # Collector
 
+## 1.4.1
+
+- Fix: Clicking a mount the Mount Journal hides (like the Venomhide Ravasaur) could select another mount and jump the list to it.
+
 ## 1.4.0
 
 - **The other faction's mounts the Mount Journal leaves out now show** with "My faction" off: the game hides some faction mounts from the journal entirely (the Venomhide Ravasaur for the Alliance; the Winterspring Frostsaber and Stormpike Battle Charger for the Horde). Collector adds them, with their sources, and counts them in the totals.

@@ -624,7 +624,18 @@ local function rowstub()
   local b = { name = part(), icon = part(), new = part(), newGlow = part(), favorite = part(), factionIcon = part(),
     selectedTexture = part(), DragButton = part() }
   b.DragButton.ActiveTexture = part()
-  b.HookScript = function(self, what, fn) self.onClick = fn end
+  b.scripts = {}
+  b.HookScript = function(self, what, fn) self.scripts[what] = fn end
+  -- A click as the game runs it: PreClick, Blizzard's MountListItem_OnClick, then hooks on OnClick.
+  -- Selecting a mount whose row is off screen scrolls the list, which reuses the clicked row.
+  b.click = function(self)
+    if self.scripts.PreClick then self.scripts.PreClick(self, "LeftButton") end
+    if self.spellID ~= MountJournal.selectedSpellID then
+      borrowedSelected = true
+      self.collectorHidden = nil
+    end
+    if self.scripts.OnClick then self.scripts.OnClick(self, "LeftButton") end
+  end
   return b
 end
 hiddenRow = rowstub()
@@ -638,7 +649,8 @@ function MountJournal_InitMountButton() end
 function MountJournal_UpdateMountList() end
 function IsModifiedClick() return false end
 selectedByID = nil
-function MountJournal_SelectByMountID(id) selectedByID = id end
+borrowedSelected = false
+function MountJournal_SelectByMountID(id) selectedByID = id; MountJournal.selectedMountID, MountJournal.selectedSpellID = id, 900 + id end
 MOUNT_FACTION_TEXTURES = {}
 local names = { [3115] = "Black Warden Saber Mount", [3117] = "Gray Warden Saber Mount" }
 C_MountJournal.GetNumDisplayedMounts = function() return #mountList end
@@ -655,15 +667,17 @@ hidden = lua.eval('''function()
   local items = MountJournal.ScrollBox.provider.items
   local last = items[#items]
   MountJournal_InitMountButton(hiddenRow, last)
-  hiddenRow:onClick("LeftButton")
+  local drawn = hiddenRow.collectorHidden
+  hiddenRow:click()
   notCollectedShown = false
   MountJournal.ScrollBox.provider = nil
   ns.FilterMountList()
   local hiddenWhenCollectedOnly = MountJournal.ScrollBox.provider and #MountJournal.ScrollBox.provider.items or 0
-  return #items, last.mountID, last.hidden, last.index, hiddenRow.name.text, hiddenRow.collectorHidden, selectedByID, hiddenWhenCollectedOnly
+  return #items, last.mountID, last.hidden, last.index, hiddenRow.name.text, drawn, selectedByID, hiddenWhenCollectedOnly, borrowedSelected
 end''')()
 expect('Journal-hidden: the Gray Warden Saber is added at the end, borrowing the missing mount\'s index', hidden[0:4] == (3, 3117, True, 2), hidden)
 expect('Journal-hidden: the row is redrawn as the saber and a click selects it', hidden[4:7] == ('Gray Warden Saber Mount', 3117, 3117), hidden)
+expect('Journal-hidden: a click never selects the borrowed mount (the list would jump to it)', hidden[8] is False, hidden)
 expect('Journal-hidden: not added when the list shows collected mounts only', hidden[7] == 0, hidden)
 # The other faction's flag-0x4 mounts: the journal leaves the Venomhide Ravasaur (311, Horde) out for an
 # Alliance character. Collector adds it with "My faction" off, not with it on, and skips the Frostsaber

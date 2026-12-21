@@ -161,8 +161,9 @@ local function DrawHiddenRow(button, elementData)
 	button.selectedTexture:SetShown(button.selected)
 	if not button.collectorHiddenHooked then
 		button.collectorHiddenHooked = true
-		-- Blizzard's click selects the borrowed mount; this one runs after it and selects the right one.
-		button:HookScript("OnClick", function(self, mouse)
+		-- Blizzard's click would select the borrowed mount and scroll the list to it. Selecting the right
+		-- one just before makes Blizzard's click see it's already selected, and do nothing.
+		button:HookScript("PreClick", function(self, mouse)
 			if self.collectorHidden and mouse == "LeftButton" and not IsModifiedClick("CHATLINK") then
 				MountJournal_SelectByMountID(self.collectorHidden)
 			end
