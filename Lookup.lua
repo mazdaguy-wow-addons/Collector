@@ -11,9 +11,9 @@ function ns.Try(fn, ...)
 	return xpcall(function() return fn(unpack(args, 1, n)) end, geterrorhandler())
 end
 
--- In combat WoW protects the mount and toy buttons. If Collector changes Blizzard's lists or buttons
--- then, Blizzard's own code counts as Collector's and gets blocked (ADDON_ACTION_BLOCKED). So in
--- combat Collector leaves the Collections window as Blizzard drew it, and catches up when combat ends.
+-- In combat WoW protects a few of the Collections window's buttons (the toys, Mounts' "Summon Random"):
+-- changing them then gets blocked (ADDON_ACTION_BLOCKED). Those few changes wait until combat ends;
+-- the lists themselves aren't protected and keep working.
 -- ns.AfterCombat(key, fn): in combat, queues fn (once per key) and returns true; else returns false.
 local queued = {}
 local waiter

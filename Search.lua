@@ -37,7 +37,6 @@ local function MyClass() return select(2, UnitClass("player")) end
 -- Mounts
 
 function ns.FilterMountList()
-	if ns.AfterCombat("mounts", ns.RefreshMountList) then return end
 	local kept, dropped = {}, false
 	local query, wishOnly = queries.mounts, CollectorDB.mountWishOnly
 	local myClass = MyClass()
@@ -185,9 +184,6 @@ end
 ns.petFamilyListed = {}
 
 function ns.FilterPetList()
-	if ns.AfterCombat("pets", function()
-		if PetJournal and PetJournal:IsShown() then PetJournal_UpdatePetList() end
-	end) then return end
 	local kept, dropped = {}, false
 	local query = queries.pets
 	local listed = wipe(ns.petFamilyListed)
@@ -215,7 +211,7 @@ function ns.FilterPetList()
 	if ns.SortEntries("pets", kept) or dropped then
 		local provider = CreateDataProvider()
 		for _, e in ipairs(kept) do provider:Insert({ index = e.index, petID = e.petID, speciesID = e.id }) end
-		PetJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)  -- not in combat: see FilterPetList's start
+		PetJournal.ScrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
 	end
 	if ns.UpdatePetChips then ns.UpdatePetChips() end
 end
@@ -272,8 +268,24 @@ local function SearchTip(box, what)
 	box:HookScript("OnLeave", GameTooltip_Hide)
 end
 
+-- Filtering works in combat: the list rows aren't protected. One thing on the Mounts tab is: opening
+-- it, Blizzard shows or hides its "Summon Random" button right after filling the list, and since
+-- Collector filled that list before, the call counts as Collector's and gets blocked in combat
+-- (ADDON_ACTION_BLOCKED, Frame:SetShown). Forever never shows that button, so the call changes
+-- nothing: it's left out in combat and made when combat ends.
+local function GuardSummonRandom()
+	local frame = MountJournal.SummonRandomFavoriteSpellFrame
+	local update = frame and frame.UpdateVisibility
+	if not update then return end
+	frame.UpdateVisibility = function(self)
+		if ns.AfterCombat("summonRandom", function() update(self) end) then return end
+		update(self)
+	end
+end
+
 function ns.HookSearch()
 	if MountJournal then
+		GuardSummonRandom()
 		hooksecurefunc("MountJournal_UpdateMountList", function() ns.Try(ns.FilterMountList) end)
 		MountJournal.searchBox:HookScript("OnTextChanged", function(box) ns.Try(MountSearch, box) end)
 		SearchTip(MountJournal.searchBox, "mount")

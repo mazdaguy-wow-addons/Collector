@@ -735,21 +735,31 @@ expect('Usable only: keeps the saber (no class), drops the Felsteed for a mage, 
 expect('Speeds: Prideclaw 60, Brown Horse 40, Felsteed 40, Dreadsteed 60, the Veteran\'s companion both (0)',
        (ns.mountRiding[3111], ns.mountRiding[6], ns.mountRiding[17], ns.mountRiding[83], ns.mountRiding[3130]) == (60, 40, 40, 60, 0))
 combat = lua.eval('''function()
-  notCollectedShown = true
-  local refreshed = 0
-  local real = ns.RefreshMountList
-  ns.RefreshMountList = function() refreshed = refreshed + 1 end
+  local calls = 0
+  MountJournal.SummonRandomFavoriteSpellFrame = { UpdateVisibility = function() calls = calls + 1 end }
+  local frame = MountJournal.SummonRandomFavoriteSpellFrame
+  local hook = hooksecurefunc
+  hooksecurefunc = function() end
+  local box = MountJournal.searchBox
+  ns.HookSearch()
+  hooksecurefunc = hook
   InCombatLockdown = function() return true end
+  notCollectedShown = true
   MountJournal.ScrollBox.provider = nil
-  ns.FilterMountList(); ns.FilterMountList()
-  local touched = MountJournal.ScrollBox.provider ~= nil
+  ns.FilterMountList()
+  local filtered = MountJournal.ScrollBox.provider ~= nil
+  frame:UpdateVisibility()
+  frame:UpdateVisibility()
+  local during = calls
   InCombatLockdown = function() return false end
   ns.CombatEnded()
   ns.CombatEnded()
-  ns.RefreshMountList = real
-  return touched, refreshed
+  local after = calls
+  frame:UpdateVisibility()
+  return filtered, during, after, calls
 end''')()
-expect('In combat: the mount list is left as Blizzard drew it, and redone once when combat ends', combat == (False, 1), combat)
+expect('In combat: the mount list is still filtered', combat[0] is True, combat)
+expect('In combat: Blizzard\'s protected Summon Random call waits, and runs once when combat ends', combat[1:4] == (0, 1, 2), combat)
 expect('Obtainable now: Gray Warden Saber (Watchers vendor) yes, Swift Zulian Tiger (Zul\'Gurub closed) and Riding Turtle (no known source) no',
        (ns.ObtainableNow('mounts', 3117), ns.ObtainableNow('mounts', 111), ns.ObtainableNow('mounts', 125)) == (True, False, False))
 

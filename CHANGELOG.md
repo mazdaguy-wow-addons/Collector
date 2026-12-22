@@ -1,5 +1,12 @@
 # Collector
 
+## 1.4.2
+
+- Fix: The filters, search, sorting and wishlist on Mounts and Pets work in combat again.
+- Fix: Opening the Mounts tab in combat could still show "Collector has been blocked".
+- Fix: Drop sources updated from AtlasLoot: 13 Barrow Deeps items now name the boss that drops them, and one moved from Sonya Darkhallow to Del'lynar Songwood.
+- Fix: Drop sources updated from QuestieDB 1.1.16 and AtlasLoot: 186 more appearance items now show where they drop, and the Gift of Cenarius toy shows the creatures that drop it instead of "No known source".
+
 ## 1.4.1
 
 - Fix: Clicking a mount the Mount Journal hides (like the Venomhide Ravasaur) could select another mount and jump the list to it.
