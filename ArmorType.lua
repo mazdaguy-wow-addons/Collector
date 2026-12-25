@@ -39,7 +39,7 @@ function ns.FilterArmorType(list, category)
 	local kept = 0
 	for i = 1, #list do
 		local v = list[i]
-		if TypeOf(v.visualID) == t then
+		if TypeOf(v.collectorVisualID or v.visualID) == t then  -- (a look HiddenLooks.lua adds: its own)
 			kept = kept + 1
 			list[kept] = v
 		end

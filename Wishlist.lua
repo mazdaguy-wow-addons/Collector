@@ -251,7 +251,7 @@ function ns.UpdateWardrobeStars()
 	local looks = WishedLooks()
 	for _, model in ipairs(wardrobeItems.Models) do
 		local v = model.visualInfo
-		local wished = v and not v.isCollected and looks[v.visualID]
+		local wished = v and not v.isCollected and looks[v.collectorVisualID or v.visualID]
 		if wished and not model.collectorStar then
 			model.collectorStar = model:CreateTexture(nil, "OVERLAY", nil, 7)
 			model.collectorStar:SetTexture(ns.WISH_ICON)

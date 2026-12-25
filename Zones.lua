@@ -56,8 +56,6 @@ local function KeysOf(itemIDs, into)
 end
 
 local function Add(m, key, kind, id)
-	-- looks the Appearances tab doesn't list: left out, so the two match (Data.lua notInWardrobe)
-	if kind == "appearances" and ns.notInWardrobe and ns.notInWardrobe[id] then return end
 	local index = indexes[m]
 	local entry = index[key]
 	if not entry then
@@ -390,6 +388,10 @@ local function EntryDetail(data, collected)
 		data.places = ns.PlacesOf(items)
 		local lines = ns.SourceLines(items)
 		if lines and lines[1] then parts[#parts + 1] = lines[1] end
+	end
+	-- in the game, but Forever's Appearances tab doesn't list its look (Data.lua notInWardrobe)
+	if data.kind == "appearances" and ns.notInWardrobe and ns.notInWardrobe[data.id] then
+		parts[#parts + 1] = "|cff999999Not in the Appearances tab|r"
 	end
 	return #parts > 0 and table.concat(parts, "   ") or nil
 end

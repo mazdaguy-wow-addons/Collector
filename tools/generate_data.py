@@ -142,7 +142,7 @@ MOUNT_FAMILIES = [
     ('Undead horses', r'skeletal|deathcharger'),
     ('Wolves', r'wolf|howler'),
     ('Rams', r'\bram\b|stormpike battle charger'),  # the Stormpike charger is a ram, not a horse
-    ('Cats', r'saber|tiger|prideclaw'),
+    ('Cats', r'saber|tiger|prideclaw|prowler'),  # Shadowsong Prowler (was Gray Warden Saber)
     ('Raptors', r'raptor|ravasaur'),
     ('Mechanostriders', r'mechanostrider|battlestrider'),
     ('Kodos', r'kodo'),
@@ -150,7 +150,7 @@ MOUNT_FAMILIES = [
     ('Qiraji tanks', r'qiraji'),
     ('Turtles', r'turtle'),
     ('Devilsaurs', r'devilsaur'),
-    ('Elk and moose', r'stag|moose'),
+    ('Elk and moose', r'stag|moose|groverunner'),  # Mossmane Groverunner (was Gray Druid Moose)
     ('Bears', r'\bbear\b'),
     ('Horses', r'horse|stallion|mare|palomino|steed|charger|pinto'),
 ]
@@ -178,22 +178,28 @@ def load_probe(addons):
 def load_wardrobe_check(addons, tools):
     """The in-game wardrobe check's answers ({itemID: 'shown' / 'other' / 'hidden' / 'none'}, from
     /collector wardrobe in a dev build). Read from SavedVariables and kept in tools/wardrobe_check.json,
-    which is used when SavedVariables doesn't have them."""
+    which keeps every answer so far: new answers replace old ones for the items checked again (a
+    scan by a build that leaves notInWardrobe out of the Checklists didn't check those again), but
+    'hidden' never replaces 'shown' or 'other': the tab's lists change with its state (class menu,
+    slot, head views), so a look any scan found listed is listed. A look Forever really takes out of
+    the tab has to be set to 'hidden' in wardrobe_check.json by hand."""
     import glob
     saved = os.path.join(tools, 'wardrobe_check.json')
     check = {}
+    if os.path.exists(saved):
+        check = {int(k): v for k, v in json.load(open(saved, encoding='utf-8')).items()}
     wtf = os.path.join(addons, '..', '..', 'WTF', 'Account', '*', 'SavedVariables', 'Collector.lua')
     for path in glob.glob(wtf):
         text = open(path, encoding='utf-8', errors='replace').read()
         m = re.search(r'\["wardrobe"\] = \{(.*?)\n\s*\}', text, re.S)
         if m:
             for item, value in re.findall(r'\[(\d+)\] = "(\w+)"', m.group(1)):
+                if value == 'hidden' and check.get(int(item)) in ('shown', 'other'):
+                    continue
                 check[int(item)] = value
     if check:
         with open(saved, 'w', encoding='utf-8', newline='\n') as out:
             json.dump({str(k): v for k, v in sorted(check.items())}, out, indent=0)
-    elif os.path.exists(saved):
-        check = {int(k): v for k, v in json.load(open(saved, encoding='utf-8')).items()}
     return check
 
 
@@ -399,11 +405,19 @@ def main(addons, out):
         f.write('-- items Forever hasn\'t released: the client has no data for them\nns.unreleased = { %s }\n\n'
                 % ', '.join('[%d] = true' % i for i in unreleased))
         # Appearance items whose look Forever's Appearances tab doesn't list (the in-game wardrobe
-        # check): the Checklists leave them out, to match the tab. Raids not yet open, mostly.
+        # check): the Checklists list them with a note. Raids not yet open, mostly.
         wardrobe = load_wardrobe_check(addons, tools)
         not_listed = sorted(i for i, v in wardrobe.items() if v in ('hidden', 'none'))
-        f.write('-- appearance items the Appearances tab doesn\'t list (in-game check): left out of the Checklists\n'
+        f.write('-- appearance items the Appearances tab doesn\'t list (in-game check): the Checklists list them with a note\n'
                 'ns.notInWardrobe = { %s }\n\n' % ', '.join('[%d] = true' % i for i in not_listed))
+        # ... and of those, the ones with a look (released): Collector adds them to the tab itself.
+        # The game can't tell an item's source or category before it has loaded the item.
+        item_source, item_category, item_look_ids = game.get('item_source', {}), game.get('item_category', {}), game.get('item_look', {})
+        hidden_looks = [(i, item_source[str(i)], int(item_look_ids[str(i)]), item_category[str(i)])
+                        for i, v in sorted(wardrobe.items()) if v == 'hidden' and i not in unreleased_set
+                        and str(i) in item_source and str(i) in item_category and str(i) in item_look_ids]
+        f.write('-- [itemID] = { sourceID, appearanceID, category }: looks the Appearances tab leaves out, that Collector adds\n'
+                'ns.hiddenLooks = { %s }\n\n' % ', '.join('[%d] = { %d, %d, %d }' % h for h in hidden_looks))
         # Names of the items the Appearances tab shows but can't name (no row in the client's item
         # table): { [itemID] = { name, quality } }.
         # Every item sharing a look the tab shows (its tooltip lists them), not just the listed ones;

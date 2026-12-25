@@ -28,6 +28,7 @@ FilterButton.lua
 Chips.lua
 Sort.lua
 AppearanceSearch.lua
+HiddenLooks.lua
 Search.lua
 Panels.lua
 Zones.lua

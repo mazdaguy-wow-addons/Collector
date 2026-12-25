@@ -302,7 +302,14 @@ look = lua.eval('''(function()
   return tostring(a) .. "," .. tostring(b)
 end)()''')
 expect('Appearances: a look collected from another item counts (Assassin\'s Blade via Skilled Fighting Blade)', look == 'true,false', look)
-expect('Checklists leave out looks the Appearances tab lacks', lua.eval('ns.notInWardrobe[19293] == true and not ns.notInWardrobe[1935]'), '')
+expect('Data marks looks the Appearances tab lacks', lua.eval('ns.notInWardrobe[1488] == true and not ns.notInWardrobe[1935]'), '')
+_, inst_index = mode_names('instances')
+rfk_entry = inst_index[key['Razorfen Kraul']] if 'Razorfen Kraul' in key else None
+rfk = list(rfk_entry['appearances'].values()) if rfk_entry else None
+expect("Checklists list items in the game whose look the Appearances tab lacks (Avenger's Armor in Razorfen Kraul)", rfk is not None and 1488 in rfk, rfk and len(rfk))
+_, wd_index = mode_names('worldDrops')
+wd = [i for e in wd_index.values() for i in e['appearances'].values()]
+expect('... and world drops (Bow of Searing Arrows)', 2825 in wd, len(wd))
 expect('Places: SFK trash item is "Trash mobs (Shadowfang Keep)", not Silverpine', sfk == 'Trash mobs (Shadowfang Keep)@0', sfk)
 
 # Wishlist: appearances (an item with the look) go through the same functions as mounts, pets, toys.
@@ -491,6 +498,7 @@ GameTooltip = { GetOwner = function() return true end, Show = function() end,
 ''')
 try:
     load('AppearanceSearch.lua')('Collector', ns)
+    load('HiddenLooks.lua')('Collector', ns)
     load('Collector.lua')('Collector', ns)
     lua.execute('''
       C_TransmogCollection.GetAllAppearanceSources = function() return { 160429, 156526 } end
@@ -552,6 +560,73 @@ try:
       return #other.filteredVisualsList
     end)()''')
     expect('Appearance search works in a slot not opened yet', anyslot == 1, anyslot)
+    # looks the tab leaves out (HiddenLooks.lua): Avenger's Armor and Double Link Tunic share one
+    hl = lua.eval('''(function()
+      local box = { text = "", GetText = function(self) return self.text end }
+      WardrobeCollectionFrame = { SearchBox = box }
+      C_TransmogCollection.GetCollectedShown = function() return true end
+      local missing = true
+      C_TransmogCollection.GetUncollectedShown = function() return missing end
+      C_TransmogCollection.PlayerHasTransmog = function() return false end
+      C_TransmogCollection.GetItemInfo = function() end
+      C_Item.RequestLoadItemDataByID = function() end
+      local nameOf = C_Item.GetItemNameByID
+      C_Item.GetItemNameByID = function(id) if id == 1488 then return "Avenger's Armor" end end
+      local function Run(category, list)
+        local items = { activeCategory = category, visualsList = { { visualID = 70000 } },
+          transmogLocation = { IsAppearance = function() return true end }, filteredVisualsList = list or {} }
+        ns.AddHiddenLooks(items)
+        return items
+      end
+      local out = {}
+      local items = Run(4)
+      local tile
+      for _, v in ipairs(items.filteredVisualsList) do if v.collectorVisualID == 63510 then tile = v end end
+      out.added = tile and not tile.isCollected and table.concat(tile.collectorItems, ",") or "none"
+      out.borrowed = tile and tile.visualID == 70000 and tile.collectorSourceID == 156336 and tile.canDisplayOnPlayer
+      out.once = #Run(4, { { visualID = 63510, isCollected = false } }).filteredVisualsList
+        == #items.filteredVisualsList   -- already listed: not added again
+      out.otherSlot = (function() for _, v in ipairs(Run(1).filteredVisualsList) do if v.collectorVisualID == 63510 then return true end end return false end)()
+      box.text = "avenger"
+      local found = Run(4).filteredVisualsList
+      out.search = #found >= 1 and found[1].collectorVisualID == 63510
+      box.text = "zzzz"
+      out.searchNone = #Run(4).filteredVisualsList
+      box.text = ""
+      missing = false
+      out.collectedOnly = #Run(4).filteredVisualsList
+      missing = true
+      C_Transmog = { IsAtTransmogNPC = function() return true end }
+      out.npc = #Run(4).filteredVisualsList
+      C_Transmog = nil
+      -- after Blizzard draws the borrowed look: the tile's own item, camera, no "New"
+      local hook = hooksecurefunc
+      hooksecurefunc = function(t, k, f) local o = t[k]; t[k] = function(...) o(...); f(...) end end
+      C_TransmogCollection.GetAppearanceCameraIDBySource = function(s) return s == 156336 and 1939 or 0 end
+      C_TransmogCollection.GetCategoryInfo = function() return "Chest", false end
+      Model_ApplyUICamera = function(m, c) m.applied = c end
+      CreateFrame = CreateFrame or function() return setmetatable({}, { __index = function() return function() end end }) end
+      local tried
+      local model = { IsShown = function() return true end, TryOn = function(_, s) tried = s end,
+        GetFrameLevel = function() return 1 end, NewString = { Hide = function(s) s.hidden = true end }, NewGlow = { Hide = function() end } }
+      local frame = Run(4)
+      frame.Models = { model }
+      frame.UpdateItems = function(self) model.visualInfo = self.filteredVisualsList[1] end
+      for k, v in ipairs(frame.filteredVisualsList) do if v.collectorVisualID == 63510 then frame.filteredVisualsList[1] = v end end
+      WardrobeCollectionFrame = { SearchBox = box, ItemsCollectionFrame = frame }
+      ns.HookHiddenLooks()
+      frame:UpdateItems()
+      out.drawn = tried == 156336 and model.applied == 1939 and model.cameraID == 1939 and model.NewString.hidden
+      hooksecurefunc, C_Item.GetItemNameByID = hook, nameOf
+      WardrobeCollectionFrame = nil
+      return out
+    end)()''')
+    expect("Appearances tab: Avenger's Armor's look added as a missing tile, with Double Link Tunic", hl['added'] == '1488,1717', hl['added'])
+    expect("... Blizzard's code reads a listed look, Collector keeps the item's own (source 156336)", hl['borrowed'], hl['borrowed'])
+    expect('... not twice, not in another slot', hl['once'] and not hl['otherSlot'], (hl['once'], hl['otherSlot']))
+    expect('... found by the search, and not by another search', hl['search'] and hl['searchNone'] == 0, (hl['search'], hl['searchNone']))
+    expect('... not with "Collected" only, not at the transmogrifier', hl['collectedOnly'] == 0 and hl['npc'] == 0, (hl['collectedOnly'], hl['npc']))
+    expect('... drawn again with its own item and camera, no "New" glow', hl['drawn'], hl['drawn'])
 except Exception as e:
     failures += 1
     print('FAIL Appearance tooltip test could not run:', str(e)[:300])

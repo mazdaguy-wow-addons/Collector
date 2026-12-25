@@ -289,8 +289,11 @@ function ns.SortAppearances(visuals, category, location)
 	local dates = CollectorDB.collectedAt and CollectorDB.collectedAt.appearances or {}
 	local keys = {}
 	for _, v in ipairs(visuals) do
+		-- nil: not loaded yet, last (a look the tab leaves out: its item's name, HiddenLooks.lua)
+		local name
+		if v.collectorSourceID then name = v.collectorName else name = VisualName(v.visualID, category, location) end
 		keys[v] = {
-			name = VisualName(v.visualID, category, location),  -- nil: not loaded yet, last
+			name = name,
 			when = v.isCollected and dates[v.visualID] or 0,
 		}
 	end

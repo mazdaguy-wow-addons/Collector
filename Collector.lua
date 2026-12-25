@@ -66,6 +66,7 @@ local function HookAppearances()
 		hooksecurefunc(items, "SortVisuals", function(self)
 			if self.filteredVisualsList then
 				if ns.ExtendAppearanceSearch then ns.Try(ns.ExtendAppearanceSearch, self) end
+				if ns.AddHiddenLooks then ns.Try(ns.AddHiddenLooks, self) end
 				if ns.FilterArmorType then ns.FilterArmorType(self.filteredVisualsList, self:GetActiveCategory()) end
 				if not (ns.SortAppearances and ns.SortAppearances(self.filteredVisualsList, self.activeCategory, self.transmogLocation)) then
 					table.sort(self.filteredVisualsList, ns.CompareAppearance)
@@ -77,6 +78,7 @@ local function HookAppearances()
 	if ns.HookAppearanceSort then ns.HookAppearanceSort() end
 	if ns.HookAppearanceSearch then ns.HookAppearanceSearch() end
 	if ns.HookAppearanceWishlist then ns.HookAppearanceWishlist() end
+	if ns.HookHiddenLooks then ns.HookHiddenLooks() end
 
 	hooksecurefunc(frame, "SetAppearanceTooltip", function(self, _, sources, primarySourceID)
 		if not (sources and #sources > 0 and GameTooltip:GetOwner()) then return end

@@ -131,6 +131,10 @@
 "Flanged Mace",
 1
 ],
+"767": [
+"Long Bo Staff",
+1
+],
 "768": [
 "Lumberjack Axe",
 1
@@ -303,6 +307,10 @@
 "Compact Hammer",
 2
 ],
+"1010": [
+"Gnarled Short Staff",
+1
+],
 "1011": [
 "Sharp Axe",
 1
@@ -317,6 +325,10 @@
 ],
 "1158": [
 "Solid Metal Club",
+1
+],
+"1159": [
+"Militia Quarterstaff",
 1
 ],
 "1161": [
@@ -687,6 +699,10 @@
 "Edge of the People's Militia",
 2
 ],
+"1722": [
+"Thornstone Sledgehammer",
+3
+],
 "1730": [
 "Worn Mail Belt",
 0
@@ -987,6 +1003,10 @@
 "Short-handled Battle Axe",
 0
 ],
+"1813": [
+"Chipped Quarterstaff",
+0
+],
 "1814": [
 "Battered Mallet",
 0
@@ -1053,6 +1073,10 @@
 ],
 "1830": [
 "Long Bastard Sword",
+0
+],
+"1831": [
+"Oaken War Staff",
 0
 ],
 "1832": [
@@ -1151,6 +1175,10 @@
 "Gallan Cuffs",
 2
 ],
+"2035": [
+"Sword of the Night Sky",
+2
+],
 "2036": [
 "Dusty Mining Gloves",
 2
@@ -1201,6 +1229,14 @@
 ],
 "2067": [
 "Frostbit Staff",
+1
+],
+"2084": [
+"Darksteel Bastard Sword",
+2
+],
+"2092": [
+"Worn Dagger",
 1
 ],
 "2108": [
@@ -1275,8 +1311,24 @@
 "Shortsword",
 1
 ],
+"2132": [
+"Short Staff",
+1
+],
 "2134": [
 "Hand Axe",
+1
+],
+"2137": [
+"Whittling Knife",
+1
+],
+"2138": [
+"Sharpened Letter Opener",
+0
+],
+"2139": [
+"Dirk",
 1
 ],
 "2141": [
@@ -1347,6 +1399,10 @@
 "Old Blanchy's Blanket",
 1
 ],
+"2169": [
+"Buzzer Blade",
+3
+],
 "2172": [
 "Rustic Belt",
 1
@@ -1362,6 +1418,22 @@
 "2194": [
 "Diamond Hammer",
 3
+],
+"2195": [
+"Anvilmar Knife",
+1
+],
+"2207": [
+"Jambiya",
+1
+],
+"2208": [
+"Poniard",
+1
+],
+"2209": [
+"Kris",
+1
 ],
 "2210": [
 "Battered Buckler",
@@ -1395,6 +1467,10 @@
 "Rectangular Shield",
 0
 ],
+"2218": [
+"Craftsman's Dagger",
+2
+],
 "2219": [
 "Small Round Shield",
 0
@@ -1411,6 +1487,14 @@
 "Tower Shield",
 0
 ],
+"2224": [
+"Militia Dagger",
+1
+],
+"2225": [
+"Sharp Kitchen Knife",
+1
+],
 "2230": [
 "Gloves of Brawn",
 2
@@ -1418,6 +1502,10 @@
 "2231": [
 "Inferno Robe",
 2
+],
+"2236": [
+"Blackfang",
+3
 ],
 "2237": [
 "Patched Pants",
@@ -1462,6 +1550,18 @@
 "2282": [
 "Rodentia Shortsword",
 1
+],
+"2300": [
+"Embossed Leather Vest",
+2
+],
+"2302": [
+"Handstitched Leather Boots",
+1
+],
+"2303": [
+"Handstitched Leather Pants",
+2
 ],
 "2307": [
 "Fine Leather Boots",
@@ -1831,6 +1931,10 @@
 "Wooden Mallet",
 1
 ],
+"2494": [
+"Stiletto",
+1
+],
 "2495": [
 "Walking Stick",
 1
@@ -1891,6 +1995,10 @@
 "War Hammer",
 1
 ],
+"2526": [
+"Main Gauche",
+1
+],
 "2527": [
 "Battle Staff",
 1
@@ -1917,6 +2025,14 @@
 ],
 "2533": [
 "War Maul",
+1
+],
+"2534": [
+"Rondel",
+1
+],
+"2535": [
+"War Staff",
 1
 ],
 "2545": [
@@ -2099,6 +2215,18 @@
 "Tarnished Bastard Sword",
 1
 ],
+"2763": [
+"Fisherman Knife",
+0
+],
+"2765": [
+"Hunting Knife",
+0
+],
+"2766": [
+"Deft Stiletto",
+0
+],
 "2773": [
 "Cracked Shortbow",
 0
@@ -2138,6 +2266,10 @@
 "2786": [
 "Oiled Blunderbuss",
 0
+],
+"2787": [
+"Trogg Dagger",
+1
 ],
 "2805": [
 "Yeti Fur Cloak",
@@ -2199,12 +2331,20 @@
 "Runed Copper Breastplate",
 2
 ],
+"2865": [
+"Rough Bronze Leggings",
+2
+],
 "2866": [
 "Rough Bronze Cuirass",
 2
 ],
 "2867": [
 "Rough Bronze Bracers",
+2
+],
+"2868": [
+"Patterned Bronze Bracers",
 2
 ],
 "2869": [
@@ -2243,6 +2383,10 @@
 "Dwarven Tree Chopper",
 2
 ],
+"2908": [
+"Thornblade",
+2
+],
 "2910": [
 "Gold Militia Boots",
 2
@@ -2265,6 +2409,10 @@
 ],
 "2949": [
 "Mariner Boots",
+2
+],
+"2950": [
+"Icicle Rod",
 2
 ],
 "2953": [
@@ -2307,6 +2455,10 @@
 "Spellbinder Gloves",
 1
 ],
+"2973": [
+"Hunting Tunic",
+2
+],
 "2975": [
 "Hunting Boots",
 1
@@ -2314,6 +2466,10 @@
 "2979": [
 "Veteran Boots",
 1
+],
+"2987": [
+"Inscribed Leather Boots",
+2
 ],
 "3008": [
 "Wendigo Fur Cloak",
@@ -2355,6 +2511,10 @@
 "Striking Hatchet",
 1
 ],
+"3078": [
+"Naga Heartpiercer",
+3
+],
 "3079": [
 "Skorn's Rifle",
 2
@@ -2395,9 +2555,17 @@
 "Ironheart Chain",
 2
 ],
+"3189": [
+"Wood Chopper",
+1
+],
 "3190": [
 "Beatstick",
 1
+],
+"3198": [
+"Battering Hammer",
+2
 ],
 "3200": [
 "Burnt Leather Bracers",
@@ -2409,6 +2577,10 @@
 ],
 "3209": [
 "Ancient War Sword",
+2
+],
+"3211": [
+"Burnished Bracers",
 2
 ],
 "3213": [
@@ -2449,6 +2621,10 @@
 ],
 "3267": [
 "Forsaken Shortsword",
+1
+],
+"3268": [
+"Forsaken Dagger",
 1
 ],
 "3269": [
@@ -2525,6 +2701,10 @@
 ],
 "3295": [
 "Deadman Blade",
+1
+],
+"3296": [
+"Deadman Dagger",
 1
 ],
 "3303": [
@@ -2719,6 +2899,14 @@
 "Tiller's Vest",
 1
 ],
+"3445": [
+"Ceremonial Knife",
+1
+],
+"3446": [
+"Darkwood Staff",
+2
+],
 "3447": [
 "Cryptwalker Boots",
 1
@@ -2883,6 +3071,10 @@
 "Harvester's Pants",
 2
 ],
+"3581": [
+"Serrated Knife",
+2
+],
 "3582": [
 "Acidproof Cloak",
 2
@@ -3023,6 +3215,10 @@
 "Meditative Sash",
 2
 ],
+"3748": [
+"Feline Mantle",
+3
+],
 "3749": [
 "High Apothecary Cloak",
 2
@@ -3105,6 +3301,10 @@
 ],
 "3785": [
 "Keen Axe",
+0
+],
+"3786": [
+"Shiny Dirk",
 0
 ],
 "3787": [
@@ -3227,6 +3427,10 @@
 "Sturdy Cloth Trousers",
 1
 ],
+"3835": [
+"Green Iron Bracers",
+2
+],
 "3836": [
 "Green Iron Helm",
 2
@@ -3265,6 +3469,10 @@
 ],
 "3847": [
 "Golden Scale Boots",
+2
+],
+"3848": [
+"Big Bronze Knife",
 2
 ],
 "3849": [
@@ -3659,6 +3867,10 @@
 "Crushing Maul",
 0
 ],
+"4023": [
+"Fine Pointed Dagger",
+0
+],
 "4024": [
 "Heavy War Staff",
 0
@@ -3791,6 +4003,10 @@
 "Feathered Bracers",
 1
 ],
+"4239": [
+"Embossed Leather Gloves",
+2
+],
 "4242": [
 "Embossed Leather Pants",
 2
@@ -3863,12 +4079,20 @@
 "Solliden's Trousers",
 2
 ],
+"4262": [
+"Gem-studded Leather Belt",
+3
+],
 "4263": [
 "Standard Issue Shield",
 1
 ],
 "4264": [
 "Barbaric Belt",
+2
+],
+"4302": [
+"Small Green Dagger",
 2
 ],
 "4307": [
@@ -4039,6 +4263,10 @@
 "Grim Pauldrons",
 2
 ],
+"4454": [
+"Talon of Vultros",
+3
+],
 "4455": [
 "Raptor Hide Harness",
 2
@@ -4089,6 +4317,10 @@
 ],
 "4563": [
 "Billy Club",
+1
+],
+"4565": [
+"Simple Dagger",
 1
 ],
 "4568": [
@@ -4202,6 +4434,10 @@
 "4694": [
 "Burnished Pauldrons",
 1
+],
+"4695": [
+"Burnished Cloak",
+2
 ],
 "4698": [
 "Seer's Mantle",
@@ -4379,6 +4615,10 @@
 "Orb of Power",
 2
 ],
+"4840": [
+"Long Bayonet",
+1
+],
 "4854": [
 "Demon Scarred Cloak",
 1
@@ -4449,6 +4689,10 @@
 ],
 "4924": [
 "Primitive Club",
+1
+],
+"4925": [
+"Primitive Hand Blade",
 1
 ],
 "4928": [
@@ -4567,6 +4811,10 @@
 "Plains Hunter Wristguards",
 1
 ],
+"4974": [
+"Compact Fighting Knife",
+2
+],
 "4975": [
 "Vigilant Buckler",
 2
@@ -4607,8 +4855,16 @@
 "Artisan's Trousers",
 2
 ],
+"5040": [
+"Shadow Hunter Knife",
+1
+],
 "5092": [
 "Charred Razormane Wand",
+1
+],
+"5093": [
+"Razormane Backstabber",
 1
 ],
 "5094": [
@@ -4630,6 +4886,34 @@
 "5110": [
 "Dalaran Wizard's Robe",
 1
+],
+"5187": [
+"Rhahk'Zor's Hammer",
+3
+],
+"5194": [
+"Taskmaster Axe",
+3
+],
+"5195": [
+"Gold-flecked Gloves",
+3
+],
+"5196": [
+"Smite's Reaver",
+3
+],
+"5198": [
+"Cookie's Stirring Rod",
+3
+],
+"5199": [
+"Smelting Pants",
+3
+],
+"5202": [
+"Corsair's Overshirt",
+3
 ],
 "5208": [
 "Smoldering Wand",
@@ -4709,6 +4993,10 @@
 ],
 "5275": [
 "Binding Girdle",
+2
+],
+"5279": [
+"Harpy Skinner",
 2
 ],
 "5299": [
@@ -4863,6 +5151,10 @@
 "Tracking Boots",
 1
 ],
+"5404": [
+"Serpent's Shoulders",
+3
+],
 "5405": [
 "Draped Cloak",
 1
@@ -4881,6 +5173,14 @@
 ],
 "5459": [
 "Defender Axe",
+2
+],
+"5516": [
+"Threshadon Fang",
+0
+],
+"5540": [
+"Pearl-handled Dagger",
 2
 ],
 "5541": [
@@ -4943,6 +5243,10 @@
 "Elven Wand",
 2
 ],
+"5605": [
+"Pruning Knife",
+1
+],
 "5606": [
 "Gardening Gloves",
 1
@@ -4963,6 +5267,10 @@
 "Ivy Cuffs",
 1
 ],
+"5613": [
+"Staff of the Purifier",
+2
+],
 "5614": [
 "Seraph's Strike",
 2
@@ -4979,8 +5287,16 @@
 "Scout's Cloak",
 1
 ],
+"5624": [
+"Circlet of the Order",
+2
+],
 "5626": [
 "Skullchipper",
+2
+],
+"5627": [
+"Relic Blade",
 2
 ],
 "5629": [
@@ -5075,6 +5391,10 @@
 "Darkstalker Boots",
 2
 ],
+"5822": [
+"Hedgeseed Gauntlets",
+2
+],
 "5936": [
 "Animal Skin Belt",
 1
@@ -5122,6 +5442,10 @@
 "5965": [
 "Guardian Cloak",
 2
+],
+"5970": [
+"Serpent Gloves",
+3
 ],
 "5976": [
 "Guild Tabard",
@@ -5283,9 +5607,17 @@
 "Heavy Copper Maul",
 2
 ],
+"6215": [
+"Balanced Fighting Stick",
+2
+],
 "6223": [
 "Crest of Darkshire",
 2
+],
+"6226": [
+"Bloody Apron",
+3
 ],
 "6238": [
 "Brown Linen Robe",
@@ -5323,6 +5655,14 @@
 "Sacred Burial Trousers",
 2
 ],
+"6318": [
+"Odo's Ley Staff",
+3
+],
+"6323": [
+"Baron's Scepter",
+3
+],
 "6350": [
 "Rough Bronze Boots",
 2
@@ -5339,6 +5679,14 @@
 "Stylish Green Shirt",
 1
 ],
+"6394": [
+"Silver-thread Boots",
+2
+],
+"6448": [
+"Tail Spike",
+3
+],
 "6466": [
 "Deviate Scale Cloak",
 2
@@ -5349,6 +5697,10 @@
 ],
 "6468": [
 "Deviate Scale Belt",
+3
+],
+"6472": [
+"Stinging Viper",
 3
 ],
 "6477": [
@@ -5447,6 +5799,10 @@
 "Shimmering Amice",
 1
 ],
+"6574": [
+"Defender Bracers",
+2
+],
 "6579": [
 "Defender Spaulders",
 1
@@ -5454,6 +5810,10 @@
 "6588": [
 "Scouting Spaulders",
 1
+],
+"6641": [
+"Haunting Blade",
+3
 ],
 "6651": [
 "Broken Wine Bottle",
@@ -5561,6 +5921,10 @@
 ],
 "6738": [
 "Bleeding Crescent",
+2
+],
+"6739": [
+"Cliffrunner's Aim",
 2
 ],
 "6740": [
@@ -5683,6 +6047,30 @@
 "Enchanted Gold Bloodrobe",
 3
 ],
+"6902": [
+"Bands of Serra'kis",
+3
+],
+"6903": [
+"Gaze Dreamer Pants",
+3
+],
+"6906": [
+"Algae Fists",
+3
+],
+"6907": [
+"Tortoise Armor",
+3
+],
+"6909": [
+"Strike of the Hydra",
+3
+],
+"6911": [
+"Moss Cinch",
+3
+],
 "6953": [
 "Verigan's Fist",
 3
@@ -5697,6 +6085,10 @@
 ],
 "6968": [
 "Elunite Hammer",
+2
+],
+"6969": [
+"Elunite Dagger",
 2
 ],
 "6970": [
@@ -5739,6 +6131,14 @@
 "Haggard's Axe",
 2
 ],
+"6980": [
+"Haggard's Dagger",
+2
+],
+"6981": [
+"Umbral Dagger",
+2
+],
 "6982": [
 "Umbral Mace",
 2
@@ -5765,6 +6165,10 @@
 ],
 "7047": [
 "Hands of Darkness",
+2
+],
+"7048": [
+"Azure Silk Hood",
 2
 ],
 "7049": [
@@ -5819,6 +6223,10 @@
 "Earthen Silk Belt",
 2
 ],
+"7062": [
+"Crimson Silk Pantaloons",
+2
+],
 "7063": [
 "Crimson Silk Robe",
 2
@@ -5855,6 +6263,10 @@
 "Heirloom Axe",
 2
 ],
+"7116": [
+"Heirloom Dagger",
+2
+],
 "7117": [
 "Heirloom Hammer",
 2
@@ -5883,6 +6295,10 @@
 "Brutal Hauberk",
 3
 ],
+"7166": [
+"Copper Dagger",
+2
+],
 "7189": [
 "Goblin Rocket Boots",
 2
@@ -5890,6 +6306,10 @@
 "7229": [
 "Explorer's Vest",
 2
+],
+"7230": [
+"Smite's Mighty Hammer",
+3
 ],
 "7276": [
 "Handstitched Leather Cloak",
@@ -5927,8 +6347,16 @@
 "Morbent's Bane",
 1
 ],
+"7298": [
+"Blade of Cunning",
+2
+],
 "7326": [
 "Thun'grim's Axe",
+2
+],
+"7327": [
+"Thun'grim's Dagger",
 2
 ],
 "7328": [
@@ -5957,6 +6385,10 @@
 ],
 "7348": [
 "Fletcher's Gloves",
+2
+],
+"7349": [
+"Herbalist's Gloves",
 2
 ],
 "7350": [
@@ -6007,8 +6439,24 @@
 "Dusky Belt",
 2
 ],
+"7390": [
+"Dusky Boots",
+2
+],
 "7391": [
 "Swift Boots",
+2
+],
+"7473": [
+"Regal Mantle",
+2
+],
+"7485": [
+"Ranger Cord",
+2
+],
+"7496": [
+"Field Plate Shield",
 2
 ],
 "7507": [
@@ -6047,6 +6495,14 @@
 "Celestial Orb",
 3
 ],
+"7519": [
+"Gossamer Pants",
+2
+],
+"7525": [
+"Gossamer Bracers",
+2
+],
 "7554": [
 "Willow Branch",
 2
@@ -6075,6 +6531,10 @@
 "Aurora Sphere",
 2
 ],
+"7711": [
+"Robe of Doan",
+2
+],
 "7738": [
 "Evergreen Gloves",
 2
@@ -6082,6 +6542,10 @@
 "7739": [
 "Timberland Cape",
 2
+],
+"7756": [
+"Dog Training Gloves",
+3
 ],
 "7913": [
 "Barbaric Iron Shoulders",
@@ -6207,6 +6671,10 @@
 "Runed Mithril Hammer",
 2
 ],
+"7947": [
+"Ebon Shiv",
+2
+],
 "7952": [
 "Boots of Thero-shan",
 2
@@ -6311,6 +6779,14 @@
 "Platemail Armor",
 1
 ],
+"8108": [
+"Hibernal Bracers",
+2
+],
+"8174": [
+"Comfortable Leather Hat",
+2
+],
 "8175": [
 "Nightscape Tunic",
 2
@@ -6363,6 +6839,10 @@
 "Turtle Scale Bracers",
 2
 ],
+"8200": [
+"Big Voodoo Robe",
+2
+],
 "8201": [
 "Big Voodoo Mask",
 2
@@ -6411,6 +6891,10 @@
 "Wild Leather Leggings",
 2
 ],
+"8213": [
+"Wild Leather Boots",
+2
+],
 "8214": [
 "Wild Leather Helmet",
 2
@@ -6421,6 +6905,18 @@
 ],
 "8216": [
 "Big Voodoo Cloak",
+2
+],
+"8247": [
+"Imperial Red Bracers",
+2
+],
+"8303": [
+"Hero's Breastplate",
+2
+],
+"8306": [
+"Hero's Belt",
 2
 ],
 "8347": [
@@ -6525,6 +7021,10 @@
 ],
 "9519": [
 "Durtfeet Stompers",
+2
+],
+"9520": [
+"Silent Hunter",
 2
 ],
 "9521": [
@@ -6683,6 +7183,10 @@
 "Tok'kar's Murloc Chopper",
 2
 ],
+"9680": [
+"Tok'kar's Murloc Shanker",
+2
+],
 "9682": [
 "Leather Chef's Belt",
 2
@@ -6795,12 +7299,36 @@
 "Ivy Orb",
 2
 ],
+"9836": [
+"Banded Armor",
+2
+],
+"9861": [
+"Archer's Gloves",
+2
+],
 "9882": [
 "Sorcerer Sphere",
 2
 ],
+"9895": [
+"Jazeraint Boots",
+2
+],
+"9901": [
+"Jazeraint Belt",
+2
+],
 "9914": [
 "Royal Scepter",
+2
+],
+"9943": [
+"Abjurer's Robe",
+2
+],
+"9950": [
+"Chieftain's Breastplate",
 2
 ],
 "9998": [
@@ -6983,8 +7511,64 @@
 "Orange Mageweave Shirt",
 1
 ],
+"10080": [
+"Lord's Gauntlets",
+2
+],
+"10099": [
+"Councillor's Gloves",
+2
+],
+"10106": [
+"Wanderer's Boots",
+2
+],
+"10109": [
+"Wanderer's Belt",
+2
+],
 "10143": [
 "High Councillor's Robe",
+2
+],
+"10154": [
+"Mercurial Girdle",
+2
+],
+"10156": [
+"Mercurial Bracers",
+2
+],
+"10162": [
+"Mercurial Legguards",
+2
+],
+"10171": [
+"Templar Bracers",
+2
+],
+"10192": [
+"Crusader's Boots",
+2
+],
+"10194": [
+"Crusader's Cloak",
+2
+],
+"10197": [
+"Crusader's Belt",
+2
+],
+"10213": [
+"Elegant Bracers",
+2
+],
+"10222": [
+"Nightshade Boots",
+2
+],
+"10236": [
+"Engraved Leggings",
 2
 ],
 "10249": [
@@ -6998,6 +7582,10 @@
 "10384": [
 "Hyperion Armor",
 2
+],
+"10399": [
+"Blackened Defias Armor",
+3
 ],
 "10405": [
 "Bandit Shoulders",
@@ -7079,6 +7667,10 @@
 "Gnomish Goggles",
 2
 ],
+"10547": [
+"Camping Knife",
+1
+],
 "10549": [
 "Rancher's Trousers",
 2
@@ -7135,6 +7727,10 @@
 "Enchanted Azsharite Felbane Sword",
 2
 ],
+"10697": [
+"Enchanted Azsharite Felbane Dagger",
+2
+],
 "10698": [
 "Enchanted Azsharite Felbane Staff",
 2
@@ -7149,6 +7745,10 @@
 ],
 "10702": [
 "Enormous Ogre Boots",
+2
+],
+"10703": [
+"Fiendish Skiv",
 2
 ],
 "10704": [
@@ -7223,6 +7823,10 @@
 "Wanderlust Boots",
 2
 ],
+"10807": [
+"Kilt of the Atal'ai Prophet",
+3
+],
 "10820": [
 "Jackseed Belt",
 2
@@ -7238,6 +7842,14 @@
 "10827": [
 "Surveyor's Tunic",
 2
+],
+"10828": [
+"Dire Nail",
+3
+],
+"10835": [
+"Crest of Supremacy",
+3
 ],
 "11120": [
 "Belgrom's Hammer",
@@ -7359,9 +7971,53 @@
 "Dark Iron Pulverizer",
 3
 ],
+"11632": [
+"Earthslag Shoulders",
+3
+],
+"11634": [
+"Silkweb Gloves",
+3
+],
+"11675": [
+"Shadefiend Boots",
+3
+],
+"11749": [
+"Searingscale Leggings",
+3
+],
+"11766": [
+"Flameweave Cuffs",
+3
+],
+"11784": [
+"Arbiter's Blade",
+3
+],
+"11812": [
+"Cape of the Fire Salamander",
+3
+],
+"11814": [
+"Molten Fists",
+3
+],
+"11820": [
+"Royal Decorated Armor",
+3
+],
+"11823": [
+"Luminary Kilt",
+3
+],
 "11840": [
 "Master Builder's Shirt",
 1
+],
+"11841": [
+"Senior Designer's Pantaloons",
+3
 ],
 "11847": [
 "Battered Cloak",
@@ -7399,6 +8055,10 @@
 "Tork Wrench",
 2
 ],
+"11856": [
+"Ceremonial Elven Blade",
+2
+],
 "11857": [
 "Sanctimonial Rod",
 2
@@ -7426,6 +8086,10 @@
 "11864": [
 "White Bone Spear",
 2
+],
+"11866": [
+"Nagmara's Whipping Belt",
+3
 ],
 "11867": [
 "Maddening Gauntlets",
@@ -7527,6 +8191,10 @@
 "Relic Hunter Belt",
 2
 ],
+"11962": [
+"Manacle Cuffs",
+3
+],
 "12018": [
 "Conservator Helm",
 3
@@ -7551,12 +8219,24 @@
 "Boulderskin Breastplate",
 2
 ],
+"12247": [
+"Broad Bladed Knife",
+2
+],
+"12248": [
+"Daring Dirk",
+2
+],
 "12249": [
 "Merciless Axe",
 2
 ],
 "12250": [
 "Midnight Axe",
+2
+],
+"12251": [
+"Big Stick",
 2
 ],
 "12252": [
@@ -7585,6 +8265,14 @@
 ],
 "12258": [
 "Serpent Clasp Belt",
+2
+],
+"12259": [
+"Glinting Steel Dagger",
+2
+],
+"12260": [
+"Searing Golden Blade",
 2
 ],
 "12282": [
@@ -7643,6 +8331,10 @@
 "Radiant Gloves",
 2
 ],
+"12419": [
+"Radiant Boots",
+2
+],
 "12420": [
 "Radiant Leggings",
 2
@@ -7687,6 +8379,10 @@
 "Primitive Bow",
 1
 ],
+"12463": [
+"Drakefang Butcher",
+3
+],
 "12468": [
 "Chilton Wand",
 0
@@ -7695,9 +8391,33 @@
 "Bingles' Flying Gloves",
 2
 ],
+"12552": [
+"Blisterbane Wrap",
+3
+],
 "12584": [
 "Grand Marshal's Longsword",
 4
+],
+"12587": [
+"Eye of Rend",
+3
+],
+"12589": [
+"Dustfeather Sash",
+3
+],
+"12603": [
+"Nightbrace Tunic",
+3
+],
+"12605": [
+"Serpentine Skuller",
+3
+],
+"12609": [
+"Polychromatic Visionwrap",
+3
 ],
 "12610": [
 "Runic Plate Shoulders",
@@ -7739,8 +8459,20 @@
 "Fiery Plate Gauntlets",
 3
 ],
+"12632": [
+"Storm Gauntlets",
+3
+],
 "12633": [
 "Whitesoul Helm",
+3
+],
+"12636": [
+"Helm of the Great Chief",
+3
+],
+"12637": [
+"Backusarian Gauntlets",
 3
 ],
 "12639": [
@@ -7831,6 +8563,22 @@
 "Shawn's Super Special Swami Hat",
 2
 ],
+"12905": [
+"Wildfire Cape",
+3
+],
+"12936": [
+"Battleborn Armbraces",
+3
+],
+"12960": [
+"Tribal War Feathers",
+3
+],
+"12965": [
+"Spiritshroud Leggings",
+3
+],
 "12976": [
 "Ironpatch Blade",
 3
@@ -7843,17 +8591,93 @@
 "Breastplate of the Chosen",
 3
 ],
+"13119": [
+"Enchanted Kodo Bracers",
+3
+],
+"13142": [
+"Brigam Girdle",
+3
+],
+"13162": [
+"Reiver Claws",
+3
+],
+"13167": [
+"Fist of Omokk",
+3
+],
+"13179": [
+"Brazecore Armguards",
+3
+],
+"13183": [
+"Venomspitter",
+3
+],
+"13208": [
+"Bleak Howler Armguards",
+3
+],
+"13211": [
+"Slashclaw Bracers",
+3
+],
+"13257": [
+"Demonic Runed Spaulders",
+3
+],
 "13262": [
 "Ashbringer",
 5
+],
+"13315": [
+"Testament of Hope",
+2
+],
+"13368": [
+"Bonescraper",
+3
 ],
 "13371": [
 "Father Flame",
 2
 ],
+"13385": [
+"Tome of Knowledge",
+3
+],
+"13398": [
+"Boots of the Shrieker",
+3
+],
+"13400": [
+"Vambraces of the Sadist",
+3
+],
 "13474": [
 "Farmer Dalson's Shotgun",
 2
+],
+"13498": [
+"Handcrafted Mastersmith Leggings",
+3
+],
+"13525": [
+"Darkbind Fingers",
+3
+],
+"13530": [
+"Fangdrip Runners",
+3
+],
+"13532": [
+"Darkspinner Claws",
+3
+],
+"13534": [
+"Banshee Finger",
+3
 ],
 "13816": [
 "Fine Longsword",
@@ -7879,6 +8703,10 @@
 "Bulky Maul",
 0
 ],
+"13822": [
+"Spiked Dagger",
+0
+],
 "13823": [
 "Stout War Staff",
 0
@@ -7890,6 +8718,10 @@
 "13825": [
 "Primed Musket",
 0
+],
+"13856": [
+"Runecloth Belt",
+2
 ],
 "13857": [
 "Runecloth Tunic",
@@ -7963,6 +8795,34 @@
 "Green Wedding Hanbok",
 1
 ],
+"13952": [
+"Iceblade Hacker",
+3
+],
+"13958": [
+"Wyrmthalak's Shackles",
+3
+],
+"13959": [
+"Omokk's Girth Restrainer",
+3
+],
+"13961": [
+"Halycon's Muzzle",
+3
+],
+"13962": [
+"Vosh'gajin's Strand",
+3
+],
+"13969": [
+"Loomguard Armbraces",
+3
+],
+"14024": [
+"Frightalon",
+3
+],
 "14042": [
 "Cindercloth Vest",
 2
@@ -8013,6 +8873,10 @@
 ],
 "14100": [
 "Brightcloth Robe",
+2
+],
+"14101": [
+"Brightcloth Gloves",
 2
 ],
 "14102": [
@@ -8139,6 +9003,10 @@
 "Pagan Vest",
 2
 ],
+"14167": [
+"Buccaneer's Cape",
+2
+],
 "14169": [
 "Aboriginal Shoulder Pads",
 1
@@ -8147,13 +9015,45 @@
 "Buccaneer's Mantle",
 1
 ],
+"14305": [
+"Bonecaster's Sarong",
+2
+],
 "14368": [
 "Mystic's Shoulder Pads",
 1
 ],
+"14422": [
+"Silksand Gloves",
+2
+],
+"14439": [
+"Venomshroud Armguards",
+2
+],
+"14459": [
+"Elunarian Cloak",
+2
+],
+"14525": [
+"Boneclenched Gauntlets",
+3
+],
+"14580": [
+"Dokebi Bracers",
+2
+],
 "14617": [
 "Sawbones Shirt",
 1
+],
+"14620": [
+"Deathbone Girdle",
+3
+],
+"14641": [
+"Cadaverous Walkers",
+3
 ],
 "14652": [
 "Scorpashi Sash",
@@ -8175,8 +9075,24 @@
 "War Paint Shoulder Pads",
 1
 ],
+"14772": [
+"Ravager's Handwraps",
+2
+],
 "14864": [
 "Warleader's Belt",
+2
+],
+"14903": [
+"Saltstone Armsplints",
+2
+],
+"14938": [
+"Heroic Bracers",
+2
+],
+"14959": [
+"High Chief's Gauntlets",
 2
 ],
 "15003": [
@@ -8223,6 +9139,18 @@
 "Green Dragonscale Leggings",
 3
 ],
+"15047": [
+"Red Dragonscale Breastplate",
+3
+],
+"15048": [
+"Blue Dragonscale Breastplate",
+3
+],
+"15049": [
+"Blue Dragonscale Shoulders",
+3
+],
 "15050": [
 "Black Dragonscale Breastplate",
 3
@@ -8230,6 +9158,50 @@
 "15051": [
 "Black Dragonscale Shoulders",
 3
+],
+"15052": [
+"Black Dragonscale Leggings",
+3
+],
+"15053": [
+"Volcanic Breastplate",
+2
+],
+"15054": [
+"Volcanic Leggings",
+2
+],
+"15056": [
+"Stormshroud Armor",
+3
+],
+"15057": [
+"Stormshroud Pants",
+3
+],
+"15060": [
+"Living Leggings",
+3
+],
+"15069": [
+"Frostsaber Leggings",
+2
+],
+"15070": [
+"Frostsaber Gloves",
+2
+],
+"15071": [
+"Frostsaber Boots",
+2
+],
+"15074": [
+"Chimeric Gloves",
+2
+],
+"15075": [
+"Chimeric Vest",
+2
 ],
 "15076": [
 "Heavy Scorpid Vest",
@@ -8253,6 +9225,10 @@
 ],
 "15082": [
 "Heavy Scorpid Belt",
+2
+],
+"15083": [
+"Wicked Leather Gauntlets",
 2
 ],
 "15084": [
@@ -8311,8 +9287,16 @@
 "Staff of Soran'ruk",
 3
 ],
+"15117": [
+"Rigid Leggings",
+2
+],
 "15180": [
 "Praetorian Girdle",
+2
+],
+"15189": [
+"Grand Boots",
 2
 ],
 "15196": [
@@ -8363,6 +9347,30 @@
 "Battlesmasher",
 2
 ],
+"15253": [
+"Beheading Blade",
+2
+],
+"15254": [
+"Dark Espadon",
+2
+],
+"15256": [
+"Massacre Sword",
+2
+],
+"15262": [
+"Greater Maul",
+2
+],
+"15267": [
+"Brutehammer",
+2
+],
+"15287": [
+"Crusader Bow",
+2
+],
 "15297": [
 "Grizzly Bracers",
 1
@@ -8395,8 +9403,24 @@
 "Briarsteel Shortsword",
 2
 ],
+"15373": [
+"Wolf Rider's Headgear",
+2
+],
+"15384": [
+"Rageclaw Helm",
+2
+],
 "15388": [
 "Jadefire Belt",
+2
+],
+"15396": [
+"Curvewood Dagger",
+2
+],
+"15397": [
+"Oakthrush Staff",
 2
 ],
 "15398": [
@@ -8434,6 +9458,14 @@
 "15406": [
 "Crustacean Boots",
 2
+],
+"15418": [
+"Shimmering Platinum Warhammer",
+3
+],
+"15421": [
+"Shroud of the Exile",
+3
 ],
 "15455": [
 "Dustfall Robes",
@@ -8551,6 +9583,10 @@
 "Outrunner's Pauldrons",
 1
 ],
+"15517": [
+"Spiked Chain Wristbands",
+2
+],
 "15585": [
 "Pardoc Grips",
 2
@@ -8561,6 +9597,10 @@
 ],
 "15588": [
 "Bracesteel Belt",
+2
+],
+"15605": [
+"Ancient Gauntlets",
 2
 ],
 "15691": [
@@ -8591,6 +9631,10 @@
 "Tidecrest Blade",
 2
 ],
+"15706": [
+"Hunt Tracker Blade",
+2
+],
 "15707": [
 "Brantwood Sash",
 2
@@ -8607,6 +9651,10 @@
 "Beaststalker Blade",
 2
 ],
+"15783": [
+"Beasthunter Dagger",
+2
+],
 "15784": [
 "Crystal Breeze Mantle",
 2
@@ -8617,6 +9665,10 @@
 ],
 "15787": [
 "Willow Band Hauberk",
+2
+],
+"15789": [
+"Deep River Cloak",
 2
 ],
 "15791": [
@@ -8654,6 +9706,10 @@
 "15804": [
 "Cerise Drape",
 2
+],
+"15807": [
+"Light Crossbow",
+1
 ],
 "15808": [
 "Fine Light Crossbow",
@@ -8698,6 +9754,14 @@
 "15857": [
 "Magebane Scion",
 3
+],
+"15860": [
+"Blinkstrike Armguards",
+2
+],
+"15861": [
+"Swiftfoot Treads",
+2
 ],
 "15862": [
 "Blitzcleaver",
@@ -9784,6 +10848,58 @@
 "Soft Willow Cape",
 2
 ],
+"16666": [
+"Vest of Elements",
+3
+],
+"16669": [
+"Pauldrons of Elements",
+3
+],
+"16673": [
+"Cord of Elements",
+3
+],
+"16676": [
+"Beaststalker's Gloves",
+3
+],
+"16678": [
+"Beaststalker's Pants",
+3
+],
+"16680": [
+"Beaststalker's Belt",
+3
+],
+"16682": [
+"Magister's Boots",
+3
+],
+"16691": [
+"Devout Sandals",
+3
+],
+"16719": [
+"Wildheart Kilt",
+3
+],
+"16729": [
+"Lightforge Spaulders",
+3
+],
+"16730": [
+"Breastplate of Valor",
+3
+],
+"16733": [
+"Spaulders of Valor",
+3
+],
+"16734": [
+"Boots of Valor",
+3
+],
 "16738": [
 "Witherseed Gloves",
 2
@@ -9832,6 +10948,10 @@
 "Braidfur Gloves",
 2
 ],
+"16886": [
+"Outlaw Sabre",
+3
+],
 "16889": [
 "Polished Walking Staff",
 2
@@ -9871,6 +10991,10 @@
 "16981": [
 "Owlbeard Bracers",
 2
+],
+"16982": [
+"Corehound Boots",
+4
 ],
 "16985": [
 "Windseeker Boots",
@@ -10280,9 +11404,21 @@
 "Edge of Winter",
 2
 ],
+"17714": [
+"Bracers of the Stone Princess",
+3
+],
 "17723": [
 "Green Holiday Shirt",
 1
+],
+"17740": [
+"Soothsayer's Headdress",
+3
+],
+"18048": [
+"Mastersmith's Hammer",
+3
 ],
 "18168": [
 "Force Reactive Disk",
@@ -10300,6 +11436,34 @@
 "Core Marksman Rifle",
 4
 ],
+"18301": [
+"Lethtendris's Wand",
+3
+],
+"18309": [
+"Gloves of Restoration",
+3
+],
+"18326": [
+"Razor Gauntlets",
+3
+],
+"18382": [
+"Fluctuating Cloak",
+3
+],
+"18384": [
+"Bile-etched Spaulders",
+3
+],
+"18386": [
+"Padre's Trousers",
+3
+],
+"18391": [
+"Eyestalk Cord",
+3
+],
 "18405": [
 "Belt of the Archmage",
 4
@@ -10315,6 +11479,14 @@
 "18409": [
 "Mooncloth Gloves",
 3
+],
+"18410": [
+"Sprinter's Sword",
+2
+],
+"18411": [
+"Spry Boots",
+2
 ],
 "18413": [
 "Cloak of Warding",
@@ -10404,12 +11576,64 @@
 "Sergeant's Cloak",
 3
 ],
+"18462": [
+"Jagged Bone Fist",
+2
+],
+"18476": [
+"Mud Stained Boots",
+2
+],
 "18486": [
 "Mooncloth Robe",
 3
 ],
+"18504": [
+"Girdle of Insight",
+3
+],
+"18505": [
+"Mugger's Belt",
+3
+],
+"18506": [
+"Mongoose Boots",
+3
+],
+"18508": [
+"Swift Flight Bracers",
+3
+],
+"18511": [
+"Shifting Cloak",
+4
+],
+"18524": [
+"Leggings of Destruction",
+3
+],
+"18531": [
+"Unyielding Maul",
+3
+],
 "18602": [
 "Tome of Sacrifice",
+3
+],
+"18695": [
+"Spellbound Tome",
+3
+],
+"18711": [
+"Arena Bands",
+3
+],
+"18721": [
+"Barrage Girdle",
+3
+],
+"18739": [
+"Chitinous Plate Legguards",
 3
 ],
 "18762": [
@@ -10458,6 +11682,10 @@
 ],
 "18837": [
 "High Warlord's Crossbow",
+4
+],
+"18840": [
+"High Warlord's Razor",
 4
 ],
 "18843": [
@@ -10516,9 +11744,17 @@
 "High Warlord's War Staff",
 4
 ],
+"18876": [
+"Grand Marshal's Claymore",
+4
+],
 "18877": [
 "High Warlord's Greatsword",
 4
+],
+"18948": [
+"Barbaric Bracers",
+3
 ],
 "18957": [
 "Brushwood Blade",
@@ -10560,6 +11796,14 @@
 "Wisdom of the Timbermaw",
 3
 ],
+"19048": [
+"Heavy Timbermaw Boots",
+3
+],
+"19049": [
+"Timbermaw Brawlers",
+3
+],
 "19050": [
 "Mantle of the Timbermaw",
 3
@@ -10568,12 +11812,20 @@
 "Girdle of the Dawn",
 3
 ],
+"19052": [
+"Dawn Treaders",
+3
+],
 "19056": [
 "Argent Boots",
 3
 ],
 "19057": [
 "Gloves of the Dawn",
+3
+],
+"19058": [
+"Golden Mantle of the Dawn",
 3
 ],
 "19059": [
@@ -10626,6 +11878,14 @@
 ],
 "19094": [
 "Stormpike Cloth Girdle",
+3
+],
+"19099": [
+"Glacial Blade",
+3
+],
+"19100": [
+"Electrified Dagger",
 3
 ],
 "19101": [
@@ -10716,8 +11976,16 @@
 "Dark Iron Helm",
 4
 ],
+"19149": [
+"Lava Belt",
+4
+],
 "19156": [
 "Flarecore Robe",
+4
+],
+"19163": [
+"Molten Belt",
 4
 ],
 "19164": [
@@ -10726,6 +11994,10 @@
 ],
 "19165": [
 "Flarecore Leggings",
+4
+],
+"19166": [
+"Black Amnesty",
 4
 ],
 "19167": [
@@ -10776,10 +12048,16 @@
 "The Unstoppable Force",
 4
 ],
+"19324": [
+"The Lobotomizer",
+4
+],
 "19366": [
 "Master Dragonslayer's Orb",
 4
 ],
+"19388": null,
+"19439": null,
 "19505": [
 "Warsong Battle Tabard",
 1
@@ -10818,6 +12096,38 @@
 ],
 "19533": [
 "Caretaker's Cape",
+3
+],
+"19542": [
+"Scout's Blade",
+3
+],
+"19543": [
+"Scout's Blade",
+3
+],
+"19544": [
+"Scout's Blade",
+3
+],
+"19545": [
+"Scout's Blade",
+3
+],
+"19546": [
+"Sentinel's Blade",
+3
+],
+"19547": [
+"Sentinel's Blade",
+3
+],
+"19548": [
+"Sentinel's Blade",
+3
+],
+"19549": [
+"Sentinel's Blade",
 3
 ],
 "19550": [
@@ -10976,6 +12286,14 @@
 "Bloodvine Boots",
 3
 ],
+"19687": [
+"Primal Batskin Bracers",
+3
+],
+"19689": [
+"Blood Tiger Shoulders",
+3
+],
 "19690": [
 "Bloodsoul Breastplate",
 3
@@ -11104,6 +12422,7 @@
 "Jin'do's Judgement",
 4
 ],
+"19887": null,
 "19907": null,
 "19969": [
 "Nat Pagle's Extreme Anglin' Boots",
@@ -11223,6 +12542,10 @@
 ],
 "20069": [
 "Ironbark Staff",
+4
+],
+"20070": [
+"Sageclaw",
 4
 ],
 "20073": [
@@ -11661,6 +12984,10 @@
 "Belt of Shrunken Heads",
 3
 ],
+"20214": [
+"Mindfang",
+4
+],
 "20215": [
 "Belt of Shriveled Heads",
 3
@@ -11685,6 +13012,7 @@
 "Ironbark Staff",
 4
 ],
+"20261": null,
 "20296": [
 "Green Dragonscale Gauntlets",
 3
@@ -11727,6 +13055,26 @@
 ],
 "20440": [
 "Protector's Sword",
+3
+],
+"20441": [
+"Scout's Blade",
+3
+],
+"20443": [
+"Sentinel's Blade",
+3
+],
+"20476": [
+"Sandstalker Bracers",
+3
+],
+"20478": [
+"Sandstalker Breastplate",
+3
+],
+"20479": [
+"Spitfire Breastplate",
 3
 ],
 "20502": [
@@ -11889,6 +13237,7 @@
 "Sturdy Male Undead Mask",
 2
 ],
+"20618": null,
 "20639": [
 "Strangely Glyphed Legplates",
 4
@@ -11911,6 +13260,10 @@
 ],
 "20646": [
 "Sandstrider's Mark",
+2
+],
+"20647": [
+"Black Crystal Dagger",
 2
 ],
 "20648": [
@@ -11993,9 +13346,17 @@
 "Brann's Trusty Pick",
 2
 ],
+"20724": [
+"Corrupted Blackwood Staff",
+2
+],
 "21040": [
 "Narain's Robe",
 1
+],
+"21126": [
+"Death's Sting",
+4
 ],
 "21134": [
 "Dark Edge of Insanity",
@@ -12039,6 +13400,10 @@
 ],
 "21242": [
 "Blessed Qiraji War Axe",
+4
+],
+"21244": [
+"Blessed Qiraji Pugio",
 4
 ],
 "21268": [
@@ -12309,6 +13674,10 @@
 "Cloak of the Unseen Path",
 4
 ],
+"21404": [
+"Dagger of Veiled Shadows",
+4
+],
 "21406": [
 "Cloak of Veiled Shadows",
 4
@@ -12337,11 +13706,18 @@
 "Drape of Vaulted Secrets",
 4
 ],
+"21416": [
+"Kris of Unspoken Names",
+4
+],
 "21418": [
 "Shroud of Unspoken Names",
 4
 ],
 "21452": null,
+"21462": null,
+"21486": null,
+"21491": null,
 "21517": [
 "Gnomish Turban of Psychic Might",
 4
@@ -12353,6 +13729,22 @@
 "21521": [
 "Runesword of the Red",
 4
+],
+"21522": [
+"Shadowsong's Sorrow",
+4
+],
+"21523": [
+"Fang of Korialstrasz",
+4
+],
+"21524": [
+"Red Winter Hat",
+2
+],
+"21525": [
+"Green Winter Hat",
+2
 ],
 "21527": [
 "Darkwater Robes",
@@ -12873,6 +14265,22 @@
 "Frightmaw Hide",
 3
 ],
+"22240": [
+"Greaves of Withering Despair",
+3
+],
+"22247": [
+"Faith Healer's Boots",
+3
+],
+"22253": [
+"Tome of the Lost",
+3
+],
+"22254": [
+"Wand of Eternal Light",
+3
+],
 "22276": [
 "Lovely Red Dress",
 1
@@ -12901,6 +14309,18 @@
 "Purple Dinner Suit",
 1
 ],
+"22314": [
+"Huntsman's Harpoon",
+3
+],
+"22315": [
+"Hammer of Revitalization",
+3
+],
+"22318": [
+"Malgen's Long Bow",
+3
+],
 "22347": [
 "Fahrad's Reloading Repeater",
 3
@@ -12909,8 +14329,16 @@
 "Doomulus Prime",
 3
 ],
+"22377": [
+"The Thunderwood Poker",
+3
+],
 "22378": [
 "Ravenholdt Slicer",
+3
+],
+"22379": [
+"Shivsprocket's Shiv",
 3
 ],
 "22380": [
@@ -12928,6 +14356,14 @@
 "22385": [
 "Titanic Leggings",
 4
+],
+"22409": [
+"Tunic of the Crescent Moon",
+3
+],
+"22412": [
+"Thuzadin Mantle",
+3
 ],
 "22416": [
 "Dreadnaught Breastplate",
@@ -13056,6 +14492,10 @@
 "22471": [
 "Earthshatter Wristguards",
 4
+],
+"22472": [
+"Boots of Ferocity",
+3
 ],
 "22476": [
 "Bonescythe Breastplate",
@@ -13257,6 +14697,30 @@
 "Gaea's Embrace",
 3
 ],
+"22661": [
+"Polar Tunic",
+4
+],
+"22662": [
+"Polar Gloves",
+4
+],
+"22663": [
+"Polar Bracers",
+4
+],
+"22664": [
+"Icy Scale Breastplate",
+4
+],
+"22665": [
+"Icy Scale Bracers",
+4
+],
+"22666": [
+"Icy Scale Gauntlets",
+4
+],
 "22667": [
 "Bracers of Hope",
 4
@@ -13289,6 +14753,10 @@
 "Outrider's Mail Leggings",
 4
 ],
+"22688": [
+"Verimonde's Last Resort",
+3
+],
 "22689": [
 "Sanctified Leather Helm",
 3
@@ -13313,6 +14781,7 @@
 "Icy Scale Leggings",
 4
 ],
+"22730": null,
 "22740": [
 "Outrider's Leather Pants",
 4
@@ -13363,6 +14832,10 @@
 ],
 "22758": [
 "Sylvan Shoulders",
+3
+],
+"22759": [
+"Bramblewood Helm",
 3
 ],
 "22843": [
@@ -13545,6 +15018,7 @@
 "Gloves of Undead Cleansing",
 3
 ],
+"23219": null,
 "23243": [
 "Champion's Plate Shoulders",
 3
@@ -13809,6 +15283,10 @@
 "Mantle of the Fire Festival",
 1
 ],
+"23451": [
+"Grand Marshal's Mageblade",
+4
+],
 "23452": [
 "Grand Marshal's Tome of Power",
 4
@@ -13837,6 +15315,10 @@
 "High Warlord's Destroyer",
 4
 ],
+"23466": [
+"High Warlord's Spellblade",
+4
+],
 "23467": [
 "High Warlord's Quickblade",
 4
@@ -13861,6 +15343,18 @@
 "24071": [
 "Bland Dagger",
 3
+],
+"34085": [
+"Red Winter Clothes",
+1
+],
+"34086": [
+"Winter Boots",
+1
+],
+"34087": [
+"Green Winter Clothes",
+1
 ],
 "44803": [
 "Spring Circlet",
@@ -13918,7 +15412,16 @@
 "Old Guard Retaliator",
 3
 ],
+"209524": null,
+"209563": null,
+"209568": null,
+"209667": null,
+"209675": null,
 "209678": null,
+"209685": null,
+"209691": null,
+"209694": null,
+"209818": null,
 "209828": null,
 "210781": [
 "Phoenix Bindings",
@@ -13939,6 +15442,7 @@
 "Invoker's Cord",
 2
 ],
+"216498": null,
 "216504": null,
 "216696": [
 "Hidden Pants",
@@ -13952,6 +15456,7 @@
 "Greater Mystic Wand",
 2
 ],
+"217297": null,
 "217314": [
 "Moonsight Rifle",
 2
@@ -13964,10 +15469,19 @@
 "Narpas Sword",
 3
 ],
+"220521": null,
+"220556": null,
+"220581": null,
 "221344": [
 "Personal Spellbook",
 3
 ],
+"221425": null,
+"221427": null,
+"221436": null,
+"221437": null,
+"221439": null,
+"221447": null,
 "221456": null,
 "221518": [
 "Whisper",
@@ -13976,6 +15490,16 @@
 "223237": null,
 "223238": null,
 "223239": null,
+"223525": null,
+"223980": null,
+"223983": null,
+"223984": null,
+"226718": null,
+"226721": null,
+"226749": null,
+"226754": null,
+"226762": null,
+"226770": null,
 "226815": [
 "Feralheart Wrists",
 3
@@ -14300,8 +15824,31 @@
 "Golem Fitted Pauldrons",
 3
 ],
+"227970": null,
+"228002": null,
+"228015": null,
+"228027": null,
+"228039": null,
+"228060": null,
+"228068": null,
 "228169": null,
+"228473": null,
+"228479": null,
+"228513": null,
+"228530": null,
+"228551": null,
+"228562": null,
+"228570": null,
+"228572": null,
+"228573": null,
+"228575": null,
+"228578": null,
+"228651": null,
+"228670": null,
+"230739": null,
+"230848": null,
 "231004": null,
+"231008": null,
 "231530": null,
 "231532": null,
 "231535": null,
@@ -14388,6 +15935,8 @@
 "233414": null,
 "233415": null,
 "233416": null,
+"233433": null,
+"233439": null,
 "233522": null,
 "233577": null,
 "233579": null,
@@ -14417,6 +15966,7 @@
 "233629": null,
 "233631": null,
 "233632": null,
+"233633": null,
 "233634": null,
 "233635": null,
 "233636": null,
@@ -14503,9 +16053,14 @@
 "233763": null,
 "233765": null,
 "233771": null,
+"234090": null,
+"234094": null,
+"234106": null,
 "234112": null,
 "234115": null,
 "234121": null,
+"234150": null,
+"234484": null,
 "234487": null,
 "234542": null,
 "234543": null,
@@ -14535,6 +16090,10 @@
 "234808": null,
 "234809": null,
 "234810": null,
+"234819": [
+"Demonic Gauntlet",
+4
+],
 "234963": null,
 "234980": null,
 "235004": null,
@@ -14552,6 +16111,7 @@
 "236281": null,
 "236294": null,
 "236295": null,
+"236309": null,
 "236315": null,
 "236759": [
 "[TMP] Furbolg Ritual Stave",
@@ -14586,6 +16146,14 @@
 "Militia Sword",
 2
 ],
+"248007": [
+"Militia Shortblade",
+2
+],
+"248008": [
+"Apprentice's Spellstaff",
+2
+],
 "249144": [
 "Twisted Nether Wand",
 2
@@ -14608,6 +16176,10 @@
 ],
 "249392": [
 "Glimmering Staff",
+3
+],
+"249393": [
+"Soulstaff",
 3
 ],
 "249394": [
@@ -15158,6 +16730,10 @@
 "Thorium Poleaxe",
 3
 ],
+"250616": [
+"Bold Dirk",
+2
+],
 "250617": [
 "Stormcarver",
 3
@@ -15178,6 +16754,10 @@
 "Strange Copper Boots",
 3
 ],
+"251485": [
+"Edward's Knife",
+2
+],
 "251486": [
 "Tabitha's Cuffs",
 2
@@ -15186,9 +16766,33 @@
 "Gnarled Necromancer's Staff",
 3
 ],
+"251932": [
+"Sharpened Cirrusfly Stinger",
+1
+],
 "251962": [
 "Violet Sash",
 2
+],
+"252425": [
+"Dark Leather Boots",
+3
+],
+"252426": [
+"Murloc Scale Shoes",
+3
+],
+"252430": [
+"Defender's Leather Belt",
+3
+],
+"252431": [
+"Totemic Leather Belt",
+3
+],
+"252432": [
+"Stormrider's Leather Belt",
+3
 ],
 "252434": [
 "Defender's Leather Armor",
@@ -15196,6 +16800,22 @@
 ],
 "252435": [
 "Totemic Leather Armor",
+3
+],
+"252439": [
+"Brawler's Leather Boots",
+3
+],
+"252442": [
+"Totemic Leather Boots",
+3
+],
+"252443": [
+"Stormrider's Leather Boots",
+3
+],
+"252444": [
+"Wisdom's Leather Boots",
 3
 ],
 "252445": [
@@ -15206,8 +16826,28 @@
 "Totemic Leather Pants",
 3
 ],
+"252448": [
+"Totemic Leather Hood",
+3
+],
+"252450": [
+"Defender's Leather Tunic",
+3
+],
+"252451": [
+"Totemic Leather Tunic",
+3
+],
 "252456": [
 "Totemic Leather Helm",
+3
+],
+"252457": [
+"Defender's Leather Kilt",
+3
+],
+"252460": [
+"Warden's Leather Belt",
 3
 ],
 "252465": [
@@ -15222,13 +16862,45 @@
 "Blue Suede Shoes",
 2
 ],
+"252469": [
+"Skulker's Leather Boots",
+3
+],
+"252470": [
+"Warden's Leather Boots",
+3
+],
+"252472": [
+"Mender's Leather Boots",
+3
+],
+"252477": [
+"Mender's Leather Waistguard",
+3
+],
 "252478": [
 "Blue Suede Pants",
+2
+],
+"252479": [
+"Wicked Leather Boots",
+2
+],
+"252481": [
+"Blue Suede Belt",
 2
 ],
 "252482": [
 "Blue Suede Hat",
 2
+],
+"252483": [
+"Dawn Armor",
+4
+],
+"252485": [
+"Warbear Helm",
+4
 ],
 "252490": [
 "Brawler's Leather Armor",
@@ -15244,6 +16916,18 @@
 ],
 "252493": [
 "Wisdom's Leather Armor",
+3
+],
+"252494": [
+"Brawler's Leather Gloves",
+3
+],
+"252496": [
+"Defender's Leather Gloves",
+3
+],
+"252499": [
+"Wisdom's Leather Gloves",
 3
 ],
 "252500": [
@@ -15262,6 +16946,18 @@
 "Wisdom's Leather Pants",
 3
 ],
+"252504": [
+"Brawler's Leather Hood",
+3
+],
+"252509": [
+"Trapper's Leather Tunic",
+3
+],
+"252511": [
+"Wisdom's Leather Tunic",
+3
+],
 "252512": [
 "Brawler's Leather Helm",
 3
@@ -15278,6 +16974,34 @@
 "Wisdom's Leather Helm",
 3
 ],
+"252516": [
+"Brawler's Leather Legguards",
+3
+],
+"252518": [
+"Stormrider's Leather Kilt",
+3
+],
+"252522": [
+"Skycaller's Leather Belt",
+3
+],
+"252523": [
+"Mender's Leather Belt",
+3
+],
+"252525": [
+"Skulker's Leather Gloves",
+3
+],
+"252526": [
+"Stalker's Leather Gloves",
+3
+],
+"252528": [
+"Skirmisher's Leather Gloves",
+3
+],
 "252531": [
 "Skulker's Leather Shoes",
 3
@@ -15288,6 +17012,30 @@
 ],
 "252533": [
 "Mender's Leather Shoes",
+3
+],
+"252534": [
+"Prowler's Leather Shoulders",
+3
+],
+"252536": [
+"Warden's Leather Shoulders",
+3
+],
+"252537": [
+"Skycaller's Leather Shoulders",
+3
+],
+"252538": [
+"Mender's Leather Shoulders",
+3
+],
+"252539": [
+"Prowler's Leather Bracers",
+3
+],
+"252540": [
+"Skulker's Leather Bracers",
 3
 ],
 "252544": [
@@ -15326,12 +17074,36 @@
 "Tooled Leather Armor",
 2
 ],
+"252553": [
+"Tooled Leather Gauntlets",
+2
+],
+"252554": [
+"Blue Suede Shoulders",
+2
+],
 "252555": [
 "Tooled Leather Crown",
 2
 ],
 "252556": [
 "Wicked Leather Shoulders",
+2
+],
+"252557": [
+"Tooled Leather Bracers",
+2
+],
+"252558": [
+"Tooled Leather Epaulets",
+2
+],
+"252559": [
+"Blue Suede Bracers",
+2
+],
+"252560": [
+"Tooled Leather Pants",
 2
 ],
 "252562": [
@@ -15350,6 +17122,18 @@
 "Mender's Mail Boots",
 3
 ],
+"252567": [
+"Skycaller's Mail Shoulders",
+3
+],
+"252572": [
+"Skirmisher's Mail Bracers",
+3
+],
+"252573": [
+"Mender's Mail Bracers",
+3
+],
 "252574": [
 "Supple Scorpid Boots",
 2
@@ -15357,6 +17141,10 @@
 "252575": [
 "Charged Scorpid Belt",
 2
+],
+"252578": [
+"Skirmisher's Mail Sabatons",
+3
 ],
 "252580": [
 "Supple Scorpid Leggings",
@@ -15978,12 +17766,20 @@
 "Elite Peacekeeper's Leggings",
 2
 ],
+"257343": [
+"Balanced Quarterstaff",
+2
+],
 "257344": [
 "Skywatcher's Vestments",
 2
 ],
 "257345": [
 "Honed Greathammer",
+2
+],
+"257346": [
+"Quickblade's Dagger",
 2
 ],
 "257879": [
@@ -16026,12 +17822,20 @@
 "Amice of Sorrow",
 2
 ],
+"260172": [
+"Assassin's Dagger",
+2
+],
 "260178": [
 "Honor Guard's Plate",
 2
 ],
 "260179": [
 "Barkwoven Belt",
+2
+],
+"260180": [
+"Scout's Dagger",
 2
 ],
 "260181": [
@@ -16298,6 +18102,10 @@
 "Defender's Aegis",
 2
 ],
+"263432": [
+"Skulker's Shiv",
+2
+],
 "263434": [
 "Winged Beast Staff",
 2
@@ -16324,6 +18132,10 @@
 ],
 "269503": [
 "Poacher Boots",
+2
+],
+"269716": [
+"Keen Skinning Knife",
 2
 ],
 "269717": [
@@ -16546,6 +18358,14 @@
 "Stromgarde Bracers",
 2
 ],
+"270069": [
+"Mindslicer",
+2
+],
+"270070": [
+"Madman's Blade",
+2
+],
 "270071": [
 "Dark Hearted Hammer",
 2
@@ -16572,6 +18392,10 @@
 ],
 "270077": [
 "Undertow Legguards",
+2
+],
+"270078": [
+"Guardian Staff",
 2
 ],
 "270079": [
@@ -16714,6 +18538,14 @@
 "Cindercloth Gown",
 3
 ],
+"270120": [
+"Boots of Requite",
+3
+],
+"270121": [
+"Private Rocknot's Spare Bracers",
+3
+],
 "270122": [
 "Yesterday's Pants",
 2
@@ -16725,6 +18557,14 @@
 "270124": [
 "Warpwood Bracers",
 3
+],
+"270125": [
+"Satyrhide Armbands",
+3
+],
+"270127": [
+"Incanter's Pantaloons",
+2
 ],
 "270229": [
 "Treads of the Protector Golem",
@@ -16744,6 +18584,14 @@
 ],
 "270261": [
 "Robes of the Disgraced Thane",
+3
+],
+"270334": [
+"Sweat-Stained Shirt",
+1
+],
+"271095": [
+"Fang of Magmatus",
 3
 ],
 "271202": [
@@ -16858,6 +18706,10 @@
 "Heavehammer",
 3
 ],
+"271767": [
+"Healer's Staff",
+3
+],
 "271768": [
 "Songblade Stabilizer",
 2
@@ -16884,6 +18736,10 @@
 ],
 "271798": [
 "Desperate Barrier",
+2
+],
+"271799": [
+"Desert Crawler's Claw",
 2
 ],
 "271800": [
@@ -16946,6 +18802,19 @@
 "Clever Expeditionary's Spellblade",
 3
 ],
+"271932": [
+"Insurgent's Manifesto",
+3
+],
+"271933": [
+"Insurgent's Manifesto",
+3
+],
+"271934": [
+"Insurgent's Manifesto",
+3
+],
+"271935": null,
 "271940": [
 "Theramore Gauntlets",
 4
@@ -17006,6 +18875,19 @@
 "Darkspear Insurgent's Spellblade",
 3
 ],
+"272087": [
+"Tome of the Darkspear Prophecy",
+3
+],
+"272088": [
+"Tome of the Darkspear Prophecy",
+3
+],
+"272089": [
+"Tome of the Darkspear Prophecy",
+3
+],
+"272090": null,
 "272095": [
 "Raider Gauntlets",
 4
@@ -17048,6 +18930,10 @@
 ],
 "272180": [
 "Spectral Magister's Commission",
+2
+],
+"272181": [
+"Phantasmal Shiv",
 2
 ],
 "272186": [
@@ -17662,6 +19548,10 @@
 "Premier High Warlord's Crossbow",
 4
 ],
+"272596": [
+"Premier High Warlord's Razor",
+4
+],
 "272597": [
 "Premier High Warlord's Right Claw",
 4
@@ -17824,6 +19714,10 @@
 ],
 "272682": [
 "Premier High Warlord's Destroyer",
+4
+],
+"272683": [
+"Premier High Warlord's Spellblade",
 4
 ],
 "272684": [
@@ -18530,6 +20424,10 @@
 "Ponderous Orb",
 3
 ],
+"273053": [
+"Tendonscraper Dagger",
+3
+],
 "273054": [
 "Cartilage Shapers",
 3
@@ -19098,6 +20996,10 @@
 "Blackthorne Maul",
 1
 ],
+"273832": [
+"Wicked Ritualist's Kris",
+1
+],
 "273841": [
 "Twilight Maul",
 3
@@ -19172,6 +21074,10 @@
 ],
 "274155": [
 "Geomancer Headdress",
+3
+],
+"274158": [
+"Death Prophet Spine",
 3
 ],
 "274159": [
@@ -19514,6 +21420,10 @@
 "Polished Skullcap",
 3
 ],
+"274293": [
+"Spellsever Crossbow",
+3
+],
 "274294": [
 "Library Walkers",
 2
@@ -19526,6 +21436,10 @@
 "Coldbringer Spine",
 3
 ],
+"274383": [
+"Kanai's Knife",
+2
+],
 "274417": [
 "Barkskin Baubles",
 3
@@ -19536,6 +21450,10 @@
 ],
 "274419": [
 "Bear Poking Stick",
+3
+],
+"274420": [
+"Wisepaw Totem",
 3
 ],
 "274425": [
@@ -19630,6 +21548,14 @@
 "Hydra Leather Legs",
 3
 ],
+"274658": [
+"Dune Hacker",
+3
+],
+"274659": [
+"Bloodsand Belt",
+3
+],
 "274718": [
 "Lost Veteran's Sabatons",
 2
@@ -19690,12 +21616,20 @@
 "Sandstorm Cover",
 2
 ],
+"274753": [
+"Jhordy's Misplaced Screwdriver",
+3
+],
 "274755": [
 "Steamwheedle Grips",
 2
 ],
 "274756": [
 "Impractical Headwarmer",
+2
+],
+"274757": [
+"Substandard Belt Chain",
 2
 ],
 "274758": [
@@ -19762,6 +21696,10 @@
 "Gnollblood Robe",
 2
 ],
+"274948": [
+"Bottle of Powderfuse Port",
+2
+],
 "274957": [
 "Lumber Luggers",
 2
@@ -19778,8 +21716,16 @@
 "Rot-Covered Harpoon",
 2
 ],
+"274995": [
+"Slavecrusher Scepter",
+3
+],
 "274996": [
 "Resistance Breaker Spaulder",
+3
+],
+"274997": [
+"Chain of Binding",
 3
 ],
 "274999": [
@@ -19788,6 +21734,10 @@
 ],
 "275001": [
 "Bloodied Gutslicer",
+3
+],
+"275002": [
+"War Handler's Gaze",
 3
 ],
 "275006": [
@@ -19910,6 +21860,18 @@
 "Swarmtender's Footpads",
 3
 ],
+"275614": [
+"Hivethrasher's Girdle",
+3
+],
+"275617": [
+"Scalegut Belt",
+3
+],
+"275620": [
+"Broodwatcher's Belt",
+3
+],
 "275622": [
 "Goregasher Grips",
 3
@@ -19942,6 +21904,10 @@
 "Reforged Spear",
 2
 ],
+"275647": [
+"Cleansed Ritual Kris",
+2
+],
 "275648": [
 "Purified Gnarlybark Staff",
 2
@@ -19972,6 +21938,10 @@
 ],
 "275700": [
 "Glaive Thrower Muffler",
+2
+],
+"275701": [
+"Copper Plated Pipe",
 2
 ],
 "275711": [
@@ -20014,6 +21984,10 @@
 "Bristlecone Cloak",
 2
 ],
+"275836": [
+"Acolyte Blade",
+2
+],
 "275837": [
 "Felflick's Fire Flicker",
 2
@@ -20032,6 +22006,10 @@
 ],
 "276105": [
 "Scoutmaster's Eyepatch",
+2
+],
+"276188": [
+"Eluvi'ana",
 2
 ],
 "276199": [
@@ -20099,12 +22077,24 @@
 "Grimm's Packing Gloves",
 3
 ],
+"276397": [
+"Hand of the Zealous",
+3
+],
 "276398": [
 "Scarlet Malice",
 3
 ],
+"276403": [
+"Scarlet Bonebreaker",
+3
+],
 "276419": [
 "Lightcrest Hammer",
+3
+],
+"276456": [
+"Plague Defiled Buckler",
 3
 ],
 "276502": [
@@ -20195,6 +22185,10 @@
 "Big Bad Basher",
 2
 ],
+"276888": [
+"Quilboar Toothpick",
+2
+],
 "276889": [
 "Thornwoven Shield",
 2
@@ -20213,6 +22207,10 @@
 ],
 "276902": [
 "Youngster's First Bow",
+2
+],
+"276903": [
+"Shimmerwine Shanker",
 2
 ],
 "276904": [
@@ -20271,6 +22269,10 @@
 "Cloudy Windraveled Strap",
 2
 ],
+"277008": [
+"Cloudy Windraveled Pants",
+2
+],
 "277009": [
 "Cloudy Windraveled Footwraps",
 2
@@ -20321,6 +22323,10 @@
 ],
 "277021": [
 "Azure Skyforged Greaves",
+2
+],
+"277022": [
+"Azure Gustwoven Harness",
 2
 ],
 "277023": [
@@ -20387,6 +22393,14 @@
 "Cloudy Skyforged Pauldrons",
 2
 ],
+"277043": [
+"Cloudy Gustwoven Spaulders",
+2
+],
+"277045": [
+"Cloudy Windraveled Drapes",
+2
+],
 "277046": [
 "Cloudy Stormsewn Cowl",
 2
@@ -20401,6 +22415,18 @@
 ],
 "277049": [
 "Azure Skyforged Pauldrons",
+2
+],
+"277050": [
+"Azure Gustwoven Hood",
+2
+],
+"277051": [
+"Azure Gustwoven Spaulders",
+2
+],
+"277052": [
+"Azure Windraveled Cover",
 2
 ],
 "277054": [
@@ -20517,6 +22543,10 @@
 ],
 "277107": [
 "Zephrali Bludgeon",
+1
+],
+"277108": [
+"Zephrali Knife",
 1
 ],
 "277109": [
@@ -20687,6 +22717,10 @@
 "Aka'rai's Tattered Vestments",
 2
 ],
+"277515": [
+"Dagger of Deals",
+2
+],
 "277555": [
 "Monster - Shield, Skyborne (Gray)",
 2
@@ -20705,6 +22739,10 @@
 ],
 "277980": [
 "Ogre Bone",
+2
+],
+"277988": [
+"Hoof-Holstered Blade",
 2
 ],
 "278002": [
@@ -20810,6 +22848,10 @@
 "279473": [
 "Makeshift Belt",
 2
+],
+"279474": [
+"Dustwallow Dirk",
+3
 ],
 "279480": [
 "Bigger Rock on Bigger Stick",
@@ -20995,8 +23037,21 @@
 "Deepgrave Trousers",
 2
 ],
+"279905": [
+"Ravasaur Hide Footpads",
+3
+],
 "279906": [
 "Potent Treads",
+3
+],
+"279908": [
+"Crystal-Infused Cleaver",
+3
+],
+"279909": null,
+"279912": [
+"Faintly Glowing Orb",
 3
 ],
 "279930": [
@@ -21019,16 +23074,40 @@
 "Dinofrill Casque",
 3
 ],
+"280020": [
+"Deep Jungle Rifle",
+3
+],
+"280022": [
+"Scaleguard Scimitar",
+3
+],
 "280023": [
 "Nanaya's Control Spire",
+3
+],
+"280026": [
+"Albinofur Grips",
 3
 ],
 "280027": [
 "Crownroar Chestplate",
 3
 ],
+"280028": [
+"Heartflame Gauntlets",
+3
+],
 "280056": [
 "Flameslash Crescent",
+3
+],
+"280057": [
+"Robes of Dark Summons",
+3
+],
+"280059": [
+"Tuskblade Halberd",
 3
 ],
 "280061": [
@@ -21047,8 +23126,16 @@
 "Trousers of the Ebon Giant",
 3
 ],
+"280068": [
+"Bloody Claws of Attack",
+3
+],
 "280069": [
 "Shamanic Wristguards",
+3
+],
+"280070": [
+"Veilpiercer Girdle",
 3
 ],
 "280072": [
@@ -21065,6 +23152,10 @@
 ],
 "280076": [
 "Horns of Varrox",
+3
+],
+"280077": [
+"Fist of Revelation",
 3
 ],
 "280079": [
@@ -21183,6 +23274,10 @@
 "Repurposed Hair Band",
 2
 ],
+"281257": [
+"Daggerfang's Daggerfang",
+2
+],
 "281259": [
 "Stonard Stompers",
 2
@@ -21299,6 +23394,10 @@
 "Knight's Lance",
 2
 ],
+"281297": [
+"Royal Dagger",
+2
+],
 "281298": [
 "Ti'ik's Tattered Trousers",
 2
@@ -21339,8 +23438,16 @@
 "Carnage Trousers",
 2
 ],
+"281312": [
+"Fallen Dragon's Scepter",
+3
+],
 "281313": [
 "Trusty Sword",
+3
+],
+"281314": [
+"Subdued Dragon's Fang",
 3
 ],
 "281315": [
@@ -21447,6 +23554,10 @@
 "Emerald Watcher's Dreamstaff",
 3
 ],
+"282008": [
+"Wyrmak's Cuirass",
+3
+],
 "282009": [
 "Ravaged Leather Leggings",
 2
@@ -21479,12 +23590,20 @@
 "Deathmaw's Guise",
 2
 ],
+"282070": [
+"Gruklash's Basher",
+2
+],
 "282088": [
 "Heart of Smoldar",
 2
 ],
 "282097": [
 "Unbreakable Golem Grips",
+2
+],
+"282284": [
+"Webwood Slicer",
 2
 ],
 "282294": [
@@ -21535,9 +23654,17 @@
 "Dragonmaw Battle Shroud",
 2
 ],
+"282702": [
+"Molok's Masher",
+2
+],
 "282710": [
 "Dun Garok Rifle",
 3
+],
+"282716": [
+"Imbued Scaled Cuffs",
+2
 ],
 "282717": [
 "Durable Bearhide Pauldrons",
@@ -21579,6 +23706,10 @@
 "Fellicent's Bindings",
 2
 ],
+"283473": [
+"Batwing Bindings",
+2
+],
 "283545": [
 "Moonchaser's Headdress",
 2
@@ -21594,6 +23725,10 @@
 "284063": [
 "Witherbark Hatecleaver",
 2
+],
+"284072": [
+"Scarlet Judge's Mace",
+3
 ],
 "284161": [
 "Treads of Rotting Flesh",
@@ -21725,6 +23860,10 @@
 ],
 "284859": [
 "Silithid Sinew Crossbow",
+2
+],
+"284866": [
+"Windserpent Scaled Cloak",
 2
 ],
 "285066": [
@@ -22014,6 +24153,10 @@
 ],
 "287028": [
 "Tormented Cuffs",
+3
+],
+"287032": [
+"Den Champion's Binding",
 3
 ],
 "287036": [

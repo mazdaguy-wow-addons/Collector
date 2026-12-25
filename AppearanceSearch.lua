@@ -41,6 +41,12 @@ local function ReadAllCategories()
 	end
 end
 
+-- A look the tab lists in a category (HiddenLooks.lua borrows one for Blizzard's code), or nil.
+function ns.ListedVisual(category)
+	for _, v in ipairs(byCategory and byCategory[category] or {}) do
+		if v.visualID and not v.isHideVisual then return v.visualID end
+	end
+end
 
 function ns.HookAppearanceSearch()
 	local items = WardrobeCollectionFrame and WardrobeCollectionFrame.ItemsCollectionFrame

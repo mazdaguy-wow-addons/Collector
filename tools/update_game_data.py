@@ -36,6 +36,9 @@ def get(url):
 # InventoryType -> Enum.TransmogCollectionType (Head 1 .. Feet 11); chest and robe share one
 ARMOR_CATEGORY = {1: 1, 3: 2, 16: 3, 5: 4, 20: 4, 4: 5, 19: 6, 9: 7, 10: 8, 6: 9, 7: 10, 8: 11}
 NO_ARMOR_TYPE = {3, 5, 6}  # back, shirt, tabard: anyone can wear them
+# weapon SubclassID -> Enum.TransmogCollectionType; shields and held-in-off-hand by InventoryType
+WEAPON_CATEGORY = {0: 13, 1: 20, 2: 25, 3: 26, 4: 15, 5: 22, 6: 24, 7: 14, 8: 21, 10: 23, 13: 17, 15: 16, 18: 27, 19: 12}
+OFFHAND_CATEGORY = {14: 18, 23: 19}
 
 
 # zone names that differ from their instance's name
@@ -182,6 +185,23 @@ def main():
     armor = defaultdict(list)
     for (category, visual), v in sorted(armor_visuals.items()):
         armor[category].append([visual, v['sub'], sorted(v['sources'])])
+    # each appearance item's source (ItemModifiedAppearance ID, the plain version) and Appearances
+    # category, for showing in the tab the looks it leaves out (it can't tell them for an item it
+    # hasn't loaded yet)
+    item_source, item_category = {}, {}
+    for r in ima:
+        if r['TransmogSourceTypeEnum'] in NOT_COLLECTABLE: continue
+        i = int(r['ItemID'])
+        if i not in item_source or r['ItemAppearanceModifierID'] == '0':
+            item_source[i] = int(r['ID'])
+        item = items.get(i)
+        if item and i not in item_category:
+            inv = int(item['InventoryType'])
+            if item['ClassID'] == '2':
+                category = WEAPON_CATEGORY.get(int(item['SubclassID']))
+            else:
+                category = OFFHAND_CATEGORY.get(inv) or ARMOR_CATEGORY.get(inv)
+            if category: item_category[i] = category
     unreleased = sorted(i for i in wanted if i not in released)
     # Bind-on-equip, uncommon or better appearance items: the candidates for world drops
     sparse_by_id = {int(r['ID']): r for r in sparse}
@@ -201,7 +221,7 @@ def main():
             'build': build, 'mounts': mounts, 'mount_names': mount_names, 'journal_hidden': journal_hidden, 'journal_faction': journal_faction, 'mount_riding': mount_riding, 'pets': pets, 'pet_families': pet_families, 'toys': toys, 'appearances': appearances,
             'crafted': crafted, 'professions': professions, 'unreleased': unreleased, 'armor': armor,
             'hotfix_items': [i for i in hotfixed if i in wanted],
-            'item_names': item_names, 'item_look': item_look}
+            'item_names': item_names, 'item_look': item_look, 'item_source': item_source, 'item_category': item_category}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, indent=0, sort_keys=True)
     print(f'Forever build {build}: {len(mounts)} mounts, {len(pets)} pets, {len(toys)} toys, '

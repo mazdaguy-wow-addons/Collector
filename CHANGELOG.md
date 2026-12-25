@@ -1,5 +1,14 @@
 # Collector
 
+## 1.5.0
+
+- The Appearances tab now also shows about 3,100 looks that Forever's tab leaves out, though their items are in the game (like Avenger's Armor from Razorfen Kraul and the Bow of Searing Arrows world drop). They're tiles like any other missing look, in their slot, found by the search and sorted with the rest. Their tooltip names the item, says where it comes from, and notes "Not in the Appearances tab". Shift-click links the item, ctrl-click tries it on, and right-click adds it to your wishlist.
+- The Checklists list those items too, with the same note.
+- Fix: Forever build 1.60.1.71619: Warleader's Leggings and another item it released now count in Appearances, and a few Barrow Deeps drops moved to the boss AtlasLoot now names. Umbrinoth's new drops are listed too, with the Appearances tab note.
+- Fix: 260 appearances the Appearances tab lists only under other classes (class sets, maces, wands and more) were missing from the Checklists. They're back, without the note.
+- Fix: The list of other items that share an appearance names 368 more of them, and leaves out 3 more that aren't in the game.
+- Fix: The Shadowsong Prowler and Mossmane Groverunner (renamed from the Gray Warden Saber and Gray Druid Moose) sort with the cats and the elk and moose again.
+
 ## 1.4.2
 
 - Fix: The filters, search, sorting and wishlist on Mounts and Pets work in combat again.
