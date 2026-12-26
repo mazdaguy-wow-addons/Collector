@@ -1,5 +1,9 @@
 # Collector
 
+## 1.5.1
+
+- Fix: Drop sources updated from AtlasLoot: 4 Barrow Deeps items listed under an unknown boss now name Umbrinoth, and one more Umbrinoth drop is listed.
+
 ## 1.5.0
 
 - The Appearances tab now also shows about 3,100 looks that Forever's tab leaves out, though their items are in the game (like Avenger's Armor from Razorfen Kraul and the Bow of Searing Arrows world drop). They're tiles like any other missing look, in their slot, found by the search and sorted with the rest. Their tooltip names the item, says where it comes from, and notes "Not in the Appearances tab". Shift-click links the item, ctrl-click tries it on, and right-click adds it to your wishlist.
