@@ -1,5 +1,9 @@
 # Collector
 
+## 1.5.2
+
+- Fix: Drop sources updated from AtlasLoot: Valiant's Waistguard no longer shows the Ancient of Decay as a drop (Pix Xizzix in Stranglethorn Vale sells it), and one Barrow Deeps drop moved from Sonya Darkhallow to Umbrinoth.
+
 ## 1.5.1
 
 - Fix: Drop sources updated from AtlasLoot: 4 Barrow Deeps items listed under an unknown boss now name Umbrinoth, and one more Umbrinoth drop is listed.
