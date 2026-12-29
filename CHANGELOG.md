@@ -1,5 +1,9 @@
 # Collector
 
+## 1.5.3
+
+- Fix: Drop sources updated from QuestieDB 1.1.19 and AtlasLoot: 72 more appearance items now show where they drop, more creatures are listed for others, and several creatures' names and map positions are corrected.
+
 ## 1.5.2
 
 - Fix: Drop sources updated from AtlasLoot: Valiant's Waistguard no longer shows the Ancient of Decay as a drop (Pix Xizzix in Stranglethorn Vale sells it), and one Barrow Deeps drop moved from Sonya Darkhallow to Umbrinoth.
