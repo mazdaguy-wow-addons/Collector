@@ -1,5 +1,9 @@
 # Collector
 
+## 1.5.4
+
+- Fix: Drop sources updated from QuestieDB 1.1.20 and AtlasLoot 1.8.6: 15 more appearance items now show where they drop, 28 creatures that had no name now show it, and more creatures and map positions are corrected.
+
 ## 1.5.3
 
 - Fix: Drop sources updated from QuestieDB 1.1.19 and AtlasLoot: 72 more appearance items now show where they drop, more creatures are listed for others, and several creatures' names and map positions are corrected.
